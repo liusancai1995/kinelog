@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<!-- saved from url=(0111)file:///private/var/folders/vv/kms01c0119x73btpkp0r7m400000gn/T/18029579-04C0-42D0-BDDF-7BCBF5C2519F/index.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kine-Log 动迹">
+<title>Kine-Log · 通用动作库与解剖训练追踪系统</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263349;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --primary-dim: rgba(16, 185, 129, 0.16);
+    --accent: #38bdf8;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --anat-bg: #f8fafc;
+    --anat-ink: #1e293b;
+    --anat-origin: #3b82f6;
+    --anat-insert: #10b981;
+    --anat-muscle: #e06b5e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 95px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50; background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 16px;
+  }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+  .brand span.badge { font-size: 0.72rem; background: var(--primary-dim); color: var(--primary); padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(16,185,129,0.3); }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+  .mode-switch {
+    display: inline-flex; background: #0b1120; border: 1px solid var(--border);
+    border-radius: 99px; padding: 2px; gap: 2px;
+  }
+  .mode-btn {
+    background: transparent; border: none; color: var(--muted); font-size: 0.74rem;
+    font-weight: 700; padding: 4px 9px; border-radius: 99px; cursor: pointer; transition: all 0.2s;
+  }
+  .mode-btn.active { background: var(--accent); color: #0f172a; }
+  .meta-bar {
+    display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .meta-chip {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 5px 10px; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;
+  }
+  .meta-chip input {
+    background: transparent; border: none; color: var(--text); font-weight: 600;
+    font-size: 0.85rem; width: 78px; outline: none;
+  }
+  .meta-chip input[type="date"] { width: 118px; color-scheme: dark; }
+  .tabs {
+    display: flex; gap: 6px; padding: 10px 16px 0; overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--primary); color: #042f2e; border-color: var(--primary); }
+  main { padding: 14px 16px; max-width: 820px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Search & Filter */
+  .search-box {
+    width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 14px; border-radius: 10px; font-size: 0.92rem; margin-bottom: 10px; outline: none;
+  }
+  .search-box:focus { border-color: var(--primary); }
+  .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 11px; border-radius: 99px; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
+  }
+  .chip.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Exercise Card */
+  .ex-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: stretch;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .ex-card.checked { border-color: var(--primary); background: rgba(16, 185, 129, 0.06); }
+  .anim-box {
+    width: 92px; min-width: 92px; height: 104px; background: #0b1120; border-radius: 10px;
+    border: 1px solid #1e293b; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; cursor: pointer;
+  }
+  .anim-box.anatomy-mode {
+    background: var(--anat-bg); border: 1px solid #cbd5e1; color: var(--anat-ink);
+  }
+  .anim-label { position: absolute; bottom: 3px; font-size: 0.62rem; color: var(--muted); font-weight: 600; }
+  .anim-box.anatomy-mode .anim-label { color: #475569; }
+  .ex-body { flex: 1; min-width: 0; }
+  .ex-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ex-equip { font-size: 0.75rem; color: var(--accent); background: rgba(56,189,248,0.12); padding: 1px 7px; border-radius: 6px; }
+  .ex-muscles { font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; }
+  .ex-tip { font-size: 0.78rem; color: #cbd5e1; background: rgba(15,23,42,0.55); padding: 5px 8px; border-radius: 7px; border-left: 2px solid var(--warn); margin-bottom: 8px; }
+  .anat-brief {
+    background: #f1f5f9; color: #1e293b; border-radius: 8px; padding: 6px 9px; margin-bottom: 8px;
+    font-size: 0.75rem; border-left: 3px solid var(--anat-muscle);
+  }
+  .anat-brief .anat-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+  .tag-origin { background: #dbeafe; color: #1d4ed8; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.68rem; }
+  .tag-insert { background: #d1fae5; color: #047857; padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.68rem; }
+  .ex-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .num-ctrl {
+    display: inline-flex; align-items: center; background: #0f172a; border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; font-size: 0.8rem;
+  }
+  .num-ctrl button { background: transparent; border: none; color: var(--text); padding: 4px 8px; cursor: pointer; font-weight: 700; }
+  .num-ctrl span { padding: 0 6px; font-weight: 600; min-width: 44px; text-align: center; }
+  .detail-pill {
+    background: rgba(224,107,94,0.16); color: #fca5a5; border: 1px solid rgba(224,107,94,0.4);
+    border-radius: 7px; padding: 3px 8px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  }
+  .check-btn {
+    width: 40px; min-width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border);
+    background: #0f172a; color: var(--muted); font-size: 1.1rem; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; align-self: center; transition: all 0.2s;
+  }
+  .ex-card.checked .check-btn { background: var(--primary); border-color: var(--primary); color: #042f2e; transform: scale(1.05); }
+
+  /* Floating Bottom Bar */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.96);
+    backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 60;
+  }
+  .timer-pill {
+    background: var(--card); border: 1px solid var(--border); padding: 7px 12px; border-radius: 10px;
+    font-size: 0.82rem; font-weight: 700; color: var(--warn); cursor: pointer;
+  }
+  .finish-btn {
+    flex: 1; background: var(--primary); color: #042f2e; border: none; padding: 11px 16px;
+    border-radius: 12px; font-weight: 800; font-size: 0.92rem; cursor: pointer;
+  }
+
+  /* Modal & Muscle Map */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.85); z-index: 100;
+    padding: 16px; overflow-y: auto; align-items: flex-start; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 600px; width: 100%; padding: 18px; margin: 20px auto;
+  }
+  .modal-card.anat-sheet {
+    background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;
+  }
+  .muscle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; background: #0b1120; padding: 12px; border-radius: 12px; }
+  .log-box {
+    width: 100%; height: 150px; background: #0f172a; border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 10px; font-size: 0.82rem; font-family: inherit; resize: vertical;
+  }
+  .btn-secondary {
+    background: #334155; color: var(--text); border: none; padding: 8px 14px; border-radius: 8px;
+    font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .card-panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .history-item { border-bottom: 1px solid var(--border); padding: 10px 0; font-size: 0.85rem; }
+  .history-item:last-child { border-bottom: none; }
+
+  /* Keyframe animations */
+  @keyframes squatMove { 0%,100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
+  @keyframes pullMove { 0%,100% { transform: translateY(-10px); } 50% { transform: translateY(8px); } }
+  @keyframes pressMove { 0%,100% { transform: translateY(6px); } 50% { transform: translateY(-10px); } }
+  @keyframes pulseGlow { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+  @keyframes contractBelly { 0%,100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1.22) scaleY(0.84); } }
+  .anim-squat { animation: squatMove 2.2s infinite ease-in-out; }
+  .anim-pull { animation: pullMove 2.2s infinite ease-in-out; }
+  .anim-press { animation: pressMove 2.2s infinite ease-in-out; }
+  .anim-glow { animation: pulseGlow 1.8s infinite ease-in-out; }
+  .anim-contract { transform-box: fill-box; transform-origin: center; animation: contractBelly 2.0s infinite ease-in-out; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="brand">⚡ Kine-Log <span class="badge">动迹 · 解剖图解版</span></div>
+    <div class="header-actions">
+      <div class="mode-switch" title="切换动作图示风格">
+        <button class="mode-btn" id="btnModeStick" onclick="setViewMode('stickman')">火柴人</button>
+        <button class="mode-btn active" id="btnModeAnat" onclick="setViewMode('anatomy')">解剖图解</button>
+      </div>
+      <button class="btn-secondary" style="padding:5px 9px;font-size:0.75rem;" onclick="openGoalModal()">🎯 目标</button>
+    </div>
+  </div>
+  <div class="meta-bar">
+    <div class="meta-chip">📅 <input type="date" id="workoutDate"></div>
+    <div class="meta-chip">⚖️ <input type="number" step="0.1" id="currentWeight" value="103.0"> kg</div>
+    <div class="meta-chip">❤️ <input type="number" id="avgHeartRate" placeholder="心率bpm" style="width:66px;"></div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('planA', this)">A日·下肢与核心</button>
+    <button class="tab-btn" onclick="switchTab('planB', this)">B日·上肢推拉肩背</button>
+    <button class="tab-btn" onclick="switchTab('library', this)">全量器材动作库</button>
+    <button class="tab-btn" onclick="switchTab('analytics', this)">体成分曲线与导入</button>
+  </div>
+</header>
+
+<main>
+  <div id="planA" class="section active"></div>
+  <div id="planB" class="section"></div>
+
+  <div id="library" class="section">
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <input type="text" id="searchInput" class="search-box" style="margin-bottom:0;" placeholder="搜索器械、肌肉或笔记口诀（如：倒蹬、奥特曼、踩空、划船）..." oninput="renderLibrary()">
+      <button class="btn-secondary" style="white-space:nowrap;background:var(--accent);color:#0f172a;" onclick="openAddModal()">+ 新增</button>
+    </div>
+    <div class="filter-row" id="equipFilters"></div>
+    <div class="filter-row" id="muscleFilters"></div>
+    <div id="libraryList" style="margin-top:8px;"></div>
+  </div>
+
+  <div id="analytics" class="section">
+    <div class="card-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>📈 历年 InBody 与体重趋势 (2019–2026)</strong>
+        <span id="goalSummary" style="font-size:0.78rem;color:var(--primary);"></span>
+      </div>
+      <canvas id="weightChart" width="600" height="210" style="width:100%;height:190px;background:#0b1120;border-radius:10px;"></canvas>
+      <div style="font-size:0.76rem;color:var(--muted);margin-top:6px;">
+        已预置 2019.08 – 2024.10 共 7 次 InBody 历史体重与骨骼肌记录，每次打卡自动追加新数据点。
+      </div>
+    </div>
+
+    <div class="card-panel">
+      <strong>📥 外部健康与运动数据导入</strong>
+      <p style="font-size:0.8rem;color:var(--muted);margin:6px 0 10px;">支持导入体脂秤 CSV/TXT、跑步轨迹 GPX/TCX 或苹果健康 XML：</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="btn-secondary" style="cursor:pointer;">
+          📂 选择文件 (CSV/GPX/XML)
+          <input type="file" id="importFile" accept=".csv,.txt,.gpx,.tcx,.xml" style="display:none;" onchange="handleFileImport(event)">
+        </label>
+        <button class="btn-secondary" onclick="promptPasteImport()">📋 粘贴文本数据</button>
+        <button class="btn-secondary" onclick="exportBackup()">💾 导出全部备份</button>
+      </div>
+      <div id="importStatus" style="font-size:0.8rem;color:var(--primary);margin-top:8px;"></div>
+    </div>
+
+    <div class="card-panel">
+      <strong>🗂️ 历史训练打卡存档</strong>
+      <div id="historyList" style="margin-top:8px;"></div>
+    </div>
+  </div>
+</main>
+
+<div class="bottom-bar">
+  <div class="timer-pill" id="restTimer" onclick="toggleTimer()">⏱ 休息 60s</div>
+  <button class="finish-btn" onclick="finishWorkout()">✅ 结束训练 &amp; 生成肌肉热力图与总结</button>
+</div>
+
+<!-- Anatomy Detail Modal (Anatobase style) -->
+<div class="modal-backdrop" id="anatModal">
+  <div class="modal-card anat-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <h3 id="anatTitle" style="margin:0;font-size:1.2rem;color:#0f172a;"></h3>
+        <div id="anatEn" style="font-size:0.78rem;color:#64748b;font-style:italic;"></div>
+      </div>
+      <button class="btn-secondary" style="background:#e2e8f0;color:#0f172a;" onclick="closeModal('anatModal')">关闭</button>
+    </div>
+    <p id="anatDesc" style="font-size:0.84rem;color:#334155;margin:10px 0;"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;align-items:center;">
+      <div id="anatSvgHost" style="text-align:center;"></div>
+      <div style="font-size:0.8rem;line-height:1.6;">
+        <div style="margin-bottom:6px;"><span class="tag-origin">起始</span><br><span id="anatOrigin"></span></div>
+        <div style="margin-bottom:6px;"><span class="tag-insert">停止</span><br><span id="anatInsert"></span></div>
+        <div><strong style="color:#b91c1c;">收缩机制：</strong><span id="anatMech"></span></div>
+      </div>
+    </div>
+    <div id="anatRole" style="margin-top:10px;font-size:0.8rem;background:#fef2f2;color:#991b1b;padding:8px 10px;border-radius:8px;border-left:3px solid #ef4444;"></div>
+  </div>
+</div>
+
+<!-- Summary & Muscle Heatmap Modal -->
+<div class="modal-backdrop" id="summaryModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;">🔥 本次训练肌肉激活热力图</h3>
+      <button class="btn-secondary" onclick="closeModal('summaryModal')">关闭</button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);margin:6px 0;">亮红色 = 主练目标肌群 ｜ 琥珀黄 = 协同稳定肌群</p>
+    <div class="muscle-grid">
+      <div style="text-align:center;">
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">正面肌群 (Anterior)</div>
+        <svg viewBox="0 0 140 260" width="130" height="230">
+          <circle cx="70" cy="24" r="14" fill="#334155"></circle>
+          <path d="M46,45 L94,45 L88,125 L52,125 Z" fill="#1e293b" stroke="#475569"></path>
+          <circle id="m-front-delt-l" cx="40" cy="54" r="11" fill="#334155"></circle>
+          <circle id="m-front-delt-r" cx="100" cy="54" r="11" fill="#334155"></circle>
+          <path id="m-chest" d="M48,48 L92,48 L89,76 L70,80 L51,76 Z" fill="#334155"></path>
+          <path id="m-serratus" d="M48,78 L55,78 L54,98 L49,95 Z M85,78 L92,78 L91,95 L86,98 Z" fill="#334155"></path>
+          <rect id="m-core" x="56" y="81" width="28" height="42" rx="5" fill="#334155"></rect>
+          <rect id="m-biceps-l" x="28" y="66" width="11" height="34" rx="5" fill="#334155"></rect>
+          <rect id="m-biceps-r" x="101" y="66" width="11" height="34" rx="5" fill="#334155"></rect>
+          <rect x="26" y="103" width="10" height="34" rx="4" fill="#1e293b"></rect>
+          <rect x="104" y="103" width="10" height="34" rx="4" fill="#1e293b"></rect>
+          <path id="m-hip" d="M52,125 L88,125 L82,144 L58,144 Z" fill="#334155"></path>
+          <rect id="m-quads-l" x="49" y="145" width="18" height="52" rx="7" fill="#334155"></rect>
+          <rect id="m-quads-r" x="73" y="145" width="18" height="52" rx="7" fill="#334155"></rect>
+          <rect id="m-calves-f-l" x="51" y="202" width="14" height="44" rx="5" fill="#334155"></rect>
+          <rect id="m-calves-f-r" x="75" y="202" width="14" height="44" rx="5" fill="#334155"></rect>
+        </svg>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">背面肌群 (Posterior)</div>
+        <svg viewBox="0 0 140 260" width="130" height="230">
+          <circle cx="70" cy="24" r="14" fill="#334155"></circle>
+          <path d="M46,45 L94,45 L88,125 L52,125 Z" fill="#1e293b" stroke="#475569"></path>
+          <path id="m-traps" d="M54,42 L86,42 L80,74 L70,84 L60,74 Z" fill="#334155"></path>
+          <circle id="m-rear-delt-l" cx="40" cy="54" r="11" fill="#334155"></circle>
+          <circle id="m-rear-delt-r" cx="100" cy="54" r="11" fill="#334155"></circle>
+          <path id="m-lats" d="M47,62 L60,74 L62,108 L51,102 Z M93,62 L80,74 L78,108 L89,102 Z" fill="#334155"></path>
+          <rect id="m-lowerback" x="60" y="88" width="20" height="34" rx="4" fill="#334155"></rect>
+          <rect id="m-triceps-l" x="28" y="66" width="11" height="34" rx="5" fill="#334155"></rect>
+          <rect id="m-triceps-r" x="101" y="66" width="11" height="34" rx="5" fill="#334155"></rect>
+          <rect id="m-glutes" x="49" y="124" width="42" height="26" rx="10" fill="#334155"></rect>
+          <rect id="m-hams-l" x="50" y="153" width="17" height="44" rx="6" fill="#334155"></rect>
+          <rect id="m-hams-r" x="73" y="153" width="17" height="44" rx="6" fill="#334155"></rect>
+          <rect id="m-calves-b-l" x="51" y="202" width="14" height="44" rx="5" fill="#334155"></rect>
+          <rect id="m-calves-b-r" x="75" y="202" width="14" height="44" rx="5" fill="#334155"></rect>
+        </svg>
+      </div>
+    </div>
+    <textarea id="summaryText" class="log-box" readonly=""></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="finish-btn" onclick="copyAndSaveLog()">📋 复制总结并保存到历史存档</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Custom Exercise Modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal-card">
+    <h3 style="margin-top:0;">➕ 添加自定义器械 / 动作</h3>
+    <input type="text" id="newExName" class="search-box" placeholder="动作名称（如：悍马机上斜推胸）">
+    <input type="text" id="newExEquip" class="search-box" placeholder="所属器械分类（器械 / 哑铃 / 杠铃 / 自重康复）">
+    <input type="text" id="newExBody" class="search-box" placeholder="训练部位（胸 / 背 / 下肢 / 肩臂 / 核心）">
+    <input type="text" id="newExTip" class="search-box" placeholder="发力秘籍或动作要点">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-secondary" onclick="closeModal('addModal')">取消</button>
+      <button class="finish-btn" style="flex:0 0 auto;" onclick="saveNewExercise()">保存进动作库</button>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="modal-backdrop" id="goalModal">
+  <div class="modal-card">
+    <h3 style="margin-top:0;">🎯 设定阶段体重目标</h3>
+    <label style="font-size:0.82rem;color:var(--muted);">阶段起点体重 (kg)</label>
+    <input type="number" step="0.1" id="startWeightInput" class="search-box" value="107.0">
+    <label style="font-size:0.82rem;color:var(--muted);">阶段目标体重 (kg)</label>
+    <input type="number" step="0.1" id="targetWeightInput" class="search-box" value="82.0">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn-secondary" onclick="closeModal('goalModal')">取消</button>
+      <button class="finish-btn" style="flex:0 0 auto;" onclick="saveGoal()">更新目标</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MUSCLE_ANATOMY = {
+  chest: {
+    zh: '胸大肌 / 胸小肌', en: 'Pectoralis major & minor',
+    origin: '锁骨内侧半、胸骨与第1-6肋软骨', insert: '肱骨大结节嵴',
+    mech: '收缩时拉动肱骨水平内收与前屈；胸小肌过紧易导致圆肩。',
+    desc: '覆盖前胸壁的大型扇形肌群，是推胸、俯卧撑与夹胸的核心发力引擎。',
+    role: '核心作用：水平推举、保护肩关节前侧稳定。'
+  },
+  lats: {
+    zh: '背阔肌', en: 'Latissimus dorsi',
+    origin: 'T7-L5棘突、胸腰筋膜与髂嵴', insert: '肱骨小结节嵴',
+    mech: '收缩时使肩关节内收、后伸并内旋，将手臂拉向躯干两侧。',
+    desc: '人体面积最广的背部肌群，连接骨盆与上臂，打造宽阔倒三角轮廓。',
+    role: '核心作用：垂直下拉（引体/高位下拉）与水平划船的主动力。'
+  },
+  traps: {
+    zh: '斜方肌 / 菱形肌', en: 'Trapezius & Rhomboids',
+    origin: '枕骨隆突与颈胸椎棘突', insert: '锁骨外侧端与肩胛冈',
+    mech: '中下束收缩使肩胛骨后缩下沉，直接对抗久坐含胸驼背。',
+    desc: '位于上背部与肩胛骨之间的稳定肌群，负责维持肩带中立位。',
+    role: '核心作用：稳定肩胛骨，提升卧推与划船的发力传导效率。'
+  },
+  lowerback: {
+    zh: '竖脊肌 / 下背', en: 'Erector spinae',
+    origin: '骶骨背面与髂嵴后部', insert: '肋骨角与上位椎骨横突',
+    mech: '收缩时伸展脊柱并维持躯干抗屈曲刚性。',
+    desc: '沿脊柱两侧纵行的深层柱状肌群，是人体核心“后侧柱石”。',
+    role: '核心作用：在硬拉与深蹲中保护腰椎维持中立。'
+  },
+  'front-delt': {
+    zh: '三角肌前中束', en: 'Anterior & Lateral deltoid',
+    origin: '锁骨外侧与肩峰', insert: '肱骨三角肌粗隆',
+    mech: '收缩时使手臂外展与前屈，控制推举轨迹。',
+    desc: '包裹肩关节外侧的羽状肌群，赋予肩部立体饱满轮廓。',
+    role: '核心作用：上肢推举与侧平举的主要发力肌。'
+  },
+  'rear-delt': {
+    zh: '三角肌后束 / 肩袖', en: 'Posterior deltoid & Rotator cuff',
+    origin: '肩胛冈下缘', insert: '肱骨三角肌粗隆',
+    mech: '收缩时水平外展并外旋肩关节，拉开圆肩前倾。',
+    desc: '维持盂肱关节居中对位的精细肌群，也是“奥特曼举手式”的核心目标。',
+    role: '核心作用：肩关节外旋稳定，预防推举时肩峰撞击。'
+  },
+  serratus: {
+    zh: '前锯肌', en: 'Serratus anterior',
+    origin: '第1-8/9肋骨外侧面', insert: '肩胛骨内侧缘',
+    mech: '收缩时将肩胛骨向前外侧“送出”并紧贴胸廓。',
+    desc: '位于腋下肋骨外侧的锯齿状肌群，推举末端多送2cm即可精准激活。',
+    role: '核心作用：改善翼状肩胛，增强推举终末段支撑力。'
+  },
+  biceps: {
+    zh: '肱二头肌', en: 'Biceps brachii',
+    origin: '长头：肩胛骨盂上结节；短头：喙突', insert: '桡骨粗隆',
+    mech: '横跨肘关节屈曲轴，收缩时屈肘并带动前臂旋后（掌心向上）。',
+    desc: '起于肩胛骨止于前臂桡骨的双关节肌，兼具强大屈肘与前臂旋转力。',
+    role: '核心作用：弯举、划船与反握引体的主要协同屈肘肌。'
+  },
+  triceps: {
+    zh: '肱三头肌', en: 'Triceps brachii',
+    origin: '肩胛骨盂下结节及肱骨背面', insert: '尺骨鹰嘴',
+    mech: '收缩时强力伸直肘关节，占上臂围度的约 2/3。',
+    desc: '位于上臂后侧的三头肌群，负责所有推类动作的锁定发力。',
+    role: '核心作用：伸肘锁定，辅助卧推与肩推顶峰发力。'
+  },
+  quads: {
+    zh: '股四头肌', en: 'Quadriceps femoris',
+    origin: '髂前下棘与股骨体', insert: '经髌腱止于胫骨粗隆',
+    mech: '强力伸展膝关节，离心收缩时吸收落地与下蹲冲击。',
+    desc: '人体最有力的肌群之一，由股直肌、股外侧肌、股内侧肌与股中间肌组成。',
+    role: '核心作用：深蹲、倒蹬与上下楼梯的绝对主动力。'
+  },
+  hams: {
+    zh: '腘绳肌', en: 'Hamstrings',
+    origin: '坐骨结节与股骨粗线', insert: '胫骨与腓骨上端',
+    mech: '收缩时屈膝并辅助伸髋，与股四头肌形成前后拮抗平衡。',
+    desc: '位于大腿后侧的长肌群，对膝关节稳定性与跑步冲刺至关重要。',
+    role: '核心作用：伸髋拉起与屈膝刹车，保护十字韧带。'
+  },
+  glutes: {
+    zh: '臀大肌 / 臀中小肌', en: 'Gluteus maximus & medius',
+    origin: '髂骨翼外侧面与骶骨', insert: '股骨臀肌粗隆与大转子',
+    mech: '臀大肌负责强力伸髋；臀中小肌外展髋关节防深蹲膝内扣。',
+    desc: '下肢发力与骨盆稳定的总发动机，决定深蹲深度与腰部安全性。',
+    role: '核心作用：伸髋推进与单腿支撑期骨盆防下沉。'
+  },
+  hip: {
+    zh: '髂腰肌 / 内收肌', en: 'Iliopsoas & Adductors',
+    origin: '腰椎椎体与髂窝', insert: '股骨小转子',
+    mech: '主动屈髋并将大腿拉向胸口，是解锁深蹲底部卡顿的关键。',
+    desc: '连接脊柱与大腿的深层核心屈髋肌群，久坐人群常处于缩短紧张状态。',
+    role: '核心作用：屈髋启动与深蹲底部主动折叠稳定。'
+  },
+  calves: {
+    zh: '小腿三头肌 / 跟腱', en: 'Gastrocnemius & Soleus',
+    origin: '股骨内外上髁与胫腓骨后侧', insert: '经跟腱止于跟骨结节',
+    mech: '踝关节跖屈发力，放松拉伸可有效改善足背屈受限。',
+    desc: '小腿后侧浅深两层肌群，直接决定深蹲时脚踝能否前移不抬脚跟。',
+    role: '核心作用：行走蹬地与维持深蹲足底重心稳定。'
+  },
+  core: {
+    zh: '核心腹肌群', en: 'Rectus & Transversus abdominis',
+    origin: '耻骨联合与髂嵴', insert: '剑突与第5-7肋软骨',
+    mech: '收缩时提供腹内压刚性，防止腰椎过度前凸或侧屈。',
+    desc: '包裹躯干前侧与深层的“天然腰带”，死虫式与抗旋转推举是黄金练法。',
+    role: '核心作用：传导上下肢力量，保护脊柱零代偿。'
+  }
+};
+
+const DEFAULT_EXERCISES = [
+  { id: 'w1', plan: 'A', name: '足底筋膜松解与台阶跟腱拉伸', equip: '自重康复', body: '下肢', anim: 'squat', primary: ['calves'], secondary: [], weight: 0, reps: '每侧60s', tip: '笔记秘籍：踩筋膜球 + 脚后跟踩空台阶下沉 + 弓步后脚踩实推前脚踝，解锁足背屈受限。' },
+  { id: 'w2', plan: 'A', name: '弹力带仰卧屈髋 (髂腰肌激活)', equip: '自重康复', body: '下肢', anim: 'pull', primary: ['hip'], secondary: ['core'], weight: 0, reps: '15次×2组', tip: '笔记秘籍：弹力带套双脚，一腿伸直贴地，另一腿屈髋拉向胸口，解决深蹲底部髋前侧卡顿。' },
+  { id: 'w3', plan: 'A', name: '侧卧多角度抬腿 & 臀桥夹环/蹬轴', equip: '自重康复', body: '下肢', anim: 'squat', primary: ['glutes', 'hams'], secondary: ['hip'], weight: 0, reps: '15次×2组', tip: '笔记秘籍：侧卧30°/60°抬腿激活臀中小肌防膝内扣；臀桥夹瑜伽环稳髋、蹬泡沫轴激活腘绳肌。' },
+  { id: 'a1', plan: 'A', name: '坐姿插片倒蹬机 (Leg Press)', equip: '器械', body: '下肢', anim: 'squat', primary: ['quads', 'glutes'], secondary: ['hams'], weight: 60, reps: '12次×4组', tip: '大体重脚踝背屈受限期王牌下肢主项：双脚置于踏板中上部，下放时腰骶紧贴靠背不卷起。' },
+  { id: 'a2', plan: 'A', name: '脚跟垫高高脚杯深蹲', equip: '哑铃', body: '下肢', anim: 'squat', primary: ['quads', 'glutes'], secondary: ['core'], weight: 16, reps: '10次×4组', tip: '笔记秘籍：脚跟垫高2cm杠铃片完美绕开脚踝限制，利用激活后的髂腰肌主动拉自己下蹲。' },
+  { id: 'a3', plan: 'A', name: '交替后撤弓箭步', equip: '哑铃', body: '下肢', anim: 'squat', primary: ['quads', 'glutes'], secondary: ['hams'], weight: 10, reps: '每侧10次×3', tip: '后撤步比前跨步对膝盖剪切力更小，前腿小腿尽量垂直地面，重心稳在足中。' },
+  { id: 'a4', plan: 'A', name: '坐姿腿屈伸机 (大腿前侧)', equip: '器械', body: '下肢', anim: 'press', primary: ['quads'], secondary: [], weight: 30, reps: '12次×3组', tip: '顶峰伸直停顿1秒，强化股四头肌内侧头保护髌骨，零关节冲击。' },
+  { id: 'a5', plan: 'A', name: '俯卧/坐姿腿弯举机 (大腿后侧)', equip: '器械', body: '下肢', anim: 'pull', primary: ['hams'], secondary: ['calves'], weight: 30, reps: '12次×3组', tip: '髋部贴紧垫子不借力抬臀，慢放2秒感受腘绳肌离心拉伸。' },
+  { id: 'a6', plan: 'A', name: '坐姿髋外展/内收机', equip: '器械', body: '下肢', anim: 'squat', primary: ['glutes', 'hip'], secondary: [], weight: 35, reps: '15次×3组', tip: '外展强化臀中小肌稳定骨盆，内收强化大腿内侧肌群，直接改善深蹲膝内扣。' },
+  { id: 'a7', plan: 'A', name: '死虫式 + 平板支撑转髋 + 罗马椅背起', equip: '自重康复', body: '核心', anim: 'press', primary: ['core', 'lowerback'], secondary: ['glutes'], weight: 0, reps: '3轮循环', tip: '替代传统仰卧起坐与鲤鱼打挺：死虫式下腰紧贴地面，罗马椅背起控制到身体成直线即可。' },
+  { id: 'a8', plan: 'A', name: '跑步机坡度快走 (ESD代谢)', equip: '器械', body: '下肢', anim: 'squat', primary: ['calves', 'glutes'], secondary: ['quads', 'hams'], weight: 0, reps: '18分钟', tip: '坡度8-10，速度4.8-5.5km/h，心率控制在130-145bpm，替代开合跳/高抬腿保护膝踝。' },
+  { id: 'wb1', plan: 'B', name: '胸小肌按压松解 & 单臂推墙侧链拉伸', equip: '自重康复', body: '胸', anim: 'press', primary: ['chest'], secondary: ['front-delt'], weight: 0, reps: '每侧60s', tip: '笔记秘籍：从腋下向上按压锁骨外侧下方胸小肌；也可仰卧瑜伽砖垫头、抱头肘下垫配重片拉伸。' },
+  { id: 'wb2', plan: 'B', name: '奥特曼举手式 (弹力带W字外旋停留)', equip: '自重康复', body: '背', anim: 'pull', primary: ['traps', 'rear-delt'], secondary: [], weight: 0, reps: '12次×2组', tip: '笔记秘籍：大臂夹紧身体、小臂端平外展拉开弹力带，顶峰静力停住3秒激活中下斜方肌。' },
+  { id: 'b1', plan: 'B', name: '固定器械坐姿推胸 / 史密斯卧推', equip: '器械', body: '胸', anim: 'press', primary: ['chest'], secondary: ['front-delt', 'triceps'], weight: 30, reps: '10次×4组', tip: '笔记秘籍：“不带斜方肌控制 + 慢推快起”——先沉肩后缩锁死肩胛骨，离心下放3秒。' },
+  { id: 'b2', plan: 'B', name: '器械高位下拉 (含背靠侧反拉变式)', equip: '器械', body: '背', anim: 'pull', primary: ['lats'], secondary: ['biceps', 'traps'], weight: 35, reps: '12次×4组', tip: '笔记秘籍：沉肩启动，肘部向腰侧夹紧拉至锁骨；也可单臂背靠侧身反拉深度刺激背阔肌下沿。' },
+  { id: 'b3', plan: 'B', name: '器械蝴蝶机夹胸 / 竖握开合胸', equip: '器械', body: '胸', anim: 'press', primary: ['chest'], secondary: ['front-delt'], weight: 25, reps: '12次×3组', tip: '保持胸腔打开，手臂微屈固定角度，感受胸肌中缝挤压，避免圆肩含胸代偿。' },
+  { id: 'b4', plan: 'B', name: '胸垫支撑坐姿划船机', equip: '器械', body: '背', anim: 'pull', primary: ['traps', 'lats'], secondary: ['rear-delt', 'biceps'], weight: 30, reps: '12次×4组', tip: '胸口紧贴靠垫消除借力，先向脊柱夹紧肩胛骨再向后拉肘，改善久坐驼背。' },
+  { id: 'b5', plan: 'B', name: '单手叉腰绳索横拉 / 单臂哑铃划船', equip: '哑铃', body: '背', anim: 'pull', primary: ['lats', 'traps'], secondary: ['core', 'biceps'], weight: 16, reps: '每侧10次×3', tip: '笔记秘籍：单手叉腰抗旋转保持躯干稳定，水平向后拉至髋侧，专注背阔肌孤立收缩。' },
+  { id: 'b6', plan: 'B', name: '辅助引体向上机 (正握/反握)', equip: '器械', body: '背', anim: 'pull', primary: ['lats', 'biceps'], secondary: ['traps'], weight: 50, reps: '10次×3组', tip: '复刻2020日志渐进法：随体重下降与背部变强，每周逐步减小配重片辅助重量。' },
+  { id: 'b7', plan: 'B', name: '单跪姿哑铃交替推举 (末端上送前锯肌)', equip: '哑铃', body: '肩臂', anim: 'press', primary: ['front-delt', 'serratus'], secondary: ['triceps', 'core'], weight: 10, reps: '每侧10次×3', tip: '笔记秘籍：举到下巴刺激三角肌，推至头顶最高点刻意向上“耸送”2cm激活前锯肌本体感受。' },
+  { id: 'b8', plan: 'B', name: '龙门架绳索面拉 + 哑铃小重量侧平举', equip: '器械', body: '肩臂', anim: 'pull', primary: ['rear-delt', 'traps'], secondary: ['front-delt'], weight: 15, reps: '15次×3组', tip: '面拉时大拇指朝后外旋拉向额头；侧平举用小重量严格控制，杜绝斜方肌耸肩。' },
+  { id: 'b9', plan: 'B', name: '哑铃交替弯举 + 龙门架绳索下压', equip: '器械', body: '肩臂', anim: 'press', primary: ['biceps', 'triceps'], secondary: [], weight: 12, reps: '12次×3组', tip: '手臂收尾超级组：大臂夹紧躯干两侧固定不动，用绳索下压替代空杆仰卧臂屈伸保护肘关节。' },
+  { id: 'ex1', plan: 'LIB', name: '杠铃传统硬拉 / 六角杠硬拉', equip: '杠铃', body: '背', anim: 'pull', primary: ['lowerback', 'glutes', 'hams'], secondary: ['traps', 'core'], weight: 50, reps: '8次×4组', tip: '复刻2020核心力量项：杠铃贴紧小腿，脊柱保持中立，臀部与背部协同发力站起。' },
+  { id: 'ex2', plan: 'LIB', name: '龙门架跪姿/站姿抗旋转前推 (Pallof Press)', equip: '器械', body: '核心', anim: 'press', primary: ['core'], secondary: ['glutes'], weight: 14, reps: '每侧10次×3', tip: '侧身对绳索机将握把笔直前推，对抗侧向拉力保持躯干纹丝不动。' },
+  { id: 'ex3', plan: 'LIB', name: '哑铃农夫行走 / 单手提箱走', equip: '哑铃', body: '核心', anim: 'squat', primary: ['core', 'traps'], secondary: ['glutes', 'calves'], weight: 20, reps: '30米×3组', tip: '挺胸沉肩收腹，均匀迈步，极佳的核心抗侧屈与体态矫正训练。' },
+  { id: 'ex4', plan: 'LIB', name: '俯身抱头/托举杠铃片 (肩背本体感受)', equip: '杠铃', body: '背', anim: 'pull', primary: ['traps', 'rear-delt'], secondary: ['lowerback'], weight: 5, reps: '12次×3组', tip: '2022笔记动作：轻重量小杠铃片抱头或前平托举，激活深层肩袖与菱形肌控制感。' }
+];
+
+const INITIAL_WEIGHTS = [
+  { date: '2019-08-23', weight: 87.7, note: 'InBody 初始 (骨骼肌38.8kg)' },
+  { date: '2020-03-30', weight: 83.2, note: 'InBody 停训恢复 (骨骼肌36.5kg)' },
+  { date: '2020-05-11', weight: 84.9, note: 'InBody 恢复6周 (体脂21.5%)' },
+  { date: '2020-06-06', weight: 85.6, note: 'InBody 巅峰回升 (体脂19.9%)' },
+  { date: '2020-07-15', weight: 84.8, note: 'InBody 巅峰态 (骨骼肌39.0kg/体脂19.0%)' },
+  { date: '2020-12-29', weight: 87.0, note: 'InBody 冬季稳固 (骨骼肌38.8kg)' },
+  { date: '2024-10-08', weight: 107.0, note: 'InBody 峰值 (骨骼肌仍保留38.9kg)' },
+  { date: new Date().toISOString().slice(0,10), weight: 103.0, note: '当前重启起点' }
+];
+
+let exercises = JSON.parse(localStorage.getItem('kinelog_exercises')) || DEFAULT_EXERCISES;
+let checkedIds = new Set(JSON.parse(localStorage.getItem('kinelog_checked')) || []);
+let weightHistory = JSON.parse(localStorage.getItem('kinelog_weights')) || INITIAL_WEIGHTS;
+let workoutLogs = JSON.parse(localStorage.getItem('kinelog_logs')) || [];
+let goals = JSON.parse(localStorage.getItem('kinelog_goals')) || { start: 107.0, target: 82.0 };
+let viewMode = localStorage.getItem('kinelog_view_mode') || 'anatomy';
+let selectedEquip = '全部';
+let selectedBody = '全部';
+let timerInterval = null;
+let secondsLeft = 60;
+
+document.getElementById('workoutDate').value = new Date().toISOString().slice(0, 10);
+
+function setViewMode(mode) {
+  viewMode = mode;
+  localStorage.setItem('kinelog_view_mode', mode);
+  document.getElementById('btnModeStick').classList.toggle('active', mode === 'stickman');
+  document.getElementById('btnModeAnat').classList.toggle('active', mode === 'anatomy');
+  renderAll();
+}
+
+function getStickmanSVG(type) {
+  if (type === 'squat') {
+    return `<svg width="64" height="72" viewBox="0 0 64 72">
+      <line x1="12" y1="64" x2="52" y2="64" stroke="#334155" stroke-width="2"/>
+      <g class="anim-squat">
+        <circle cx="32" cy="14" r="6" fill="#38bdf8"/>
+        <line x1="32" y1="20" x2="32" y2="38" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+        <line x1="22" y1="26" x2="42" y2="26" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="32,38 22,50 24,63" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" class="anim-glow"/>
+        <polyline points="32,38 42,50 40,63" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" class="anim-glow"/>
+      </g>
+    </svg>`;
+  } else if (type === 'pull') {
+    return `<svg width="64" height="72" viewBox="0 0 64 72">
+      <line x1="14" y1="10" x2="50" y2="10" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+      <g class="anim-pull">
+        <circle cx="32" cy="26" r="6" fill="#38bdf8"/>
+        <line x1="32" y1="32" x2="32" y2="52" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" class="anim-glow"/>
+        <polyline points="20,10 22,26 32,34" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="44,10 42,26 32,34" fill="none" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="32" y1="52" x2="26" y2="66" stroke="#94a3b8" stroke-width="2.5"/>
+        <line x1="32" y1="52" x2="38" y2="66" stroke="#94a3b8" stroke-width="2.5"/>
+      </g>
+    </svg>`;
+  }
+  return `<svg width="64" height="72" viewBox="0 0 64 72">
+    <line x1="16" y1="58" x2="48" y2="58" stroke="#334155" stroke-width="3"/>
+    <circle cx="32" cy="24" r="6" fill="#38bdf8"/>
+    <line x1="32" y1="30" x2="32" y2="54" stroke="#f8fafc" stroke-width="3"/>
+    <g class="anim-press">
+      <line x1="14" y1="22" x2="50" y2="22" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+      <polyline points="20,22 22,34 32,34" fill="none" stroke="#10b981" stroke-width="2.5" class="anim-glow"/>
+      <polyline points="44,22 42,34 32,34" fill="none" stroke="#10b981" stroke-width="2.5" class="anim-glow"/>
+    </g>
+  </svg>`;
+}
+
+// Anatobase-inspired clean medical line-art SVG showing Origin (blue), Insertion (green), and contracting striated muscle belly (coral red)
+function getAnatomySVG(muscleKey, large = false) {
+  const size = large ? 'width="124" height="136"' : 'width="74" height="82"';
+  return `<svg ${size} viewBox="0 0 90 100">
+    <!-- Skeletal Bone Base -->
+    <path d="M40,12 C40,6 50,6 50,12 L48,84 C48,90 42,90 42,84 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+    <!-- Joint / Tendon anchors -->
+    <ellipse cx="45" cy="18" rx="9" ry="5" fill="#3b82f6" opacity="0.9"/>
+    <rect x="38" y="75" width="14" height="8" rx="3" fill="#10b981" opacity="0.92"/>
+    <!-- Striated Contracting Muscle Belly -->
+    <g class="anim-contract">
+      <path d="M45,21 C63,28 65,62 45,75 C25,62 27,28 45,21 Z" fill="#e06b5e" stroke="#7f1d1d" stroke-width="1.4"/>
+      <!-- Muscle fiber striations -->
+      <path d="M45,23 L45,73" stroke="#fca5a5" stroke-width="1" opacity="0.7"/>
+      <path d="M38,28 C34,42 34,56 38,69" fill="none" stroke="#fca5a5" stroke-width="0.9" opacity="0.65"/>
+      <path d="M52,28 C56,42 56,56 52,69" fill="none" stroke="#fca5a5" stroke-width="0.9" opacity="0.65"/>
+    </g>
+    <!-- Contraction arrows -->
+    <path d="M68,36 L73,44 L68,52" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="64" y="21" font-size="7" fill="#1d4ed8" font-weight="700">起始</text>
+    <text x="60" y="83" font-size="7" fill="#047857" font-weight="700">停止</text>
+  </svg>`;
+}
+
+function openAnatomyModal(muscleKey) {
+  const info = MUSCLE_ANATOMY[muscleKey] || MUSCLE_ANATOMY.core;
+  document.getElementById('anatTitle').textContent = info.zh;
+  document.getElementById('anatEn').textContent = info.en;
+  document.getElementById('anatDesc').textContent = info.desc;
+  document.getElementById('anatOrigin').textContent = info.origin;
+  document.getElementById('anatInsert').textContent = info.insert;
+  document.getElementById('anatMech').textContent = info.mech;
+  document.getElementById('anatRole').textContent = info.role;
+  document.getElementById('anatSvgHost').innerHTML = getAnatomySVG(muscleKey, true);
+  document.getElementById('anatModal').classList.add('open');
+}
+
+function renderCard(ex) {
+  const isChecked = checkedIds.has(ex.id);
+  const mainMuscle = ex.primary[0] || 'core';
+  const info = MUSCLE_ANATOMY[mainMuscle] || MUSCLE_ANATOMY.core;
+  const mText = ex.primary.map(m => (MUSCLE_ANATOMY[m]?.zh || m)).join(' · ');
+
+  const isAnat = viewMode === 'anatomy';
+  const visualHtml = isAnat
+    ? `<div class="anim-box anatomy-mode" onclick="openAnatomyModal('${mainMuscle}')" title="点击查看解剖详解">
+         ${getAnatomySVG(mainMuscle, false)}
+         <span class="anim-label">点击详解</span>
+       </div>`
+    : `<div class="anim-box" onclick="openAnatomyModal('${mainMuscle}')">
+         ${getStickmanSVG(ex.anim)}
+         <span class="anim-label">轨迹演示</span>
+       </div>`;
+
+  const anatBriefHtml = isAnat
+    ? `<div class="anat-brief">
+         <div class="anat-tags">
+           <span class="tag-origin">起始</span> ${info.origin}
+           <span class="tag-insert">停止</span> ${info.insert}
+         </div>
+         <div>${info.mech}</div>
+       </div>`
+    : '';
+
+  return `
+    <div class="ex-card ${isChecked ? 'checked' : ''}" id="card-${ex.id}">
+      ${visualHtml}
+      <div class="ex-body">
+        <div class="ex-title">
+          <span>${ex.name}</span>
+          <span class="ex-equip">${ex.equip} · ${ex.body}</span>
+        </div>
+        <div class="ex-muscles">🎯 目标肌群：${mText} ｜ 建议：${ex.reps}</div>
+        ${anatBriefHtml}
+        <div class="ex-tip">${ex.tip}</div>
+        <div class="ex-controls">
+          <div class="num-ctrl">
+            <button onclick="adjWeight('${ex.id}', -2.5)">-</button>
+            <span>${ex.weight} kg</span>
+            <button onclick="adjWeight('${ex.id}', 2.5)">+</button>
+          </div>
+          <button class="detail-pill" onclick="openAnatomyModal('${mainMuscle}')">📖 ${info.zh.split(' ')[0]}图解</button>
+        </div>
+      </div>
+      <button class="check-btn" onclick="toggleCheck('${ex.id}')">✓</button>
+    </div>
+  `;
+}
+
+function renderPlans() {
+  document.getElementById('planA').innerHTML = exercises.filter(e => e.plan === 'A').map(renderCard).join('');
+  document.getElementById('planB').innerHTML = exercises.filter(e => e.plan === 'B').map(renderCard).join('');
+}
+
+function renderFilters() {
+  const equips = ['全部', '器械', '哑铃', '杠铃', '自重康复'];
+  const bodies = ['全部', '下肢', '背', '胸', '肩臂', '核心'];
+  document.getElementById('equipFilters').innerHTML = equips.map(eq =>
+    `<span class="chip ${selectedEquip === eq ? 'active' : ''}" onclick="setEquip('${eq}')">${eq}</span>`
+  ).join('');
+  document.getElementById('muscleFilters').innerHTML = bodies.map(b =>
+    `<span class="chip ${selectedBody === b ? 'active' : ''}" onclick="setBody('${b}')">${b}</span>`
+  ).join('');
+}
+
+function setEquip(eq) { selectedEquip = eq; renderFilters(); renderLibrary(); }
+function setBody(b) { selectedBody = b; renderFilters(); renderLibrary(); }
+
+function renderLibrary() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const list = exercises.filter(e => {
+    const matchEq = selectedEquip === '全部' || e.equip === selectedEquip;
+    const matchBody = selectedBody === '全部' || e.body === selectedBody;
+    const matchQ = !q || e.name.toLowerCase().includes(q) || e.tip.toLowerCase().includes(q) || e.body.includes(q) || e.equip.includes(q);
+    return matchEq && matchBody && matchQ;
+  });
+  document.getElementById('libraryList').innerHTML = list.length
+    ? list.map(renderCard).join('')
+    : '<div style="text-align:center;color:var(--muted);padding:24px;">未找到匹配动作，可点击右上角“+ 新增”自定义添加</div>';
+}
+
+function adjWeight(id, delta) {
+  const ex = exercises.find(e => e.id === id);
+  if (!ex) return;
+  ex.weight = Math.max(0, +(ex.weight + delta).toFixed(1));
+  localStorage.setItem('kinelog_exercises', JSON.stringify(exercises));
+  renderAll();
+}
+
+function toggleCheck(id) {
+  if (checkedIds.has(id)) checkedIds.delete(id);
+  else { checkedIds.add(id); startTimer(60); }
+  localStorage.setItem('kinelog_checked', JSON.stringify([...checkedIds]));
+  renderAll();
+}
+
+function startTimer(sec) {
+  clearInterval(timerInterval);
+  secondsLeft = sec;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimerUI();
+    if (secondsLeft <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('restTimer').textContent = '✅ 休息结束';
+    }
+  }, 1000);
+}
+function toggleTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; document.getElementById('restTimer').textContent = '⏱ 休息 60s'; }
+  else startTimer(60);
+}
+function updateTimerUI() {
+  document.getElementById('restTimer').textContent = `⏱ 倒计时 ${secondsLeft}s`;
+}
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+  if (tabId === 'analytics') { drawWeightChart(); renderHistory(); }
+}
+
+function finishWorkout() {
+  const done = exercises.filter(e => checkedIds.has(e.id));
+  if (!done.length) {
+    alert('你还没有勾选任何已完成的动作哦！在卡片右侧点击 ✓ 即可记录。');
+    return;
+  }
+  document.querySelectorAll('#summaryModal svg [id^="m-"]').forEach(el => el.setAttribute('fill', '#334155'));
+  const primarySet = new Set();
+  const secondarySet = new Set();
+  let totalVol = 0;
+  done.forEach(ex => {
+    ex.primary.forEach(m => primarySet.add(m));
+    ex.secondary.forEach(m => secondarySet.add(m));
+    if (ex.weight > 0) totalVol += ex.weight * 30;
+  });
+  const paintMuscle = (m, color) => {
+    const mapIds = {
+      'front-delt': ['m-front-delt-l', 'm-front-delt-r'],
+      'rear-delt': ['m-rear-delt-l', 'm-rear-delt-r'],
+      biceps: ['m-biceps-l', 'm-biceps-r'],
+      triceps: ['m-triceps-l', 'm-triceps-r'],
+      quads: ['m-quads-l', 'm-quads-r'],
+      hams: ['m-hams-l', 'm-hams-r'],
+      calves: ['m-calves-f-l', 'm-calves-f-r', 'm-calves-b-l', 'm-calves-b-r']
+    };
+    const targets = mapIds[m] || [`m-${m}`];
+    targets.forEach(tid => { const el = document.getElementById(tid); if (el) el.setAttribute('fill', color); });
+  };
+  secondarySet.forEach(m => paintMuscle(m, '#f59e0b'));
+  primarySet.forEach(m => paintMuscle(m, '#ef4444'));
+
+  const date = document.getElementById('workoutDate').value;
+  const weight = parseFloat(document.getElementById('currentWeight').value) || 103.0;
+  const hr = document.getElementById('avgHeartRate').value;
+  const diffToGoal = (weight - goals.target).toFixed(1);
+
+  const summary = `【Kine-Log 训练打卡总结 · ${date}】
+• 当前体重：${weight} kg（距离目标 ${goals.target} kg 还差 ${diffToGoal} kg）${hr ? `
+• 平均心率：${hr} bpm` : ''}
+• 完成动作数：${done.length} 项 ｜ 估算抗阻容量：${Math.round(totalVol)} kg
+• 本次训练明细：
+${done.map((e, i) => `  ${i + 1}. ${e.name}（${e.weight > 0 ? e.weight + 'kg' : '自重/弹力带'} · ${e.reps}）`).join('
+')}
+• 肌群覆盖评估：主练刺激集中在 ${[...primarySet].map(m => MUSCLE_ANATOMY[m]?.zh || m).join('、')}。`;
+
+  document.getElementById('summaryText').value = summary;
+  document.getElementById('summaryModal').classList.add('open');
+}
+
+function copyAndSaveLog() {
+  const text = document.getElementById('summaryText').value;
+  const date = document.getElementById('workoutDate').value;
+  const weight = parseFloat(document.getElementById('currentWeight').value) || 103.0;
+  navigator.clipboard?.writeText(text);
+  workoutLogs.unshift({ date, weight, text });
+  localStorage.setItem('kinelog_logs', JSON.stringify(workoutLogs));
+  const existingIdx = weightHistory.findIndex(w => w.date === date);
+  if (existingIdx >= 0) weightHistory[existingIdx].weight = weight;
+  else weightHistory.push({ date, weight, note: '训练打卡' });
+  weightHistory.sort((a, b) => a.date.localeCompare(b.date));
+  localStorage.setItem('kinelog_weights', JSON.stringify(weightHistory));
+  alert('已复制训练总结到剪贴板，并同步更新了体重曲线与历史存档！');
+  closeModal('summaryModal');
+}
+
+function drawWeightChart() {
+  const canvas = document.getElementById('weightChart');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  document.getElementById('goalSummary').textContent = `起点 ${goals.start}kg → 目标 ${goals.target}kg`;
+  if (!weightHistory.length) return;
+  const vals = weightHistory.map(d => d.weight);
+  const minW = Math.min(...vals, goals.target) - 2;
+  const maxW = Math.max(...vals, goals.start) + 2;
+  const padL = 42, padR = 20, padT = 20, padB = 28;
+  const targetY = padT + ((maxW - goals.target) / (maxW - minW)) * (h - padT - padB);
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(padL, targetY); ctx.lineTo(w - padR, targetY); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#10b981'; ctx.font = '11px sans-serif';
+  ctx.fillText(`目标 ${goals.target}kg`, padL + 4, targetY - 4);
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  weightHistory.forEach((pt, idx) => {
+    const x = padL + (idx / Math.max(1, weightHistory.length - 1)) * (w - padL - padR);
+    const y = padT + ((maxW - pt.weight) / (maxW - minW)) * (h - padT - padB);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  weightHistory.forEach((pt, idx) => {
+    const x = padL + (idx / Math.max(1, weightHistory.length - 1)) * (w - padL - padR);
+    const y = padT + ((maxW - pt.weight) / (maxW - minW)) * (h - padT - padB);
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '10px sans-serif';
+    ctx.fillText(`${pt.weight}`, x - 12, y - 7);
+    if (idx === 0 || idx === weightHistory.length - 1 || idx % 2 === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(pt.date.slice(2), x - 16, h - 8);
+    }
+  });
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!workoutLogs.length) {
+    el.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;">暂无新打卡记录，练完点击底部绿色按钮即可生成第一条存档。</div>';
+    return;
+  }
+  el.innerHTML = workoutLogs.map(log => `
+    <div class="history-item">
+      <div style="font-weight:700;color:var(--primary);">${log.date} · ${log.weight} kg</div>
+      <pre style="white-space:pre-wrap;font-family:inherit;margin:4px 0 0;color:#cbd5e1;">${log.text}</pre>
+    </div>
+  `).join('');
+}
+
+function handleFileImport(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const content = e.target.result;
+    let added = 0;
+    const regex = /(20\d{2}[-/]\d{1,2}[-/]\d{1,2})[^\d
+]{1,20}(\d{2,3}(?:\.\d{1,2})?)/g;
+    let m;
+    while ((m = regex.exec(content)) !== null) {
+      const d = m[1].replace(/\//g, '-');
+      const w = parseFloat(m[2]);
+      if (w > 40 && w < 200) { weightHistory.push({ date: d, weight: w, note: '外部导入' }); added++; }
+    }
+    const hrMatch = content.match(/<gpxtpx:hr>(\d+)<\/gpxtpx:hr>|<HeartRateBpm><Value>(\d+)<\/Value>/i);
+    if (hrMatch) document.getElementById('avgHeartRate').value = hrMatch[1] || hrMatch[2];
+    weightHistory.sort((a, b) => a.date.localeCompare(b.date));
+    localStorage.setItem('kinelog_weights', JSON.stringify(weightHistory));
+    drawWeightChart();
+    document.getElementById('importStatus').textContent = `✅ 已解析文件「${file.name}」，新增 ${added} 条体重记录${hrMatch ? '并提取了心率数据' : ''}！`;
+  };
+  reader.readAsText(file);
+}
+
+function promptPasteImport() {
+  const txt = prompt('请粘贴体脂秤体重记录（格式示例：2026-12-10 102.4）：');
+  if (!txt) return;
+  const regex = /(20\d{2}[-/]\d{1,2}[-/]\d{1,2})[^\d
+]{1,15}(\d{2,3}(?:\.\d{1,2})?)/g;
+  let m, count = 0;
+  while ((m = regex.exec(txt)) !== null) {
+    weightHistory.push({ date: m[1].replace(/\//g, '-'), weight: parseFloat(m[2]), note: '文本导入' });
+    count++;
+  }
+  weightHistory.sort((a, b) => a.date.localeCompare(b.date));
+  localStorage.setItem('kinelog_weights', JSON.stringify(weightHistory));
+  drawWeightChart();
+  document.getElementById('importStatus').textContent = `✅ 成功识别并导入 ${count} 条体重记录！`;
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({ exercises, weightHistory, workoutLogs, goals }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kinelog_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+function openGoalModal() {
+  document.getElementById('startWeightInput').value = goals.start;
+  document.getElementById('targetWeightInput').value = goals.target;
+  document.getElementById('goalModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveNewExercise() {
+  const name = document.getElementById('newExName').value.trim();
+  if (!name) return;
+  exercises.unshift({
+    id: 'custom_' + Date.now(), plan: 'LIB', name,
+    equip: document.getElementById('newExEquip').value.trim() || '器械',
+    body: document.getElementById('newExBody').value.trim() || '下肢',
+    anim: 'press', primary: ['core'], secondary: [], weight: 20, reps: '12次×3组',
+    tip: document.getElementById('newExTip').value.trim() || '自定义动作：保持核心收紧，控制动作节奏。'
+  });
+  localStorage.setItem('kinelog_exercises', JSON.stringify(exercises));
+  closeModal('addModal');
+  renderAll();
+}
+
+function saveGoal() {
+  goals.start = parseFloat(document.getElementById('startWeightInput').value) || 107.0;
+  goals.target = parseFloat(document.getElementById('targetWeightInput').value) || 82.0;
+  localStorage.setItem('kinelog_goals', JSON.stringify(goals));
+  closeModal('goalModal');
+  drawWeightChart();
+}
+
+function renderAll() {
+  document.getElementById('btnModeStick').classList.toggle('active', viewMode === 'stickman');
+  document.getElementById('btnModeAnat').classList.toggle('active', viewMode === 'anatomy');
+  renderPlans();
+  renderFilters();
+  renderLibrary();
+}
+
+renderAll();
+</script>
+
+
+</body></html>
