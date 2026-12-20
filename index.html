@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kine-Log 动迹">
+<meta name="apple-mobile-web-app-title" content="Kine-Log">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Kine-Log v5 · 动作分类筛选 & 专业示范图谱</title>
 <style>
 :root{--bg:#0b1220;--card:#151f32;--border:#2b3a55;--text:#f8fafc;--muted:#94a3b8;--pri:#10b981;--pri-d:rgba(16,185,129,.16);--acc:#38bdf8;--red:#e11d48;--warn:#f59e0b;--pur:#a78bfa}
@@ -197,6 +202,27 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
 .editbox .sel-row select{background:#fff;color:#0f172a;border-color:#cbd5e1}
 .mchk{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
 .mchk label{font-size:.72rem;background:var(--card);border:1px solid var(--border);border-radius:99px;padding:3px 8px;cursor:pointer;display:flex;gap:3px;align-items:center}
+.datechip{cursor:pointer;font-weight:700}.datechip.backfill{border-color:var(--warn);color:var(--warn)}
+.minibtn{background:var(--pri);color:#03261f;border:none;border-radius:6px;font-size:.68rem;font-weight:800;padding:2px 7px;cursor:pointer}
+.setlog{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.3);border-radius:9px;padding:6px 8px;font-size:.74rem}
+.sethead{display:flex;justify-content:space-between;color:#6ee7b7;font-weight:700;margin-bottom:4px;gap:6px;flex-wrap:wrap}
+.setrows{display:flex;flex-direction:column;gap:3px;margin-bottom:5px}
+.setrow{display:flex;align-items:center;gap:5px;color:#e2e8f0}.setrow b{color:#fdba74;margin-left:auto}
+.setrow button{background:none;border:none;color:#fca5a5;font-size:.9rem;cursor:pointer;padding:0 2px}
+.setin{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--muted)}
+.setin input,.setin select{width:56px;background:#0a1120;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 5px;font-size:.8rem}
+.setin select{width:auto}
+.setin button{margin-left:auto;background:var(--pri);color:#03261f;border:none;border-radius:7px;font-weight:800;padding:5px 10px;font-size:.74rem;cursor:pointer}
+.mehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.stat{background:#0b1322;border:1px solid var(--border);border-radius:9px;padding:7px 9px}
+.stat small{display:block;color:var(--muted);font-size:.66rem}.stat b{font-size:.98rem}.stat span{display:block;color:#64748b;font-size:.62rem}
+.rmrnote{font-size:.68rem;color:var(--muted);margin-top:7px;line-height:1.5}
+.linkbtn{background:none;border:none;color:var(--acc);font-size:.7rem;cursor:pointer}
+.bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.bdgrid label{font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.bdgrid input{background:#0a1120;border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px;font-size:.84rem;color-scheme:dark}
+.sel-row input.sbox{flex:1}
 </style>
 </head>
 <body>
@@ -213,15 +239,16 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
     </div>
   </div>
   <div class="meta-bar">
-    <div class="chip-m">📅 <input type="date" id="workoutDate"></div>
-    <div class="chip-m">⚖️ <input type="number" step="0.1" id="currentWeight" value="103.0"> kg</div>
-    <div class="chip-m">❤️ <input type="number" id="avgHeartRate" placeholder="心率bpm" style="width:74px"></div>
+    <div class="chip-m datechip" onclick="pickDate()">📅 <span id="todayLbl"></span><input type="date" id="workoutDate" style="display:none" onchange="onDateChange()" onblur="onDateChange()" onclick="event.stopPropagation()"></div>
+    <div class="chip-m">⚖️ <input type="number" step="0.1" inputmode="decimal" id="currentWeight" placeholder="今日体重" style="width:70px"> kg <button class="minibtn" id="qsBtn" onclick="quickSaveWeight()">保存</button></div>
+    <div class="chip-m">❤️ <input type="number" inputmode="numeric" id="avgHeartRate" placeholder="心率bpm" style="width:66px"></div>
+    <div class="chip-m" id="kcalToday" style="color:#fdba74;font-weight:700">🔥 0 kcal</div>
   </div>
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('planA',this)">A日·下肢与核心</button>
     <button class="tab-btn" onclick="switchTab('planB',this)">B日·上肢推拉肩背</button>
     <button class="tab-btn" onclick="switchTab('library',this)">🔎 动作库 · 分类筛选</button>
-    <button class="tab-btn" onclick="switchTab('analytics',this)">体成分与存档</button>
+    <button class="tab-btn" onclick="switchTab('analytics',this)">👤 我的档案</button>
   </div>
 </header>
 <main>
@@ -261,20 +288,23 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
     </div>
   </div>
   <div id="analytics" class="section">
+    <div class="panel" id="meCard"></div>
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:5px">
-        <strong>📈 历年 InBody 与体重趋势 (2019–2026)</strong>
-        <span id="goalSummary" style="font-size:.75rem;color:var(--pri)"></span>
+        <strong>📈 身体变化趋势</strong>
+        <div class="seg" id="metricSeg"><button data-m="weight" class="active" onclick="setMetric('weight')">体重</button><button data-m="fat" onclick="setMetric('fat')">体脂率</button><button data-m="smm" onclick="setMetric('smm')">骨骼肌</button></div>
       </div>
-      <canvas id="weightChart" width="600" height="210" style="width:100%;height:190px;background:#0a1120;border-radius:10px"></canvas>
-      <div style="font-size:.72rem;color:var(--muted);margin-top:5px">已预置 2019.08 – 2024.10 共 7 次 InBody 历史记录，打卡保存自动追加新点。</div>
+      <canvas id="weightChart" style="width:100%;height:190px;background:#0a1120;border-radius:10px;display:block"></canvas>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between"><span>每天在顶部输入体重点「保存」即可自动加点。</span><span id="goalSummary" style="color:var(--pri)"></span></div>
     </div>
+    <div class="panel"><strong>🧾 体成分记录</strong><div id="bodyList" style="margin-top:6px;max-height:340px;overflow-y:auto"></div></div>
     <div class="panel">
       <strong>📥 导入与备份</strong>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
         <label class="bsec" style="cursor:pointer">📂 CSV/GPX/XML<input type="file" id="importFile" accept=".csv,.txt,.gpx,.tcx,.xml" style="display:none" onchange="handleImport(event)"></label>
         <button class="bsec" onclick="pasteImport()">📋 粘贴体重</button>
         <button class="bsec" onclick="exportBackup()">💾 导出备份</button>
+        <button class="bsec" onclick="loadV4Preset()" title="仅供原作者恢复旧版预置数据">↩︎ 恢复旧版预置记录（仅原作者用）</button>
       </div>
       <div id="importStatus" style="font-size:.76rem;color:var(--pri);margin-top:6px"></div>
     </div>
@@ -341,13 +371,42 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('addModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveNewEx()">保存</button></div>
   </div>
 </div>
+<div class="mb" id="profModal">
+  <div class="mc">
+    <h3 style="margin-top:0" id="pfTitle"></h3>
+    <div id="pfFirst" style="font-size:.76rem;color:var(--muted);margin-bottom:8px;line-height:1.5">档案只保存在这台手机的浏览器里，家人各用自己的手机就各有一份。身高、出生年、体脂率越完整，热量估算越准。</div>
+    <input type="text" id="pfName" class="sbox" placeholder="请输入你的名字">
+    <div class="sel-row"><select id="pfSex"><option value="m">男</option><option value="f">女</option></select><input type="number" inputmode="numeric" id="pfBirth" class="sbox" style="margin:0" placeholder="出生年（如 1995）"></div>
+    <div class="sel-row"><input type="number" inputmode="decimal" id="pfHeight" class="sbox" style="margin:0" placeholder="身高 cm"><input type="number" inputmode="decimal" id="pfGoal" class="sbox" style="margin:0" placeholder="目标体重 kg（可选）"></div>
+    <div class="sel-row" id="pfWeightRow"><input type="number" inputmode="decimal" id="pfWeight" class="sbox" style="margin:0" placeholder="今天的体重 kg（可选）"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" id="pfCancel" onclick="closeModal('profModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveProfile()">保存档案</button></div>
+  </div>
+</div>
+<div class="mb" id="bodyModal">
+  <div class="mc">
+    <h3 style="margin-top:0">🧬 记录体成分</h3>
+    <div style="font-size:.74rem;color:var(--muted);margin-bottom:8px">只有体重必填，其余照着 InBody 或体脂秤的结果填，没有就留空。</div>
+    <div class="bdgrid">
+      <label>日期<input type="date" id="bdDate"></label>
+      <label>体重 kg<input type="number" inputmode="decimal" step="0.1" id="bd_weight"></label>
+      <label>体脂率 %<input type="number" inputmode="decimal" step="0.1" id="bd_fat"></label>
+      <label>骨骼肌量 kg<input type="number" inputmode="decimal" step="0.1" id="bd_smm"></label>
+      <label>体脂肪量 kg<input type="number" inputmode="decimal" step="0.1" id="bd_fatkg"></label>
+      <label>内脏脂肪等级<input type="number" inputmode="numeric" id="bd_visc"></label>
+      <label>基础代谢 kcal<input type="number" inputmode="numeric" id="bd_bmr"></label>
+      <label>腰围 cm<input type="number" inputmode="decimal" step="0.1" id="bd_waist"></label>
+    </div>
+    <input type="text" id="bdNote" class="sbox" placeholder="备注（如：InBody 早大体育馆，空腹）">
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('bodyModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveBody()">保存</button></div>
+  </div>
+</div>
 <div class="mb" id="goalModal">
   <div class="mc">
     <h3 style="margin-top:0">🎯 设定阶段体重目标</h3>
     <label style="font-size:.78rem;color:var(--muted)">阶段起点体重 (kg)</label>
-    <input type="number" step="0.1" id="startWeightInput" class="sbox" value="107.0">
+    <input type="number" step="0.1" id="startWeightInput" class="sbox" placeholder="如 103.0">
     <label style="font-size:.78rem;color:var(--muted)">阶段目标体重 (kg)</label>
-    <input type="number" step="0.1" id="targetWeightInput" class="sbox" value="82.0">
+    <input type="number" step="0.1" id="targetWeightInput" class="sbox" placeholder="如 82.0">
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('goalModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveGoal()">更新</button></div>
   </div>
 </div>
@@ -568,7 +627,7 @@ function cardHTML(ex){
     + '<div class="badges-row">'+tagRow(ex)+'<span class="'+srcCls+'">'+srcTxt+'</span>'+(ex.jp?'<span class="cjp">'+ex.jp+'</span>':'')+'<span class="cbrand">'+ex.brand+'</span></div>'
     + '<div class="csub">建议：'+ex.reps+'</div></div><button class="chk" onclick="toggleCk(\''+ex.id+'\')">✓</button></div>'
     + '<div class="cgrid'+(vMode==='dual'?'':' single')+'">'+vg
-    + '<div class="cinfo"><div class="mpills">'+pls+'</div>'
+    + '<div class="cinfo">'+logHTML(ex)+'<div class="mpills">'+pls+'</div>'
     + '<div class="guide"><div><b>准备/调座：</b>'+ex.setup+'</div><div><b>操作：</b>'+ex.steps+'</div></div><div class="tip">'+ex.tip+'</div>'
     + '<div class="cfoot"><div class="nctrl"><button onclick="adjW(\''+ex.id+'\',-2.5)">-</button><span>'+ex.weight+' kg</span><button onclick="adjW(\''+ex.id+'\',2.5)">+</button></div>'
     + (d?'<button class="pbtn" onclick="togglePlay(\''+ex.id+'\')">'+(isPl?'⏸ 停止':'▶ 播放示范')+'</button>':'')
@@ -671,6 +730,299 @@ function saveNewEx(){
   renderAll();
 }
 
+// ================= 日期（按本机时区，修复东京早上显示成昨天） =================
+function pad2(n){ return (n<10?'0':'')+n; }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function curDate(){ return document.getElementById('workoutDate').value || todayStr(); }
+function dateLabel(s){ var p=s.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]); return (+p[1])+'月'+(+p[2])+'日 周'+'日一二三四五六'[d.getDay()]; }
+function renderDateChip(){
+  var d = curDate(), t = todayStr(), el = document.getElementById('todayLbl');
+  el.textContent = (d===t ? '今天 · ' : '补记 · ') + dateLabel(d);
+  el.parentNode.classList.toggle('backfill', d!==t);
+  var r = bodyOn(d), wi = document.getElementById('currentWeight');
+  wi.value = r && r.weight ? r.weight : '';
+  var last = latestBody();
+  wi.placeholder = last ? ('上次 '+last.weight) : '今日体重';
+  document.getElementById('kcalToday').textContent = '🔥 '+Math.round(dayKcal(d))+' kcal';
+}
+function pickDate(){
+  var i = document.getElementById('workoutDate');
+  try { if (i.showPicker) { i.showPicker(); return; } } catch(e){}
+  i.style.display = 'inline-block'; i.focus();
+}
+function onDateChange(){
+  var i = document.getElementById('workoutDate');
+  if (!i.value || i.value > todayStr()) i.value = todayStr();
+  i.style.display = 'none'; renderDateChip(); renderAll();
+}
+
+// ================= 个人档案 =================
+function ageOf(p){ return p && p.birth ? (new Date().getFullYear() - p.birth) : null; }
+function openProfile(first){
+  var p = profile || {};
+  document.getElementById('pfTitle').textContent = first ? '👋 欢迎使用 Kine-Log，先建个人档案' : '👤 编辑个人档案';
+  document.getElementById('pfFirst').style.display = first ? 'block' : 'none';
+  document.getElementById('pfName').value = p.name || '';
+  document.getElementById('pfSex').value = p.sex || 'm';
+  document.getElementById('pfBirth').value = p.birth || '';
+  document.getElementById('pfHeight').value = p.height || '';
+  var last = latestBody();
+  document.getElementById('pfWeight').value = first && last ? last.weight : '';
+  document.getElementById('pfWeightRow').style.display = first ? 'flex' : 'none';
+  document.getElementById('pfGoal').value = goals && goals.target ? goals.target : '';
+  document.getElementById('pfCancel').style.display = first ? 'none' : 'inline-block';
+  openModal('profModal');
+}
+function saveProfile(){
+  var name = document.getElementById('pfName').value.trim();
+  if (!name) { alert('请输入你的名字'); return; }
+  profile = {name:name, sex:document.getElementById('pfSex').value,
+    birth:parseInt(document.getElementById('pfBirth').value,10)||null,
+    height:parseFloat(document.getElementById('pfHeight').value)||null};
+  sWrite('kinelog_profile', profile);
+  var w = parseFloat(document.getElementById('pfWeight').value);
+  if (w > 20 && w < 300) upsertBody({date:todayStr(), weight:w, note:'建档'});
+  var g = parseFloat(document.getElementById('pfGoal').value);
+  if (g > 20 && g < 300) { goals = {start:(goals&&goals.start)||(latestBody()?latestBody().weight:g), target:g}; sWrite('kinelog_goals', goals); }
+  closeModal('profModal'); renderDateChip(); renderMe();
+}
+
+// ================= 体成分记录（沿用 kinelog_weights，新增可选字段） =================
+function bodySorted(){ return weights.slice().sort(function(a,b){ return a.date.localeCompare(b.date); }); }
+function bodyOn(d){ return weights.find(function(w){ return w.date===d; }) || null; }
+function latestBody(){ var s=bodySorted(); return s.length ? s[s.length-1] : null; }
+function latestWith(k){ var s=bodySorted(); for (var i=s.length-1;i>=0;i--) if (s[i][k]) return s[i]; return null; }
+function upsertBody(r){
+  var o = bodyOn(r.date);
+  if (o) Object.keys(r).forEach(function(k){ if (r[k]!==null && r[k]!=='' && r[k]!==undefined) o[k]=r[k]; });
+  else weights.push(r);
+  weights.sort(function(a,b){ return a.date.localeCompare(b.date); });
+  sWrite('kinelog_weights', weights);
+}
+function quickSaveWeight(){
+  var w = parseFloat(document.getElementById('currentWeight').value);
+  if (!(w > 20 && w < 300)) { alert('请输入体重（kg）'); return; }
+  upsertBody({date:curDate(), weight:w});
+  if (goals && !goals.start) { goals.start = w; sWrite('kinelog_goals', goals); }
+  var b = document.getElementById('qsBtn'); b.textContent = '✓ 已存'; setTimeout(function(){ b.textContent='保存'; }, 1500);
+  renderMe();
+}
+var BODY_F = [['weight','体重','kg',0.1],['fat','体脂率','%',0.1],['smm','骨骼肌量','kg',0.1],['fatkg','体脂肪量','kg',0.1],['visc','内脏脂肪等级','',1],['bmr','基础代谢(仪器测)','kcal',1],['waist','腰围','cm',0.1]];
+function openBody(date){
+  var d = date || curDate(), r = bodyOn(d) || {};
+  document.getElementById('bdDate').value = d;
+  BODY_F.forEach(function(f){ document.getElementById('bd_'+f[0]).value = r[f[0]] || ''; });
+  document.getElementById('bdNote').value = r.note || '';
+  openModal('bodyModal');
+}
+function saveBody(){
+  var d = document.getElementById('bdDate').value || todayStr();
+  var r = {date:d}, any = false;
+  BODY_F.forEach(function(f){ var v = parseFloat(document.getElementById('bd_'+f[0]).value); if (!isNaN(v) && v>0) { r[f[0]] = v; any = true; } });
+  if (!r.weight) { var o = bodyOn(d); if (!o || !o.weight) { alert('体重为必填'); return; } }
+  var n = document.getElementById('bdNote').value.trim(); if (n) r.note = n;
+  if (!any && !n) return;
+  upsertBody(r); closeModal('bodyModal'); renderDateChip(); renderMe();
+}
+function delBody(d){
+  if (!confirm('删除 '+d+' 的体成分记录？')) return;
+  weights = weights.filter(function(w){ return w.date!==d; }); sWrite('kinelog_weights', weights); renderMe();
+}
+function loadV4Preset(){
+  if (!confirm('载入旧版 v4 预置的 2019–2024 年 InBody 记录？会合并到当前档案，不会覆盖同日期记录。')) return;
+  INIT_W.forEach(function(r){ if (!bodyOn(r.date)) weights.push(parseNote(Object.assign({}, r))); });
+  weights.sort(function(a,b){ return a.date.localeCompare(b.date); }); sWrite('kinelog_weights', weights); renderMe();
+}
+function parseNote(r){
+  var m = /骨骼肌\s*([\d.]+)/.exec(r.note||''); if (m && !r.smm) r.smm = +m[1];
+  m = /体脂\s*([\d.]+)\s*%/.exec(r.note||''); if (m && !r.fat) r.fat = +m[1];
+  return r;
+}
+
+// ================= 静息代谢 & 热量（MET × 个人静息代谢） =================
+function rmrInfo(){
+  var b = latestWith('bmr');
+  if (b) return {v:b.bmr, how:'体成分仪实测（'+b.date+'）'};
+  var f = latestWith('fat'), w = latestBody();
+  if (f) { var lbm = f.weight*(1-f.fat/100); return {v:370+21.6*lbm, how:'Katch-McArdle 公式（去脂体重 '+lbm.toFixed(1)+' kg）', lbm:lbm}; }
+  var a = ageOf(profile);
+  if (w && profile && profile.height && a) {
+    return {v:10*w.weight+6.25*profile.height-5*a+(profile.sex==='f'?-161:5), how:'Mifflin-St Jeor 公式（体重/身高/年龄）'};
+  }
+  if (w) return {v:w.weight*24, how:'按体重粗估（补充身高、出生年或体脂率会更准）'};
+  return {v:1600, how:'默认值（请先记录体重）'};
+}
+// MET 取值：2024 Adult Compendium of Physical Activities
+var MET_CARDIO = {
+  a10:{m:6.0,h:8.0,n:'固定自行车'}, m26:{m:5.0,h:9.0,n:'椭圆机'}, m27:{m:5.0,h:7.3,n:'划船机'},
+  m28:{m:9.3,h:9.3,n:'登楼机'}, m25:{m:7.5,h:7.5,n:'战绳'}
+};
+function metOf(ex, s){
+  if (ex.id==='a9') { var S=(s&&s.sp||5)*1000/60, G=(s&&s.gr!=null?s.gr:10)/100; return (3.5+0.1*S+1.8*S*G)/3.5; } // ACSM 步行公式
+  if (MET_CARDIO[ex.id]) return MET_CARDIO[ex.id][s&&s.x==='h'?'h':'m'];
+  if (ex.id==='m19') return 9.8;
+  if (ex.pat==='有氧') return s&&s.x==='h' ? 8.0 : 5.0;
+  if (ex.pat==='热身·拉伸') return 2.3;
+  if (ex.pat==='核心') return ex.gear==='machine'||ex.gear==='cable' ? 3.5 : 2.8;
+  if ((ex.gear==='none'||ex.gear==='rack') && ex.pat!=='髋铰链') return 3.0;
+  if ((ex.pat==='蹲'||ex.pat==='髋铰链') && (ex.gear==='barbell'||ex.gear==='dumbbell')) return 5.0;
+  return 3.5;
+}
+var REST_SEC = 60, REP_SEC = 4;
+function isTimed(ex){ return ex.pat==='有氧' || /秒|s\b|\ds|分钟|米|min/i.test(ex.reps||''); }
+function setMinutes(ex, s){
+  if (isTimed(ex)) return s.m || 1;
+  return ((s.r||10)*REP_SEC + REST_SEC)/60;
+}
+function setKcal(ex, s){ return metOf(ex, s) * rmrInfo().v/1440 * setMinutes(ex, s); }
+function dayKcal(d){ return (sets[d]||[]).reduce(function(a,s){ return a + (s.c||0); }, 0); }
+
+// ================= 逐组打卡 =================
+var sets = sRead('kinelog_sets', {}) || {};
+function setsOf(id, d){ return (sets[d||curDate()]||[]).filter(function(s){ return s.i===id; }); }
+function defReps(ex){ var m = /(\d+)\s*次/.exec(ex.reps||'') || /(\d+)/.exec(ex.reps||''); return m ? +m[1] : 12; }
+function defMin(ex){ var m = /(\d+)\s*分钟/.exec(ex.reps||''); if (m) return +m[1]; m = /(\d+)\s*s/.exec(ex.reps||''); return m ? Math.max(1, Math.round(+m[1]/60*10)/10) : 1; }
+function logHTML(ex){
+  var list = setsOf(ex.id), tot = list.reduce(function(a,s){return a+s.c;},0);
+  var rows = list.map(function(s,i){
+    var t = isTimed(ex) ? (s.m+' 分钟'+(s.sp?(' · '+s.sp+'km/h · 坡'+s.gr+'%'):'')+(s.x==='h'?' · 高强度':'')) : ((s.k?s.k+' kg × ':'')+s.r+' 次');
+    return '<span class="setrow">第'+(i+1)+'组 '+t+' <b>'+Math.round(s.c)+'</b> kcal<button onclick="delSet(\''+ex.id+'\','+s.t+')">×</button></span>';
+  }).join('');
+  var inp;
+  if (ex.id==='a9') inp = '<input type="number" inputmode="decimal" id="lm_'+ex.id+'" value="'+defMin(ex)+'" title="分钟">分 <input type="number" inputmode="decimal" id="lsp_'+ex.id+'" value="5" step="0.1" title="速度">km/h <input type="number" inputmode="decimal" id="lgr_'+ex.id+'" value="10" title="坡度">%';
+  else if (isTimed(ex)) inp = '<input type="number" inputmode="decimal" id="lm_'+ex.id+'" value="'+defMin(ex)+'" step="0.5">分钟'+(ex.pat==='有氧'?' <select id="lx_'+ex.id+'"><option value="m">中等</option><option value="h">高强度</option></select>':'');
+  else inp = (ex.load==='weighted' ? '<input type="number" inputmode="decimal" id="lk_'+ex.id+'" value="'+ex.weight+'" step="0.5">kg × ' : '') + '<input type="number" inputmode="numeric" id="lr_'+ex.id+'" value="'+defReps(ex)+'">次';
+  return '<div class="setlog"><div class="sethead"><span>📝 '+(curDate()===todayStr()?'今日':dateLabel(curDate()))+'记录</span>'+(list.length?'<span>'+list.length+' 组 · 🔥 '+Math.round(tot)+' kcal</span>':'')+'</div>'
+    + (rows?'<div class="setrows">'+rows+'</div>':'')
+    + '<div class="setin">'+inp+'<button onclick="addSet(\''+ex.id+'\')">+ 记一组</button></div></div>';
+}
+function addSet(id){
+  var ex = exercises.find(function(x){ return x.id===id; }); if (!ex) return;
+  var g = function(p){ var el=document.getElementById(p+id); return el ? el.value : null; };
+  var s = {i:id, t:Date.now()};
+  if (isTimed(ex)) { s.m = parseFloat(g('lm_'))||defMin(ex); if (ex.id==='a9') { s.sp = parseFloat(g('lsp_'))||5; s.gr = parseFloat(g('lgr_')); if (isNaN(s.gr)) s.gr = 0; } var x = g('lx_'); if (x) s.x = x; }
+  else { s.r = parseInt(g('lr_'),10)||defReps(ex); if (ex.load==='weighted') { s.k = parseFloat(g('lk_'))||0; if (s.k) { ex.weight = s.k; sWrite('kinelog_exercises', exercises); } } }
+  s.c = setKcal(ex, s);
+  var d = curDate(); (sets[d] = sets[d] || []).push(s); sWrite('kinelog_sets', sets);
+  if (!checkedIds.has(id)) { checkedIds.add(id); sWrite('kinelog_checked', Array.from(checkedIds)); }
+  if (!isTimed(ex)) startT(REST_SEC);
+  refreshCard(id); renderDateChip();
+}
+function delSet(id, t){
+  var d = curDate(); sets[d] = (sets[d]||[]).filter(function(s){ return s.t!==t; }); sWrite('kinelog_sets', sets);
+  refreshCard(id); renderDateChip();
+}
+function refreshCard(id){
+  var ex = exercises.find(function(x){ return x.id===id; }); if (!ex) return;
+  document.querySelectorAll('.card[data-id="'+id+'"]').forEach(function(el){ el.outerHTML = cardHTML(ex); });
+}
+
+// ================= 结束训练总结 =================
+function finishWorkout(){
+  var d = curDate(), ds = sets[d] || [];
+  var ids = []; ds.forEach(function(s){ if (ids.indexOf(s.i)<0) ids.push(s.i); });
+  checkedIds.forEach(function(id){ if (ids.indexOf(id)<0) ids.push(id); });
+  var done = ids.map(function(id){ return exercises.find(function(e){return e.id===id;}); }).filter(Boolean);
+  if (!done.length) { alert('先在动作卡片里「+ 记一组」，或点右上角 ✓ 勾选完成的动作吧！'); return; }
+  var ps=new Set(), ss=new Set(), vol=0, kc=0, nset=0;
+  done.forEach(function(e){(e.primary||[]).forEach(function(m){ps.add(m);});(e.secondary||[]).forEach(function(m){if(!ps.has(m))ss.add(m);});});
+  var pa=Array.from(ps), sa=Array.from(ss).filter(function(m){return !ps.has(m);});
+  document.getElementById('sumF').innerHTML = anatSVG('front',pa,sa);
+  document.getElementById('sumB').innerHTML = anatSVG('back',pa,sa);
+  var b = bodyOn(d), wt = b ? b.weight : null, hr = document.getElementById('avgHeartRate').value;
+  var ls = ['【Kine-Log 训练总结 · '+d+(profile&&profile.name?' · '+profile.name:'')+'】'];
+  if (wt) ls.push('• 体重：'+wt+' kg'+(goals&&goals.target?'（距目标 '+goals.target+' kg 差 '+(wt-goals.target).toFixed(1)+' kg）':''));
+  if (hr) ls.push('• 平均心率：'+hr+' bpm');
+  var det = [];
+  done.forEach(function(e,i){
+    var l = setsOf(e.id, d), c = l.reduce(function(a,s){return a+s.c;},0); kc += c; nset += l.length;
+    l.forEach(function(s){ if (s.k && s.r) vol += s.k*s.r; });
+    var txt = l.length ? l.map(function(s){ return isTimed(e) ? s.m+'分' : ((s.k?s.k+'×':'')+s.r); }).join(' / ') + '（' + Math.round(c) + ' kcal）' : '已完成（未记组）';
+    det.push('  '+(i+1)+'. '+e.name+'：'+txt);
+  });
+  ls.push('• 完成：'+done.length+' 个动作 · '+nset+' 组 ｜ 训练容量：'+Math.round(vol)+' kg ｜ 估算消耗：'+Math.round(kc)+' kcal','• 明细：');
+  ls = ls.concat(det);
+  ls.push('• 主练肌群：'+pa.map(function(m){return MI[m]?MI[m].zh:m;}).join('、'));
+  ls.push('（热量为 MET × 个人静息代谢估算，误差约 ±20–30%）');
+  document.getElementById('summaryText').value = ls.join('\n');
+  openModal('summaryModal');
+}
+function copySave(){
+  var t = document.getElementById('summaryText').value, d = curDate(), b = bodyOn(d);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){});
+  logs = logs.filter(function(l){ return l.date!==d; });
+  logs.unshift({date:d, weight:b?b.weight:null, kcal:Math.round(dayKcal(d)), text:t}); sWrite('kinelog_logs', logs);
+  checkedIds = new Set(); sWrite('kinelog_checked', []);
+  alert('已复制总结并存档！'); closeModal('summaryModal'); renderAll();
+}
+
+// ================= 我的档案页 =================
+var chartMetric = 'weight';
+function setMetric(m){ chartMetric = m; document.querySelectorAll('#metricSeg button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-m')===m); }); drawChart(); }
+function stat(lab, val, sub){ return '<div class="stat"><small>'+lab+'</small><b>'+val+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'; }
+function renderMe(){
+  var el = document.getElementById('meCard'); if (!el) return;
+  var p = profile || {}, a = ageOf(p), last = latestBody(), f = latestWith('fat'), sm = latestWith('smm'), rm = rmrInfo();
+  var bmi = last && p.height ? (last.weight/Math.pow(p.height/100,2)).toFixed(1) : '—';
+  el.innerHTML = '<div class="mehead"><div><b style="font-size:1.05rem">'+(p.name||'未建档')+'</b><div style="font-size:.74rem;color:var(--muted)">'
+    + (p.sex==='f'?'女':'男')+(a?' · '+a+' 岁':'')+(p.height?' · '+p.height+' cm':'')+'</div></div>'
+    + '<div style="display:flex;gap:6px"><button class="bsec" onclick="openProfile()">编辑</button><button class="bsec" style="background:var(--acc);color:#061224;font-weight:700" onclick="openBody()">+ 记录体成分</button></div></div>'
+    + '<div class="statgrid">'
+    + stat('最新体重', last ? last.weight+' kg' : '—', last ? last.date : '')
+    + stat('BMI', bmi, p.height ? '' : '需身高')
+    + stat('体脂率', f ? f.fat+' %' : '—', f ? f.date : '')
+    + stat('骨骼肌量', sm ? sm.smm+' kg' : '—', sm ? sm.date : '')
+    + stat('去脂体重', rm.lbm ? rm.lbm.toFixed(1)+' kg' : '—', rm.lbm ? '由体脂率推算' : '需体脂率')
+    + stat('静息代谢', Math.round(rm.v)+' kcal/天', '')
+    + stat('目标体重', goals && goals.target ? goals.target+' kg' : '—', goals && goals.target && last ? '还差 '+(last.weight-goals.target).toFixed(1)+' kg' : '')
+    + stat('今日消耗', Math.round(dayKcal(todayStr()))+' kcal', '训练估算')
+    + '</div><div class="rmrnote">静息代谢算法：'+rm.how+'。训练热量 = 动作 MET × 你的静息代谢 × 时长。</div>';
+  var rows = bodySorted().slice().reverse().map(function(r){
+    var c = BODY_F.slice(1).filter(function(f){ return r[f[0]]; }).map(function(f){ return f[1]+' '+r[f[0]]+f[2]; }).join(' · ');
+    return '<div class="hi"><div style="display:flex;justify-content:space-between;gap:6px"><b style="color:var(--pri)">'+r.date+' · '+r.weight+' kg</b><span><button class="linkbtn" onclick="openBody(\''+r.date+'\')">编辑</button><button class="linkbtn" style="color:#fca5a5" onclick="delBody(\''+r.date+'\')">删除</button></span></div>'
+      + (c||r.note ? '<div style="font-size:.72rem;color:#cbd5e1;margin-top:2px">'+c+(r.note?(c?' · ':'')+r.note:'')+'</div>' : '') + '</div>';
+  }).join('');
+  document.getElementById('bodyList').innerHTML = rows || '<div style="color:var(--muted);font-size:.78rem">还没有记录。顶部输入今日体重点「保存」，或点「+ 记录体成分」。</div>';
+  if (document.getElementById('analytics').classList.contains('active')) { drawChart(); renderHist(); }
+}
+function drawChart(){
+  var cv = document.getElementById('weightChart'), cx = cv.getContext('2d');
+  var dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 190;
+  cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+  var unit = {weight:'kg', fat:'%', smm:'kg'}[chartMetric];
+  var pts = bodySorted().filter(function(r){ return r[chartMetric]; });
+  var gt = chartMetric==='weight' && goals && goals.target ? goals.target : null;
+  document.getElementById('goalSummary').textContent = gt ? '目标 '+gt+' kg' : '';
+  if (!pts.length) { cx.fillStyle='#64748b'; cx.font='13px sans-serif'; cx.fillText('暂无数据', W/2-26, H/2); return; }
+  var vs = pts.map(function(r){ return r[chartMetric]; }).concat(gt?[gt]:[]);
+  var mn = Math.min.apply(null,vs), mx = Math.max.apply(null,vs), pad = Math.max(1,(mx-mn)*0.12); mn -= pad; mx += pad;
+  var pL=38,pR=14,pT=16,pB=24, t0 = new Date(pts[0].date).getTime(), t1 = new Date(pts[pts.length-1].date).getTime(), span = Math.max(1,t1-t0);
+  var X = function(r){ return pts.length===1 ? (pL+W-pR)/2 : pL+(new Date(r.date).getTime()-t0)/span*(W-pL-pR); };
+  var Y = function(v){ return pT+(mx-v)/(mx-mn)*(H-pT-pB); };
+  cx.strokeStyle='rgba(148,163,184,.15)'; cx.lineWidth=1; cx.fillStyle='#64748b'; cx.font='10px sans-serif';
+  for (var i=0;i<=3;i++){ var v=mn+(mx-mn)*i/3, y=Y(v); cx.beginPath(); cx.moveTo(pL,y); cx.lineTo(W-pR,y); cx.stroke(); cx.fillText(v.toFixed(chartMetric==='weight'?0:1),4,y+3); }
+  if (gt) { var ty=Y(gt); cx.strokeStyle='rgba(16,185,129,.55)'; cx.setLineDash([5,5]); cx.beginPath(); cx.moveTo(pL,ty); cx.lineTo(W-pR,ty); cx.stroke(); cx.setLineDash([]); cx.fillStyle='#10b981'; cx.fillText('目标 '+gt,pL+4,ty-4); }
+  var col = {weight:'#38bdf8', fat:'#f59e0b', smm:'#a78bfa'}[chartMetric];
+  cx.strokeStyle=col; cx.lineWidth=2.2; cx.beginPath();
+  pts.forEach(function(r,i){ var x=X(r), y=Y(r[chartMetric]); if(i) cx.lineTo(x,y); else cx.moveTo(x,y); }); cx.stroke();
+  var step = Math.ceil(pts.length/8);
+  pts.forEach(function(r,i){ var x=X(r), y=Y(r[chartMetric]); cx.fillStyle='#f8fafc'; cx.beginPath(); cx.arc(x,y,3,0,Math.PI*2); cx.fill();
+    if (i%step===0 || i===pts.length-1) { cx.fillStyle='#cbd5e1'; cx.fillText(String(r[chartMetric]), x-10, y-7); cx.fillStyle='#64748b'; cx.fillText(r.date.slice(2,7), x-12, H-6); } });
+  cx.fillStyle='#94a3b8'; cx.fillText(unit, W-pR-14, pT-4);
+}
+function renderHist(){
+  var el = document.getElementById('historyList');
+  el.innerHTML = logs.length ? logs.map(function(l){ return '<div class="hi"><b style="color:var(--pri)">'+l.date+(l.weight?' · '+l.weight+' kg':'')+(l.kcal?' · 🔥 '+l.kcal+' kcal':'')+'</b><pre style="white-space:pre-wrap;font-family:inherit;margin:3px 0 0;color:#cbd5e1">'+l.text+'</pre></div>'; }).join('') : '<div style="color:var(--muted);font-size:.78rem">还没有训练存档。练完点底部「结束训练」即可存档。</div>';
+}
+function saveGoal(){
+  var s = parseFloat(document.getElementById('startWeightInput').value), t = parseFloat(document.getElementById('targetWeightInput').value);
+  goals = {start:s||null, target:t||null}; sWrite('kinelog_goals', goals); closeModal('goalModal'); renderMe();
+}
+function exportBackup(){
+  var b = new Blob([JSON.stringify({profile:profile, exercises:exercises, bodyHistory:weights, sets:sets, workoutLogs:logs, goals:goals, tagOverrides:tagOv}, null, 2)], {type:'application/json'}), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'kinelog_backup_'+(profile&&profile.name?profile.name+'_':'')+todayStr()+'.json'; a.click();
+}
+
 var DEFS = [
   // === A日 下肢与核心 ===
   {id:'w1',plan:'A',src:'rehab',load:'bodyweight',name:'足底筋膜松解与台阶跟腱拉伸',en:'Plantar Fascia Release & Step Calf Stretch',jp:'ストレッチ',brand:'台阶/筋膜球',equip:'自重/功能性',body:'下肢',anim:'calf_stretch',view:'back',primary:['calves'],secondary:[],weight:0,reps:'每侧60s',setup:'前脚掌踩台阶边缘，扶稳墙面。',steps:'1.踩球松解足底30s；2.脚跟慢沉低于踏面停住；3.换弓步推前脚踝。',tip:'解锁足背屈受限热身，勿憋气。',photo:''},
@@ -748,8 +1100,7 @@ var INIT_W = [
   {date:'2020-06-06',weight:85.6,note:'InBody 体脂19.9%'},
   {date:'2020-07-15',weight:84.8,note:'InBody 骨骼肌39.0kg'},
   {date:'2020-12-29',weight:87.0,note:'InBody 骨骼肌38.8kg'},
-  {date:'2024-10-08',weight:107.0,note:'InBody 峰值'},
-  {date:new Date().toISOString().slice(0,10),weight:103.0,note:'当前起点'}
+  {date:'2024-10-08',weight:107.0,note:'InBody 峰值'}
 ];
 
 function sRead(k, fb){try{var r=localStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}}
@@ -771,12 +1122,15 @@ function mergeEx(){
 
 var exercises = mergeEx();
 var checkedIds = new Set(Array.isArray(sRead('kinelog_checked',[])) ? sRead('kinelog_checked',[]) : []);
-var weights = sRead('kinelog_weights', null); if (!Array.isArray(weights) || !weights.length) weights = INIT_W;
+var LEGACY = ['kinelog_weights','kinelog_logs','kinelog_exercises','kinelog_checked','kinelog_goals','kinelog_view_mode_v4'].some(function(k){ try { return localStorage.getItem(k)!==null; } catch(e){ return false; } });
+var profile = sRead('kinelog_profile', null);
+var weights = sRead('kinelog_weights', null);
+if (!Array.isArray(weights)) { weights = LEGACY ? INIT_W.map(function(r){ return parseNote(Object.assign({}, r)); }) : []; if (LEGACY) sWrite('kinelog_weights', weights); }
 var logs = Array.isArray(sRead('kinelog_logs',[])) ? sRead('kinelog_logs',[]) : [];
-var goals = sRead('kinelog_goals', {start:107,target:82}); if (!goals || typeof goals.target !== 'number') goals = {start:107,target:82};
+var goals = sRead('kinelog_goals', null); if (!goals && LEGACY) goals = {start:107,target:82};
 var vMode = 'dual'; try { var vm = localStorage.getItem('kinelog_view_mode_v4'); if (vm==='dual'||vm==='machine'||vm==='anatomy') vMode = vm; } catch(e){}
 var tInt = null, secL = 60, curEx = null, playingId = null;
-document.getElementById('workoutDate').value = new Date().toISOString().slice(0,10);
+document.getElementById('workoutDate').value = todayStr();
 
 function setMode(m){vMode=m;try{localStorage.setItem('kinelog_view_mode_v4',m);}catch(e){}renderAll();}
 
@@ -785,57 +1139,15 @@ function toggleCk(id){if(checkedIds.has(id))checkedIds.delete(id);else{checkedId
 function startT(s){clearInterval(tInt);secL=s;updT();tInt=setInterval(function(){secL--;updT();if(secL<=0){clearInterval(tInt);tInt=null;document.getElementById('restTimer').textContent='✅ 休息结束';}},1000);}
 function toggleTimer(){if(tInt){clearInterval(tInt);tInt=null;document.getElementById('restTimer').textContent='⏱ 休息 60s';}else startT(60);}
 function updT(){document.getElementById('restTimer').textContent='⏱ 倒计时 '+secL+'s';}
-function switchTab(id,b){document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active');});document.getElementById(id).classList.add('active');b.classList.add('active');if(id==='analytics'){drawChart();renderHist();}}
-function finishWorkout(){
-  var done = exercises.filter(function(e){return checkedIds.has(e.id);});
-  if (!done.length) { alert('先点击卡片右上角 ✓ 勾选完成动作吧！'); return; }
-  var ps=new Set(), ss=new Set(), vol=0;
-  done.forEach(function(e){(e.primary||[]).forEach(function(m){ps.add(m);});(e.secondary||[]).forEach(function(m){if(!ps.has(m))ss.add(m);});if(e.weight>0)vol+=e.weight*30;});
-  var pa=Array.from(ps), sa=Array.from(ss).filter(function(m){return !ps.has(m);});
-  document.getElementById('sumF').innerHTML = atlasSVG('front',pa,sa,null,false);
-  document.getElementById('sumB').innerHTML = atlasSVG('back',pa,sa,null,false);
-  var dt=document.getElementById('workoutDate').value, wt=parseFloat(document.getElementById('currentWeight').value)||103, hr=document.getElementById('avgHeartRate').value;
-  var ls=['【Kine-Log 训练总结 · '+dt+'】','• 体重：'+wt+' kg（距目标 '+goals.target+' kg 差 '+(wt-goals.target).toFixed(1)+' kg）'];
-  if(hr) ls.push('• 平均心率：'+hr+' bpm');
-  ls.push('• 完成：'+done.length+' 项 ｜ 估算容量：'+Math.round(vol)+' kg','• 明细：');
-  done.forEach(function(e,i){ls.push('  '+(i+1)+'. '+e.name+' / '+e.en+'（'+(e.weight>0?e.weight+'kg':'自重')+' · '+e.reps+'）');});
-  ls.push('• 主练肌群：'+pa.map(function(m){return MI[m]?MI[m].zh:m;}).join('、'));
-  document.getElementById('summaryText').value = ls.join(String.fromCharCode(10));
-  openModal('summaryModal');
-}
-function copySave(){
-  var t=document.getElementById('summaryText').value, dt=document.getElementById('workoutDate').value, wt=parseFloat(document.getElementById('currentWeight').value)||103;
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){});
-  logs.unshift({date:dt,weight:wt,text:t}); sWrite('kinelog_logs',logs);
-  var ix=weights.findIndex(function(w){return w.date===dt;}); if(ix>=0)weights[ix].weight=wt; else weights.push({date:dt,weight:wt,note:'打卡'});
-  weights.sort(function(a,b){return a.date.localeCompare(b.date);}); sWrite('kinelog_weights',weights);
-  alert('已复制总结并保存体重与存档！'); closeModal('summaryModal');
-}
-function drawChart(){
-  var cv=document.getElementById('weightChart'), cx=cv.getContext('2d'), w=cv.width, h=cv.height;
-  cx.clearRect(0,0,w,h); document.getElementById('goalSummary').textContent='起点 '+goals.start+'kg → 目标 '+goals.target+'kg';
-  if(!weights.length) return;
-  var vs=weights.map(function(d){return d.weight;}), mn=Math.min.apply(null,vs.concat([goals.target]))-2, mx=Math.max.apply(null,vs.concat([goals.start]))+2;
-  var pL=42,pR=20,pT=20,pB=28, tY=pT+((mx-goals.target)/(mx-mn))*(h-pT-pB);
-  cx.strokeStyle='rgba(16,185,129,.45)'; cx.setLineDash([5,5]); cx.beginPath(); cx.moveTo(pL,tY); cx.lineTo(w-pR,tY); cx.stroke(); cx.setLineDash([]);
-  cx.fillStyle='#10b981'; cx.font='11px sans-serif'; cx.fillText('目标 '+goals.target+'kg',pL+4,tY-4);
-  cx.strokeStyle='#38bdf8'; cx.lineWidth=2.5; cx.beginPath();
-  weights.forEach(function(pt,i){var x=pL+(i/Math.max(1,weights.length-1))*(w-pL-pR),y=pT+((mx-pt.weight)/(mx-mn))*(h-pT-pB);if(i===0)cx.moveTo(x,y);else cx.lineTo(x,y);}); cx.stroke();
-  weights.forEach(function(pt,i){var x=pL+(i/Math.max(1,weights.length-1))*(w-pL-pR),y=pT+((mx-pt.weight)/(mx-mn))*(h-pT-pB);cx.fillStyle='#f8fafc';cx.beginPath();cx.arc(x,y,3.5,0,Math.PI*2);cx.fill();cx.fillStyle='#cbd5e1';cx.font='10px sans-serif';cx.fillText(String(pt.weight),x-12,y-7);if(i===0||i===weights.length-1||i%2===0){cx.fillStyle='#64748b';cx.fillText(pt.date.slice(2),x-16,h-8);}});
-}
-function renderHist(){
-  var el=document.getElementById('historyList');
-  el.innerHTML=logs.length?logs.map(function(l){return '<div class="hi"><b style="color:var(--pri)">'+l.date+' · '+l.weight+' kg</b><pre style="white-space:pre-wrap;font-family:inherit;margin:3px 0 0;color:#cbd5e1">'+l.text+'</pre></div>';}).join(''):'<div style="color:var(--muted);font-size:.78rem">暂无新打卡记录。</div>';
-}
+function switchTab(id,b){document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active');});document.getElementById(id).classList.add('active');b.classList.add('active');if(id==='analytics'){renderMe();drawChart();renderHist();}}
 function parseW(txt,nt){var r=new RegExp('(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2})[^\\d\\r\\n]{1,20}(\\d{2,3}(?:\\.\\d{1,2})?)','g'),m,n=0;while((m=r.exec(txt))!==null){var w=parseFloat(m[2]);if(w>40&&w<200){weights.push({date:m[1].replace(/\//g,'-'),weight:w,note:nt});n++;}}return n;}
 function handleImport(ev){var f=ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(e){var c=String(e.target.result||''),n=parseW(c,'导入'),hr=c.match(/<gpxtpx:hr>(\d+)<\/gpxtpx:hr>|<HeartRateBpm><Value>(\d+)<\/Value>/i);if(hr)document.getElementById('avgHeartRate').value=hr[1]||hr[2];weights.sort(function(a,b){return a.date.localeCompare(b.date);});sWrite('kinelog_weights',weights);drawChart();document.getElementById('importStatus').textContent='✅ 解析「'+f.name+'」，新增 '+n+' 条记录';};rd.readAsText(f);}
 function pasteImport(){var t=prompt('粘贴体重记录（例：2026-12-19 103.5）：');if(!t)return;var n=parseW(t,'粘贴');weights.sort(function(a,b){return a.date.localeCompare(b.date);});sWrite('kinelog_weights',weights);drawChart();document.getElementById('importStatus').textContent='✅ 导入 '+n+' 条体重记录';}
-function exportBackup(){var b=new Blob([JSON.stringify({exercises:exercises,weightHistory:weights,workoutLogs:logs,goals:goals},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kinelog_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();}
-function openModal(id,g){if(g){document.getElementById('startWeightInput').value=goals.start;document.getElementById('targetWeightInput').value=goals.target;}document.getElementById(id).classList.add('open');}
+function openModal(id,g){if(g){document.getElementById('startWeightInput').value=goals&&goals.start||'';document.getElementById('targetWeightInput').value=goals&&goals.target||'';}document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
-function saveGoal(){goals.start=parseFloat(document.getElementById('startWeightInput').value)||107;goals.target=parseFloat(document.getElementById('targetWeightInput').value)||82;sWrite('kinelog_goals',goals);closeModal('goalModal');drawChart();}
-function renderAll(){document.getElementById('btnDual').classList.toggle('active',vMode==='dual');document.getElementById('btnMach').classList.toggle('active',vMode==='machine');document.getElementById('btnAnat').classList.toggle('active',vMode==='anatomy');renderPlans();renderFilters();renderLibrary();}
-try{renderAll();}catch(err){document.getElementById('planA').innerHTML='<div class="err">渲染出错：'+String(err)+'</div>';}
+function renderAll(){document.getElementById('btnDual').classList.toggle('active',vMode==='dual');document.getElementById('btnMach').classList.toggle('active',vMode==='machine');document.getElementById('btnAnat').classList.toggle('active',vMode==='anatomy');renderDateChip();renderPlans();renderFilters();renderLibrary();renderMe();}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+try{renderAll();if(!profile)openProfile(true);}catch(err){document.getElementById('planA').innerHTML='<div class="err">渲染出错：'+String(err)+'</div>';}
 </script>
 </body>
 </html>
