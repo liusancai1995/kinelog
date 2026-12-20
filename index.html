@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kine-Log 动迹">
-<title>Kine-Log v4 · 完整中高端健身房双语图谱</title>
+<title>Kine-Log v5 · 动作分类筛选 & 专业示范图谱</title>
 <style>
 :root{--bg:#0b1220;--card:#151f32;--border:#2b3a55;--text:#f8fafc;--muted:#94a3b8;--pri:#10b981;--pri-d:rgba(16,185,129,.16);--acc:#38bdf8;--red:#e11d48;--warn:#f59e0b;--pur:#a78bfa}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -56,43 +56,10 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
 .cload-b{font-size:.62rem;color:#5eead4;background:rgba(20,184,166,.14);padding:1px 5px;border-radius:5px;font-weight:700}
 .cload-c{font-size:.62rem;color:#fca5a5;background:rgba(239,68,68,.14);padding:1px 5px;border-radius:5px;font-weight:700}
 .csub{font-size:.7rem;color:var(--muted);margin-top:2px}
-/* Visual Boxes: Static vs Dynamic */
-.vis-grid{display:grid;gap:6px;grid-template-columns:1fr}
-.vis-grid.dual{grid-template-columns:minmax(0,1.56fr) minmax(0,1fr)}
-.vbox{border-radius:10px;border:1px solid var(--border);position:relative;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:138px;padding:20px 4px 21px;transition:background .25s,border-color .25s,box-shadow .25s;user-select:none}
-.vmach{background:linear-gradient(180deg,#1a2436 0%,#0e1626 86%,#231b13 100%);border-color:#334155}
-.vatlas{background:#eef2f6;border-color:#cbd5e1;color:#0f172a}
-.card.playing .vmach{background:linear-gradient(180deg,#1d2e4c 0%,#0f1a2f 84%,#352414 100%);border-color:#38bdf8;box-shadow:inset 0 0 0 1px rgba(56,189,248,.3)}
-.card.playing .vatlas{background:#ffffff;border-color:#e11d48;box-shadow:inset 0 0 0 1px rgba(225,29,72,.3)}
-.vbadge{position:absolute;top:4px;left:5px;font-size:.57rem;font-weight:700;background:rgba(15,23,42,.82);color:#cbd5e1;padding:1px 5px;border-radius:4px;z-index:2;display:inline-flex;align-items:center;gap:3px}
-.vatlas .vbadge{background:rgba(15,23,42,.08);color:#334155}
-.state-tag{position:absolute;top:4px;right:5px;font-size:.56rem;font-weight:800;padding:1px 5px;border-radius:99px;z-index:2;background:rgba(15,23,42,.72);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
-.vatlas .state-tag{background:#e2e8f0;color:#475569;border-color:#cbd5e1}
-.card.playing .state-tag{background:#e11d48;color:#fff;border-color:#fb7185}
-.pdot{display:none;width:5px;height:5px;border-radius:50%;background:#fff}
-.card.playing .pdot{display:inline-block;animation:kBlink .9s infinite}
-.vlab{position:absolute;bottom:2px;left:3px;right:3px;text-align:center;font-size:.59rem;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 4px;border-radius:4px;background:rgba(11,18,32,.62)}
-.vatlas .vlab{color:#475569;background:rgba(241,245,249,.88)}
-.card.playing .vatlas .vlab{color:#9f1239;background:rgba(255,228,230,.95)}
-.card.playing .vmach .vlab{color:#7dd3fc;background:rgba(12,74,110,.72)}
-.vbox svg{max-width:100%;max-height:150px;width:auto;height:auto;display:block}
-/* Freeze ALL animations cleanly in Static state! */
-.card:not(.playing) .vbox svg *{animation-play-state:paused!important;animation-delay:-0.001s!important}
-.card:not(.playing) .vbox .ag{opacity:.62!important}
-.vatlas .m-pri,.datlas .m-pri{fill:#eaa8b6;stroke:#9f1239;stroke-width:.85;stroke-dasharray:2.2,1.6}.vatlas .m-sec,.datlas .m-sec{fill:#f3d69b;stroke:#a16207;stroke-width:.7}.card.playing .vatlas .m-pri,.modal-play .m-pri{fill:#e11d48;stroke:#881337;stroke-width:.95;stroke-dasharray:none;animation:kMPulse 1.25s infinite ease-in-out}.card.playing .vatlas .m-sec,.modal-play .m-sec{fill:#f59e0b;stroke:#92400e;stroke-width:.85;animation:kSPulse 1.25s infinite ease-in-out}
 
 
-.card:not(.playing) .vatlas .dyn-only{opacity:0!important;display:none}
 
 
-.card.playing .vatlas .dyn-only{opacity:1!important;display:inline}
-.card.playing .vatlas .pull-line{animation:kPullLine .95s linear infinite}
-.play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
-.play-circle{width:34px;height:34px;border-radius:50%;background:rgba(15,23,42,.58);border:1.5px solid rgba(248,250,252,.72);color:#fff;font-size:.82rem;display:flex;align-items:center;justify-content:center;padding-left:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.vatlas .play-circle{background:rgba(225,29,72,.14);border-color:rgba(225,29,72,.65);color:#be123c}
-.card.playing .play-overlay{display:none}
-.dyn-bar{display:none;font-size:.7rem;background:rgba(225,29,72,.16);border:1px solid rgba(244,63,94,.45);color:#fecdd3;border-radius:7px;padding:4px 8px;font-weight:700}
-.card.playing .dyn-bar{display:block}
 .mpills{display:flex;flex-wrap:wrap;gap:4px}
 .mp{border:none;border-radius:5px;padding:2px 6px;font-size:.67rem;font-weight:700;cursor:pointer}
 .mp-p{background:rgba(225,29,72,.22);color:#fda4af;border:1px solid rgba(244,63,94,.45)}
@@ -122,26 +89,8 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
 .mc{background:var(--card);border:1px solid var(--border);border-radius:14px;max-width:740px;width:100%;padding:14px;margin:8px auto}
 .sheet{background:#fff;color:#0f172a;border-color:#cbd5e1}
 .mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px}
-.stage{background:linear-gradient(180deg,#1e293b 0%,#0f172a 86%,#271d12 100%);border-radius:11px;padding:9px;text-align:center;margin-bottom:8px}
-.stage svg{width:100%;max-width:390px;height:auto;margin:0 auto;display:block}
-.stage img.real-photo{display:none;width:100%;max-height:280px;object-fit:contain;border-radius:8px;margin-top:8px;background:#0a1120;border:1px solid #334155}
-.sctrl{display:flex;gap:5px;justify-content:center;margin-top:6px;flex-wrap:wrap}
-.sctrl button{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px 9px;font-size:.7rem;cursor:pointer;font-weight:600}
-.sctrl button.active{background:var(--acc);color:#061224;border-color:var(--acc)}
-.datlas{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:11px;padding:7px;margin:7px 0}
-.acol{text-align:center}.acol small{display:block;font-size:.69rem;color:#475569;font-weight:700;margin-bottom:2px}
-.acol svg{max-height:252px;width:auto;max-width:100%;margin:0 auto;display:block}
-/* Modal static vs dynamic state synced! */
-.modal-static svg *{animation-play-state:paused!important;animation-delay:-0.001s!important}
-.modal-static .m-pri{fill:#eaa8b6;stroke:#9f1239;stroke-dasharray:2.2,1.6;animation:none!important}
-.modal-static .m-sec{fill:#f3d69b;stroke:#a16207;animation:none!important}
-.modal-static .dyn-only{display:none!important}
 
 
-.modal-play .pull-line{animation:kPullLine .95s linear infinite}
-.modal-slow svg *{animation-duration:5s!important}
-.modal-slow .m-pri,.modal-slow .m-sec{animation-duration:2.5s!important}
-.modal-slow .pull-line{animation-duration:2s!important}
 .leg{display:flex;gap:9px;justify-content:center;font-size:.68rem;color:#475569;flex-wrap:wrap;margin-bottom:5px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:3px}
 .sbox-l{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;font-size:.78rem;line-height:1.52;margin-bottom:7px;color:#1e293b}
@@ -157,112 +106,108 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
 .sel-row select{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:9px;font-size:.82rem;outline:none}
 /* Keyframes */
 @keyframes kBlink{0%,100%{opacity:1}50%{opacity:.22}}
-@keyframes kMPulse{0%,100%{fill:#e11d48;fill-opacity:.72}50%{fill:#fb7185;fill-opacity:1}}
-@keyframes kSPulse{0%,100%{fill-opacity:.62}50%{fill-opacity:1}}
-@keyframes kPullLine{0%{stroke-dashoffset:18}100%{stroke-dashoffset:0}}
-@keyframes kLPSeat{0%,100%{transform:translateX(0)}50%{transform:translateX(19px)}}
-@keyframes kLP45{0%,100%{transform:translate(0,0)}50%{transform:translate(16px,-15px)}}
-@keyframes kHack{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,20px)}}
-@keyframes kHipT{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-8deg)}}
-@keyframes kSmith{0%,100%{transform:translateY(0)}50%{transform:translateY(20px)}}
-@keyframes kIncP{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,-15px)}}
-@keyframes kShldP{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
-@keyframes kTBar{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-16deg)}}
-@keyframes kCalf{0%,100%{transform:translateY(3px)}50%{transform:translateY(-10px)}}
-@keyframes kAbCr{0%,100%{transform:rotate(0)}50%{transform:rotate(24deg)}}
-@keyframes kKick{0%,100%{transform:rotate(0)}50%{transform:rotate(-42deg)}}
-@keyframes kRDL{0%,100%{transform:rotate(0)}50%{transform:rotate(48deg)}}
-@keyframes kXFL{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(26deg)}}
-@keyframes kXFR{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-26deg)}}
-@keyframes kStPD{0%,100%{transform:rotate(0)}50%{transform:rotate(58deg)}}
-@keyframes kKBS{0%,100%{transform:rotate(0)}50%{transform:rotate(-66deg)}}
-@keyframes kVKR{0%,100%{transform:rotate(0)}50%{transform:rotate(-68deg)}}
-@keyframes kPU{0%,100%{transform:translateY(0)}50%{transform:translateY(11px)}}
-@keyframes kTRX{0%,100%{transform:rotate(0)}50%{transform:rotate(22deg)}}
-@keyframes kAbW{0%,100%{transform:translateX(0)}50%{transform:translateX(26px)}}
-@keyframes kStepU{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,-16px)}}
-@keyframes kRope{0%,100%{transform:translateY(-8px)}50%{transform:translateY(9px)}}
-@keyframes kRope2{0%,100%{transform:translateY(9px)}50%{transform:translateY(-8px)}}
-@keyframes kRowE{0%,100%{transform:translateX(0)}50%{transform:translateX(-18px)}}
-@keyframes kStair{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes kStair2{0%,100%{transform:translateY(-10px)}50%{transform:translateY(0)}}
-@keyframes kSU{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes kLE{0%,100%{transform:rotate(0)}50%{transform:rotate(-70deg)}}
-@keyframes kLC{0%,100%{transform:rotate(0)}50%{transform:rotate(64deg)}}
-@keyframes kPLC{0%,100%{transform:rotate(0)}50%{transform:rotate(-72deg)}}
-@keyframes kHL{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
-@keyframes kHR{0%,100%{transform:rotate(0)}50%{transform:rotate(18deg)}}
-@keyframes kPH{0%,100%{transform:translateX(0)}50%{transform:translateX(18px)}}
-@keyframes kPL{0%,100%{transform:translateX(0)}50%{transform:translateX(-16px)}}
-@keyframes kPV{0%,100%{transform:translateY(0)}50%{transform:translateY(24px)}}
-@keyframes kRowArm{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(18deg)}}
-@keyframes kFL{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(28deg)}}
-@keyframes kFR{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-28deg)}}
-@keyframes kRL{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
-@keyframes kRR{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(26deg)}}
-@keyframes kLV{0%,100%{transform:translateY(0)}50%{transform:translateY(-19px)}}
-@keyframes kHG{0%,100%{transform:rotate(0)}50%{transform:rotate(38deg)}}
-@keyframes kBEx{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
-@keyframes kSQ{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
-@keyframes kBC{0%,100%{transform:rotate(0)}50%{transform:rotate(-86deg)}}
-@keyframes kTR{0%,100%{transform:rotate(0)}50%{transform:rotate(58deg)}}
-@keyframes kLL{0%,100%{transform:rotate(0)}50%{transform:rotate(68deg)}}
-@keyframes kLR{0%,100%{transform:rotate(0)}50%{transform:rotate(-68deg)}}
-@keyframes kBL{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
-@keyframes kBR{0%,100%{transform:rotate(0)}50%{transform:rotate(28deg)}}
-@keyframes kLU{0%,100%{transform:rotate(0)}50%{transform:rotate(-48deg)}}
-@keyframes kBG{0%,100%{transform:rotate(0)}50%{transform:rotate(-19deg)}}
-@keyframes kBT{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-22}}
-@keyframes kSP{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
-@keyframes kSL{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
-@keyframes kSR{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
-@keyframes kHD{0%,100%{transform:translateY(-2px)}50%{transform:translateY(8px)}}
-@keyframes kPT{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-16deg)}}
-@keyframes kBA{0%,100%{transform:rotate(0)}50%{transform:rotate(-50deg)}}
-@keyframes kBB{0%,100%{transform:rotate(0)}50%{transform:rotate(38deg)}}
-@keyframes kGL{0%,100%{opacity:.58}50%{opacity:1}}
-.ag{animation:kGL 1.5s infinite ease-in-out}.a-lps{animation:kLPSeat 2.5s infinite ease-in-out}
-.a-lp45{animation:kLP45 2.5s infinite ease-in-out}.a-hack{animation:kHack 2.6s infinite ease-in-out}
-.a-ht{animation:kHipT 2.4s infinite ease-in-out}.a-sm{animation:kSmith 2.5s infinite ease-in-out}
-.a-ip{animation:kIncP 2.4s infinite ease-in-out}.a-shp{animation:kShldP 2.4s infinite ease-in-out}
-.a-tb{animation:kTBar 2.4s infinite ease-in-out}.a-cf{animation:kCalf 2.2s infinite ease-in-out}
-.a-cr{animation:kAbCr 2.3s infinite ease-in-out}.a-kk{animation:kKick 2.3s infinite ease-in-out}
-.a-rdl{animation:kRDL 2.7s infinite ease-in-out}.a-xl{animation:kXFL 2.4s infinite ease-in-out}
-.a-xr{animation:kXFR 2.4s infinite ease-in-out}.a-spd{animation:kStPD 2.5s infinite ease-in-out}
-.a-kbs{animation:kKBS 1.9s infinite ease-in-out}.a-vkr{animation:kVKR 2.4s infinite ease-in-out}
-.a-pu{animation:kPU 2.2s infinite ease-in-out}.a-trx{animation:kTRX 2.4s infinite ease-in-out}
-.a-aw{animation:kAbW 2.7s infinite ease-in-out}.a-stu{animation:kStepU 2.3s infinite ease-in-out}
-.a-rp1{animation:kRope .75s infinite ease-in-out}.a-rp2{animation:kRope2 .75s infinite ease-in-out}
-.a-re{animation:kRowE 2.1s infinite ease-in-out}.a-st1{animation:kStair 1.4s infinite ease-in-out}
-.a-st2{animation:kStair2 1.4s infinite ease-in-out}
-.a-su{animation:kSU 2.5s infinite ease-in-out}.a-le{animation:kLE 2.4s infinite ease-in-out}
-.a-lc{animation:kLC 2.4s infinite ease-in-out}.a-plc{animation:kPLC 2.4s infinite ease-in-out}
-.a-hl{animation:kHL 2.2s infinite ease-in-out}.a-hr{animation:kHR 2.2s infinite ease-in-out}
-.a-ph{animation:kPH 2.4s infinite ease-in-out}.a-pl{animation:kPL 2.4s infinite ease-in-out}
-.a-pv{animation:kPV 2.5s infinite ease-in-out}.a-ra{animation:kRowArm 2.5s infinite ease-in-out}
-.a-fl{animation:kFL 2.5s infinite ease-in-out}.a-fr{animation:kFR 2.5s infinite ease-in-out}
-.a-rl{animation:kRL 2.5s infinite ease-in-out}.a-rr{animation:kRR 2.5s infinite ease-in-out}
-.a-lv{animation:kLV 2.4s infinite ease-in-out}.a-hg{animation:kHG 2.8s infinite ease-in-out}
-.a-bex{animation:kBEx 2.6s infinite ease-in-out}.a-sq{animation:kSQ 2.4s infinite ease-in-out}
-.a-bc{animation:kBC 2.2s infinite ease-in-out}.a-tr{animation:kTR 2.2s infinite ease-in-out}
-.a-ll{animation:kLL 2.4s infinite ease-in-out}.a-lr{animation:kLR 2.4s infinite ease-in-out}
-.a-bl{animation:kBL 2.2s infinite ease-in-out}.a-br{animation:kBR 2.2s infinite ease-in-out}
-.a-lu{animation:kLU 2.4s infinite ease-in-out}.a-bg{animation:kBG 2.4s infinite ease-in-out}
-.a-bt{animation:kBT 1s linear infinite}.a-sp{animation:kSP 1.8s linear infinite}
-.a-sl{animation:kSL 1.1s infinite ease-in-out}.a-sr{animation:kSR 1.1s infinite ease-in-out}
-.a-hd{animation:kHD 2.5s infinite ease-in-out}.a-pt{animation:kPT 2.4s infinite ease-in-out}
-.a-ba{animation:kBA 2.8s infinite ease-in-out}.a-bb{animation:kBB 2.8s infinite ease-in-out}
+/* ===== v5 · 示范图 / 解剖图 / 分类筛选 ===== */
+.vis-grid{display:grid;gap:6px;grid-template-columns:1fr}
+.vis-grid.dual{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.vbox{border-radius:10px;border:1px solid #cbd5e1;position:relative;overflow:hidden;cursor:pointer;background:#fff;min-height:150px;display:flex;align-items:center;justify-content:center}
+.vbadge{position:absolute;top:4px;left:5px;font-size:.57rem;font-weight:700;background:rgba(15,23,42,.78);color:#e2e8f0;padding:1px 5px;border-radius:4px;z-index:3}
+.vlab{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:.6rem;font-weight:700;color:#334155;background:rgba(241,245,249,.92);padding:2px 3px;z-index:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.playing .vbox{border-color:#e11d48;box-shadow:inset 0 0 0 1px rgba(225,29,72,.35)}
+.card.playing .vlab{color:#9f1239;background:rgba(255,228,230,.95)}
+.approx{position:absolute;top:4px;right:5px;font-size:.55rem;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:0 4px;border-radius:4px;z-index:3}
+/* 两帧示范：起始 ↔ 发力 */
+.demo{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14px 6px 18px}
+.demo img{max-width:100%;max-height:170px;object-fit:contain;display:block}
+.demo img.f2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:170px;opacity:0;pointer-events:none}
+.demo .ph{position:absolute;bottom:20px;right:6px;font-size:.58rem;font-weight:800;padding:1px 5px;border-radius:4px;background:#e0f2fe;color:#075985;z-index:2}
+.demo .ph2{opacity:0;background:#ffe4e6;color:#9f1239}
+.playing .demo img.f2,.demo.play img.f2{animation:kFrame 2.6s infinite}
+.playing .demo img.f1,.demo.play img.f1{animation:kFrameInv 2.6s infinite}
+.playing .demo .ph2,.demo.play .ph2{animation:kFrame 2.6s infinite}
+.playing .demo .ph1,.demo.play .ph1{animation:kFrameInv 2.6s infinite}
+.demo.slow img.f1,.demo.slow img.f2,.demo.slow .ph1,.demo.slow .ph2{animation-duration:5.2s!important}
+.demo.show2 img.f2,.demo.show2 .ph2{opacity:1}.demo.show2 img.f1,.demo.show2 .ph1{opacity:0}
+@keyframes kFrame{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+@keyframes kFrameInv{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
+.nodemo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#64748b;font-size:.7rem;text-align:center;padding:16px 10px 22px;line-height:1.4}
+.nodemo .ic{font-size:1.7rem}
+/* 解剖图 */
+.anat{position:relative;width:100%;max-width:120px;aspect-ratio:200/369;margin:0 auto}
+.anat img,.anat svg{position:absolute;inset:0;width:100%;height:100%}
+.anat .mp1{fill:#e11d48;fill-opacity:.62}
+.anat .mp2{fill:#f59e0b;fill-opacity:.55}
+.playing .anat .mp1{animation:kMP 1.3s infinite}
+@keyframes kMP{0%,100%{fill-opacity:.5}50%{fill-opacity:.85}}
+.anat-pair{display:flex;gap:4px;justify-content:center;width:100%;padding:16px 4px 18px}
+.anat-pair .anat{max-width:84px}
+.datlas{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:8px;margin:7px 0}
+.datlas .anat{max-width:190px}
+.acol{text-align:center}.acol small{display:block;font-size:.69rem;color:#475569;font-weight:700;margin-bottom:3px}
+/* 人体图选肌群 */
+.bodypick{display:flex;gap:10px;justify-content:center;background:#f8fafc;border-radius:10px;padding:8px;margin:4px auto 6px;max-width:340px}
+.bodypick>div{flex:1;max-width:125px}
+.bodypick .anat{max-width:125px;width:100%}
+.bodypick .mz{fill:#38bdf8;fill-opacity:0;cursor:pointer;transition:fill-opacity .15s}
+.bodypick .mz:hover{fill-opacity:.25}
+.bodypick .mz.on{fill:#e11d48;fill-opacity:.62}
+.bodypick small{display:block;text-align:center;font-size:.62rem;color:#475569;font-weight:700}
+/* 筛选面板 */
+.qbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.seg{display:inline-flex;background:#070d18;border:1px solid var(--border);border-radius:99px;padding:2px;gap:2px}
+.seg button{background:transparent;border:none;color:var(--muted);font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.seg button.active{background:var(--pri);color:#03261f}
+.fpanel{background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:7px}
+.fpanel>summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:.8rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.fpanel>summary::-webkit-details-marker{display:none}
+.fpanel>summary .arr{transition:transform .2s;color:var(--muted)}
+.fpanel[open]>summary .arr{transform:rotate(180deg)}
+.fbody{padding:2px 11px 10px;display:grid;gap:9px}
+@media(min-width:720px){.fbody{grid-template-columns:1fr 1fr}.fsec.wide{grid-column:1/-1}}
+.fh{font-size:.7rem;color:var(--muted);font-weight:800;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.fh label{font-weight:600;display:flex;align-items:center;gap:3px;cursor:pointer}
+.fchips{display:flex;flex-wrap:wrap;gap:5px}
+.chip i{font-style:normal;opacity:.65;margin-left:3px;font-size:.64rem}
+.chip.zero{opacity:.38}
+.afbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+.afchip{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);border-radius:99px;font-size:.68rem;font-weight:700;padding:2px 8px;cursor:pointer}
+.afclear{background:none;border:none;color:#fca5a5;font-size:.7rem;font-weight:700;cursor:pointer;padding:2px 4px}
+.libtools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0 7px}
+.libtools select{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:7px;font-size:.72rem;padding:3px 6px}
+.ghead{font-size:.82rem;font-weight:800;color:var(--acc);margin:12px 0 6px;padding-bottom:4px;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between}
+.ghead span{color:var(--muted);font-weight:600;font-size:.72rem}
+.tg{font-size:.62rem;padding:1px 6px;border-radius:5px;font-weight:700;border:1px solid}
+.tg-gear{color:#bae6fd;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.35)}
+.tg-pat{color:#ddd6fe;background:rgba(167,139,250,.13);border-color:rgba(167,139,250,.35)}
+.tg-lv{color:#fde68a;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+.sheet .tg-gear{color:#075985;background:#e0f2fe}.sheet .tg-pat{color:#5b21b6;background:#ede9fe}.sheet .tg-lv{color:#92400e;background:#fef3c7}
+/* 详情弹窗 */
+.stage{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:8px;text-align:center;margin-bottom:8px}
+.stage .demo{min-height:230px}
+.stage .demo img{max-height:300px}.stage .demo img.f2{max-height:300px}
+.stage .nodemo{min-height:150px}
+.stage img.real-photo{display:none;width:100%;max-height:280px;object-fit:contain;border-radius:8px;margin-top:8px;background:#0a1120;border:1px solid #334155}
+.sctrl{display:flex;gap:5px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+.sctrl button{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:4px 9px;font-size:.7rem;cursor:pointer;font-weight:700}
+.sctrl button.active{background:var(--acc);color:#061224;border-color:var(--acc)}
+.apxnote{font-size:.7rem;background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:7px;padding:5px 8px;margin-top:6px;text-align:left}
+.credit{font-size:.64rem;color:#94a3b8;margin-top:6px;line-height:1.45}
+.credit a{color:inherit}
+.editbox{display:none;background:#f8fafc;border:1px dashed #94a3b8;border-radius:9px;padding:8px;margin-top:6px}
+.editbox.open{display:block}
+.editbox .sel-row select{background:#fff;color:#0f172a;border-color:#cbd5e1}
+.mchk{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.mchk label{font-size:.72rem;background:var(--card);border:1px solid var(--border);border-radius:99px;padding:3px 8px;cursor:pointer;display:flex;gap:3px;align-items:center}
 </style>
 </head>
 <body>
 <header>
   <div class="top-row">
-    <div class="brand">⚡ Kine-Log <span class="badge">v4 · 双语器材 & 静/动解剖</span></div>
+    <div class="brand">⚡ Kine-Log <span class="badge">v5 · 分类筛选 & 专业图示</span></div>
     <div class="hdr-r">
       <div class="mode-sw">
-        <button class="mode-btn active" id="btnDual" onclick="setMode('dual')">双图对照</button>
-        <button class="mode-btn" id="btnMach" onclick="setMode('machine')">器械演示</button>
-        <button class="mode-btn" id="btnAnat" onclick="setMode('anatomy')">解剖图谱</button>
+        <button class="mode-btn active" id="btnDual" onclick="setMode('dual')">示范+肌肉</button>
+        <button class="mode-btn" id="btnMach" onclick="setMode('machine')">只看示范</button>
+        <button class="mode-btn" id="btnAnat" onclick="setMode('anatomy')">只看肌肉</button>
       </div>
       <button class="bsec" style="padding:4px 8px;font-size:.7rem" onclick="openModal('goalModal',1)">🎯 目标</button>
     </div>
@@ -275,7 +220,7 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('planA',this)">A日·下肢与核心</button>
     <button class="tab-btn" onclick="switchTab('planB',this)">B日·上肢推拉肩背</button>
-    <button class="tab-btn" onclick="switchTab('library',this)">全馆器材库 (63项)</button>
+    <button class="tab-btn" onclick="switchTab('library',this)">🔎 动作库 · 分类筛选</button>
     <button class="tab-btn" onclick="switchTab('analytics',this)">体成分与存档</button>
   </div>
 </header>
@@ -283,18 +228,27 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
   <div id="planA" class="section active"></div>
   <div id="planB" class="section"></div>
   <div id="library" class="section">
-    <div class="note">
-      <span>默认<b>静态图示</b>（省电清爽）；<b>轻触任意卡片图片</b>立即播放练习动画并动态高亮对应肌肉（再点一次回到静态）。全库含<b>早大实拍确认</b>与<b>中高端健身房标配补充（自重+负重，中英文双语）</b>。</span>
-    </div>
     <div style="display:flex;gap:7px;margin-bottom:7px">
-      <input type="text" id="searchInput" class="sbox" style="margin-bottom:0" placeholder="搜中/英/日文名、肌肉或口诀（如 Hack Squat、臀推、TRX、StairMaster、レッグプレス）..." oninput="renderLibrary()">
-      <button class="bsec" style="white-space:nowrap;background:var(--acc);color:#061224;font-weight:700" onclick="openModal('addModal')">+ 新增</button>
+      <input type="search" id="searchInput" class="sbox" style="margin-bottom:0" placeholder="搜中/英/日文名、肌肉、器械（如 臀推、Lat、哑铃、レッグプレス）" oninput="renderFilters();renderLibrary()">
+      <button class="bsec" style="white-space:nowrap;background:var(--acc);color:#061224;font-weight:700" onclick="openAdd()">+ 新增</button>
     </div>
-    <div class="frow" id="srcFilters"></div>
-    <div class="frow" id="loadFilters"></div>
-    <div class="frow" id="equipFilters"></div>
-    <div class="frow" id="muscleFilters"></div>
-    <div class="stat-line" id="libStat"></div>
+    <div class="qbar"><div class="seg" id="needSeg"></div></div>
+    <div class="frow" id="regionChips" style="margin-bottom:4px"></div>
+    <details class="fpanel" id="fpanel">
+      <summary><span>🎛️ 更多筛选 <span id="fcount" style="color:var(--muted);font-weight:600;font-size:.72rem"></span></span><span class="arr">▾</span></summary>
+      <div class="fbody">
+        <div class="fsec wide"><div class="fh">器械</div><div class="fchips" id="fGear"></div></div>
+        <div class="fsec wide"><div class="fh"><span>目标肌群 · 点人体图或标签选择</span><label><input type="checkbox" id="incSec" onchange="setIncSec(this.checked)">包含协同肌</label></div>
+          <div class="bodypick" id="fBody"></div><div class="fchips" id="fMus"></div></div>
+        <div class="fsec wide"><div class="fh">动作模式</div><div class="fchips" id="fPat"></div></div>
+        <div class="fsec"><div class="fh">类型</div><div class="fchips" id="fType"></div></div>
+        <div class="fsec"><div class="fh">难度</div><div class="fchips" id="fLvl"></div></div>
+        <div class="fsec wide"><div class="fh">来源</div><div class="fchips" id="fSrc"></div></div>
+      </div>
+    </details>
+    <div class="afbar" id="afbar"></div>
+    <div class="libtools"><span class="stat-line" id="libStat" style="margin:0"></span>
+      <label style="font-size:.72rem;color:var(--muted)">分组 <select id="groupSel" onchange="setGroup(this.value)"><option value="region">按部位</option><option value="gear">按器械</option><option value="pat">按动作模式</option><option value="mus">按主练肌群</option><option value="none">不分组</option></select></label></div>
     <div id="libraryList"></div>
     <div class="panel" style="margin-top:10px">
       <strong>🧰 龙门架银色四层握把架对照表（Cable Attachment Rack）</strong>
@@ -325,6 +279,13 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
       <div id="importStatus" style="font-size:.76rem;color:var(--pri);margin-top:6px"></div>
     </div>
     <div class="panel"><strong>🗂️ 历史打卡存档</strong><div id="historyList" style="margin-top:6px"></div></div>
+    <div class="panel"><strong>📚 图示来源与授权</strong>
+      <div style="font-size:.74rem;color:#cbd5e1;margin-top:6px;line-height:1.6">
+        • 动作示范插图：<b>Everkinetic</b>（Greg Priday 绘制，开放数据项目 <a style="color:var(--acc)" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">everkinetic/data</a>），授权 <b>CC BY-SA 4.0</b>。已转为灰度 WebP 并裁边。<br>
+        • 解剖底图：Wikimedia Commons「Muscular system.svg」（作者 Termininja），授权 <b>CC BY-SA 3.0</b>；逐肌高亮层改编自 <a style="color:var(--acc)" href="https://github.com/wger-project/wger" target="_blank" rel="noopener">wger</a> 项目，竖脊肌 / 三角肌后束 / 髂腰·内收肌高亮为本应用在同一底图上补绘。<br>
+        • 标注「近似」的动作，示范图为发力轨迹相同的变式，器械或握法以文字说明为准。
+      </div>
+    </div>
   </div>
 </main>
 <div class="bbar">
@@ -334,29 +295,27 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
 <div class="mb" id="detailModal">
   <div class="mc sheet">
     <div class="mhead">
-      <div><h3 id="dtTitle" style="margin:0;font-size:1.06rem;color:#0f172a"></h3><div id="dtEn" style="font-size:.78rem;color:#1d4ed8;font-weight:700"></div><div id="dtSub" style="font-size:.72rem;color:#64748b;margin-top:2px"></div></div>
+      <div><h3 id="dtTitle" style="margin:0;font-size:1.06rem;color:#0f172a"></h3><div id="dtEn" style="font-size:.78rem;color:#1d4ed8;font-weight:700"></div><div id="dtSub" class="badges-row" style="font-size:.72rem;margin-top:3px"></div></div>
       <button class="bsec" style="background:#e2e8f0;color:#0f172a" onclick="closeModal('detailModal')">关闭</button>
     </div>
-    <div id="dtMotionWrap" class="modal-play">
-      <div class="stage">
-        <div id="dtMach"></div>
-        <img id="dtPhoto" class="real-photo" alt="实拍参考">
-        <div class="sctrl">
-          <button id="spStatic" onclick="setSpeed('static')">⏸ 静态静止</button>
-          <button id="spPlay" class="active" onclick="setSpeed('play')">▶ 动态播放</button>
-          <button id="spSlow" onclick="setSpeed('slow')">🐢 0.5× 慢放</button>
-        </div>
-      </div>
-      <div id="dtGuide" class="sbox-l"></div>
-      <div class="datlas">
-        <div class="acol"><small>正面解剖 (Anterior)</small><div id="dtF"></div></div>
-        <div class="acol"><small>背面解剖 (Posterior)</small><div id="dtB"></div></div>
-      </div>
+    <div class="stage"><div id="dtStage"></div><img id="dtPhoto" class="real-photo" alt="健身房实拍"></div>
+    <div id="dtPhotoHint" class="pinfo" style="margin-bottom:7px"></div>
+    <div id="dtGuide" class="sbox-l"></div>
+    <div class="datlas">
+      <div class="acol"><small>正面 (Anterior)</small><div id="dtF"></div></div>
+      <div class="acol"><small>背面 (Posterior)</small><div id="dtB"></div></div>
     </div>
-    <div class="leg"><span><i class="dot" style="background:#e11d48"></i>主练(动态脉冲)</span><span><i class="dot" style="background:#f59e0b"></i>协同</span><span><i class="dot" style="background:#2563eb"></i>起点(起)</span><span><i class="dot" style="background:#059669"></i>止点(止)</span></div>
+    <div class="leg"><span><i class="dot" style="background:#e11d48"></i>主练肌群</span><span><i class="dot" style="background:#f59e0b"></i>协同肌群</span><span style="color:#94a3b8">点下方按钮看起止点</span></div>
     <div id="dtMBtns" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0"></div>
     <div id="dtMCard" class="sbox-l" style="background:#fef2f2;border-color:#fecaca;color:#7f1d1d"></div>
-    <div id="dtPhotoHint" class="pinfo"></div>
+    <div style="text-align:right"><button class="bsec" style="background:#e2e8f0;color:#0f172a" onclick="document.getElementById('editBox').classList.toggle('open')">✏️ 调整分类</button></div>
+    <div class="editbox" id="editBox">
+      <div style="font-size:.72rem;color:#475569;margin-bottom:5px">修改这个动作在筛选里的归类（只保存在本机浏览器）：</div>
+      <div class="sel-row"><select id="edGear"></select><select id="edPat"></select></div>
+      <div class="sel-row"><select id="edBody"></select><select id="edLvl"></select></div>
+      <div style="display:flex;gap:6px;justify-content:flex-end"><button class="bsec" style="background:#e2e8f0;color:#0f172a" onclick="resetEdit()">恢复默认</button><button class="fbtn" style="flex:0 0 auto" onclick="saveEdit()">保存</button></div>
+    </div>
+    <div class="credit">解剖底图：Wikimedia Commons · Termininja（CC BY-SA 3.0），高亮层改编自 wger。</div>
   </div>
 </div>
 <div class="mb" id="summaryModal">
@@ -370,16 +329,15 @@ main{padding:11px 12px;max-width:980px;margin:0 auto}
 </div>
 <div class="mb" id="addModal">
   <div class="mc">
-    <h3 style="margin-top:0">➕ 添加自定义器械 / 动作</h3>
+    <h3 style="margin-top:0">➕ 添加自定义动作</h3>
     <input type="text" id="newExName" class="sbox" placeholder="中文名称（如：单腿倒蹬）">
     <input type="text" id="newExEn" class="sbox" placeholder="英文名称（如：Single-Leg Press）">
-    <div class="sel-row">
-      <select id="newExLoad"><option value="weighted">负重器材 (Weighted)</option><option value="bodyweight">自重 (Bodyweight)</option><option value="cardio">有氧心肺 (Cardio)</option></select>
-      <select id="newExEquip"><option>固定插片器械</option><option>挂片器械</option><option>龙门架绳索</option><option>杠铃/史密斯</option><option>哑铃/壶铃</option><option>有氧器械</option><option>自重/功能性</option></select>
-    </div>
-    <input type="text" id="newExBody" class="sbox" placeholder="部位（下肢 / 背 / 胸 / 肩臂 / 核心 / 全身）">
+    <div class="sel-row"><select id="newExGear"></select><select id="newExPat"></select></div>
+    <div class="sel-row"><select id="newExBody"></select><select id="newExLvl"></select></div>
+    <div style="font-size:.74rem;color:var(--muted);margin-bottom:4px">主练肌群（可多选）</div>
+    <div class="mchk" id="newExMus"></div>
     <input type="text" id="newExSetup" class="sbox" placeholder="座椅调节 / 准备姿势">
-    <input type="text" id="newExTip" class="sbox" placeholder="操作步骤与秘籍">
+    <input type="text" id="newExTip" class="sbox" placeholder="操作步骤与要点">
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('addModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveNewEx()">保存</button></div>
   </div>
 </div>
@@ -411,166 +369,308 @@ var MI = {
   calves:{zh:'小腿三头肌 / 跟腱',en:'Gastrocnemius & Soleus',v:'back',o:'股骨内外上髁与胫腓骨后侧',i:'经跟腱止于跟骨结节',a:'跖屈脚踝，提踵或松解改善足背屈。',c:'拉伸时勿锁死膝盖或外翻脚踝。',p:[[71,254],[72,312]]},
   core:{zh:'核心腹肌群',en:'Rectus & Obliques',v:'front',o:'耻骨联合与髂嵴',i:'剑突与第5-7肋软骨',a:'维持腹内压刚性，抗伸展与抗旋转护腰。',c:'卷腹/举腿勿用惯性甩腰。',p:[[84,163],[84,104]]}
 };
+var ANAT={"chest":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 496.7,400.5 c -1.6,1.5 -1.1,3.9 -1.4,5.8 -0.4,2.4 -0.8,4.8 -0.1,7.1 0.8,11.4 4.2,10.2 8.2,10.9 12.3,2.2 15.2,0.3 22.1,-2.3 3.6,-1.4 6.4,-3.7 9.3,-6.7 -3.8,-5.6 -5.1,-9.5 -8.8,-13.4 -3.7,-4 -7.6,-9.5 -13.1,-10.1 -5.4,-0.6 -13.1,6.8 -14.6,7 -0.7,0.3 -1.2,1 -1.6,1.6 z\"/><path d=\"m 492.2,400 c 1.6,1.5 1.1,3.9 1.4,5.8 0.4,2.4 0.8,4.8 0.1,7.1 -0.8,11.4 -4.2,10.2 -8.2,10.9 -12.3,2.2 -15.2,0.3 -22.1,-2.3 -3.6,-1.4 -6.4,-3.7 -9.3,-6.7 3.8,-5.6 5.1,-9.5 8.8,-13.4 3.7,-4 7.6,-9.5 13.1,-10.1 5.4,-0.6 13.1,6.8 14.6,7 0.7,0.3 1.2,1 1.6,1.6 z\"/></g>"},"front-delt":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 518.7,391.3 c -1.7,1.7 4.1,4.9 6,7.4 2.1,2.9 3.8,6.1 6,9 3.1,4.1 7.9,10.9 10.1,11.8 2.2,0.9 2.6,1.7 2.1,-0.8 -0,-4.1 0.5,-10.4 -0.3,-15.8 -0.9,-5.6 -4.2,-10 -8.7,-12.1 -4.6,-2.2 -15.1,0.3 -15.3,0.6 z\"/><path d=\"m 469.9,392.4 c 1.7,1.7 -4.1,4.9 -6,7.4 -2.1,2.9 -3.8,6.1 -6,9 -3.1,4.1 -7.9,10.9 -10.1,11.8 -2.2,0.9 -2.6,1.7 -2.1,-0.8 0,-4.1 -0.5,-10.4 0.3,-15.8 0.9,-5.6 4.2,-10 8.7,-12.1 4.6,-2.2 15.1,0.3 15.3,0.6 z\"/></g>"},"serratus":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 517.8,424.2 c -0.5,0.8 2.9,1 2.7,1.9 -0.2,0.9 -2.5,2.4 -2.6,3.6 -0,1.2 2.4,-0.1 2.5,1.1 0,1.2 -3.7,6.1 -3.7,7.1 0.1,1.5 4.7,0.5 4.6,2.2 -0.1,1.8 -3.5,5.1 -3.4,6.8 0.1,1.7 1.9,0.8 2.6,1.8 0.4,0.6 -0.5,3.5 0.3,3.8 2.7,-4.8 7.4,-10.4 6.9,-12.7 -0.2,-2.2 1.6,-16.1 -0.9,-18.6 -2.1,0.4 -6,1.9 -9,2.9 z\"/><path d=\"m 468.1,428.2 c 0.5,0.8 -4.1,1.1 -3.9,2 0.2,0.9 3,3.5 3,4.6 0,1.2 -3.7,-0.4 -3.7,0.8 -0,1.2 4.4,7 4.3,7.9 -0.1,1.5 -3.3,-3 -3.2,-1.2 0.1,1.8 2.4,5.8 2.4,7.4 -0.1,1.7 -0.8,0.2 -1.6,1.2 -0.4,0.6 0.5,3.5 -0.3,3.8 -2.7,-4.8 -7.4,-10.4 -6.9,-12.7 0.2,-2.2 -1.6,-16.1 0.9,-18.6 1.7,0.7 6,3.8 9,4.7 z\"/></g>"},"biceps":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 531.5,419.3 c -1.7,1.7 -1.4,8.1 -1,12.1 0.5,4.9 1.5,9.9 4,14.1 1.9,3.2 5.9,6.8 8.1,7.7 2.2,0.9 3.5,-6.8 3,-9.3 -0,-4.1 0.1,-8.6 -0.7,-14 -0.9,-5.6 -2.9,-8.1 -5.8,-10.8 -1.9,-1.7 -6.1,-3 -7.6,0.2 z\"/><path d=\"m 456.7,420.4 c 1.7,1.7 1.4,8.1 1,12.1 -0.5,4.9 -1.5,9.9 -4,14.1 -1.9,3.2 -5.9,6.8 -8.1,7.7 -2.2,0.9 -3.5,-6.8 -3,-9.3 0,-4.1 -0.1,-8.6 0.7,-14 0.9,-5.6 2.9,-8.1 5.8,-10.8 1.9,-1.7 6.1,-3 7.6,0.2 z\"/></g><g transform=\"translate(-395.71431,-316.50506)\"><g><path d=\"m 444.7,445.1 c -4.9,-3.6 -4.9,-6.7 -4.2,-12 0.7,-5.5 0,-6 3,-10.6 4.3,-6.8 -1.9,-1.3 1.3,22.6 z\"/><path d=\"m 447.7,445.3 c 4.9,-3.6 8.4,-5.3 8.5,-10.3 0.1,-5.5 1,-6.1 0.2,-11.5 -1.2,-8 2.5,8.1 -8.7,21.8 z\"/></g><g transform=\"matrix(-1,0,0,1,987.71404,-0.61367048)\"><path d=\"m 444.7,445.1 c -4.9,-3.6 -4.9,-6.7 -4.2,-12 0.7,-5.5 0,-6 3,-10.6 4.3,-6.8 -1.9,-1.3 1.3,22.6 z\"/><path d=\"m 447.7,445.3 c 4.9,-3.6 8.4,-5.3 8.5,-10.3 0.1,-5.5 1,-6.1 0.2,-11.5 -1.2,-8 2.5,8.1 -8.7,21.8 z\"/></g></g>"},"core":{"v":"front","s":"<g transform=\"translate(-395.71431,-316.50506)\"><path d=\"m 498.4,434.6 c -1.6,1.5 -0.1,4 -0.2,6 -0.1,2.6 -0,5.1 -0.1,7.7 -0.1,4.5 -0.2,9 -0.4,13.5 -0.2,5.5 0.2,9.9 -0.6,16.4 -1,8.6 -1.3,19.7 -0.5,20.1 1.6,0.9 5.6,-3 7.5,-5.5 1.5,-1.9 1.5,-0.7 2.8,-6.8 0.9,-4.2 1.4,-9.3 1.7,-9.7 0.6,-1.1 0.9,-4.8 1.4,-9.4 0.4,-4.3 0.3,-7 0.2,-10.5 -0.1,-6 0,-15.6 -0.9,-18 -0.1,-3.2 -1.1,-3.6 -3.3,-5.2 -2.6,-0.6 -6.1,-0.6 -7.6,1.4 z\"/><path d=\"m 490.2,434.5 c 1.6,1.5 0.1,4 0.2,6 0.1,2.6 0,5.1 0.1,7.7 0.1,4.5 0.2,9 0.4,13.5 0.2,5.5 -0.2,9.9 0.6,16.4 1,8.6 1.3,19.7 0.5,20.1 -1.6,0.9 -5.6,-3 -7.5,-5.5 -1.5,-1.9 -1.5,-0.7 -2.8,-6.8 -0.9,-4.2 -1.4,-9.3 -1.7,-9.7 -0.6,-1.1 -0.9,-4.8 -1.4,-9.4 -0.4,-4.3 -0.3,-7 -0.2,-10.5 0.1,-6 -0,-15.6 0.9,-18 0.1,-3.2 1.1,-3.6 3.3,-5.2 2.6,-0.6 6.1,-0.6 7.6,1.4 z\"/></g><g transform=\"translate(-395.71431,-316.50506)\"><path d=\"m 463.3,436.8 c -1.7,1.7 1.9,-0.9 2.1,15.6 0.1,16.4 -1.5,1.5 1.9,19.4 1.3,6.8 14.5,23.1 16,20.7 1.5,-2.4 -3.5,-13 -4.1,-19.7 -0.8,-7.5 0.3,-15 0.1,-22.5 -0.2,-6.2 0.2,-15.2 -1,-18.7 -1.6,-4.5 -14.7,4.9 -14.9,5.2 z\"/><path d=\"m 526.3,436.8 c 1.7,1.7 -1.9,-0.9 -2.1,15.6 -0.1,16.4 1.5,1.5 -1.9,19.4 -1.3,6.8 -14.5,23.1 -16,20.7 -1.5,-2.4 3.5,-13 4.1,-19.7 0.8,-7.5 -0.3,-15 -0.1,-22.5 0.2,-6.2 -0.2,-15.2 1,-18.7 1.6,-4.5 14.7,4.9 14.9,5.2 z\"/></g>"},"quads":{"v":"front","s":"<g transform=\"translate(-395.71431,-316.50506)\"><path d=\"m 520.2,502 c -1.7,1.7 -9,17 -11,26.4 -2,9.7 -5.1,23.1 -4.5,30.8 0.2,2.3 1.7,5.1 3.8,6.5 4,2.6 11.6,-3.8 13,-6.2 1.5,-2.4 3,-8.4 4.1,-12.7 2,-7.4 5.4,-17.1 4.6,-22.5 -3.9,-2.6 -5.4,-3.5 -6.6,-7 -1.6,-4.5 -3.3,-15.6 -3.5,-15.3 z\"/><path d=\"m 469.8,501.4 c 1.7,1.7 9,17 11,26.4 2,9.7 5.1,23.1 4.5,30.8 -0.2,2.3 -1.7,5.1 -3.8,6.5 -4,2.6 -11.6,-3.8 -13,-6.2 -1.5,-2.4 -3,-8.4 -4.1,-12.7 -2,-7.4 -5.4,-17.1 -4.6,-22.5 3.9,-2.6 5.4,-3.5 6.6,-7 1.6,-4.5 3.3,-15.6 3.5,-15.3 z\"/></g>"},"hip":{"v":"front","s":"<path d=\"M98,186 L92,180 L86,183 L85,196 L88,212 L92,226 L96,232 L98,214Z M102,186 L108,180 L114,183 L115,196 L112,212 L108,226 L104,232 L102,214Z\"/><path d=\"M79,166 L86,170 L92,178 L88,183 L84,183 L80,176Z M121,166 L114,170 L108,178 L112,183 L116,183 L120,176Z\"/>"},"triceps":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71932)\"><path d=\"m 191.6,438.9 c -0.4,2.4 -0.6,10.7 0.1,13 3.8,9.1 3.6,11.2 7.1,12.9 6.1,2.9 4.8,1.1 6.9,0.2 2.1,-0.9 4.7,-2.8 4.4,-5.1 -0.9,-7.2 1,-14.3 -1.1,-20.9 -16.5,-16.8 -16,-10.2 -17.5,-0.1 z\"/><path d=\"m 116.9,439.1 c 0.4,2.4 0.6,10.7 -0.1,13 -3.8,9.1 -3.6,11.2 -7.1,12.9 -6.1,2.9 -4.8,1.1 -6.9,0.2 -2.1,-0.9 -4.7,-2.8 -4.4,-5.1 0.9,-7.2 -1,-14.3 1.1,-20.9 16.5,-16.8 16,-10.2 17.5,-0.1 z\"/></g>"},"traps":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 133.9,415.1 c 3.8,9.1 4.9,25.5 14.8,36.3 -0,-4 1.6,-25.6 1.5,-26.5 -0.9,-7.2 0.6,-37.7 -1.4,-44.3 -2.7,-2.8 -1.1,-1.7 -2.2,-0.1 -6.9,10.1 -15.1,15.5 -25.8,19.5 6.1,3.5 10.8,8.1 13.1,15.2 z\"/><path d=\"m 176.1,415.3 c -3.8,9.1 -4.9,25.5 -14.8,36.3 0,-4 -1.6,-25.6 -1.5,-26.5 0.9,-7.2 -0.6,-37.7 1.4,-44.3 2.7,-2.8 1.1,-1.7 2.2,-0.1 6.9,10.1 15.1,15.5 25.8,19.5 -6.1,3.5 -10.8,8.1 -13.1,15.2 z\"/></g>"},"lats":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 118.3,433.2 c -1.7,1.7 -0.4,16.1 0.1,25.4 0.5,7.9 5.4,13.6 8.4,16.9 2.6,2.9 4.2,4.9 6,8 6.3,-7 11.7,-13.4 14.5,-25.4 1.5,-8.1 -1.3,-9.5 -9.2,-22.9 -6.8,0.6 -8.4,1.7 -13.1,0.5 -4.7,-1.2 -4,-2.7 -6.7,-2.4 z\"/><path d=\"m 190.3,433.7 c 1.7,1.7 0.4,16.1 -0.1,25.4 -0.5,7.9 -5.4,13.6 -8.4,16.9 -2.6,2.9 -4.2,4.9 -6,8 -6.3,-7 -11.7,-13.4 -14.5,-25.4 -1.5,-8.1 1.3,-9.5 9.2,-22.9 6.8,0.6 8.4,1.7 13.1,0.5 4.7,-1.2 4,-2.7 6.7,-2.4 z\"/></g>"},"glutes":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 164,497.1 c -1.6,1.5 -1.6,4.1 -2.3,6.2 -1.1,3 -2.1,5.9 -3.1,8.9 -0.9,2.7 -2.8,5.5 -2.9,8 -0.1,7 5.4,9.3 8.7,12.2 3.3,2.9 6.9,5.5 9.3,7.8 2.4,2.3 6.1,4.3 9.3,7.7 2.3,2.4 4.8,5.1 5.2,9.6 0.5,6.3 -1.4,15 -0.9,14.4 3.3,-4.2 5.8,-31.2 4.1,-40.6 -0.6,-3.4 -0.6,-9.7 -2.3,-14.1 -2.4,-6.2 -6.5,-11.7 -10.9,-16.5 -2.8,-3.1 -7.7,-6.1 -9.9,-7.7 -2.6,-0.6 -2.7,2 -4.2,4.1 z\"/><path d=\"m 144.1,497.6 c 1.6,1.5 1.6,4.1 2.3,6.2 1.1,3 2.1,5.9 3.1,8.9 0.9,2.7 2.8,5.5 2.9,8 0.1,7 -5.4,9.3 -8.7,12.2 -3.3,2.9 -6.9,5.5 -9.3,7.8 -2.4,2.3 -6.1,4.3 -9.3,7.7 -2.3,2.4 -4.8,5.1 -5.2,9.6 -0.5,6.3 1.4,15 0.9,14.4 -3.3,-4.2 -5.8,-31.2 -4.1,-40.6 0.6,-3.4 0.6,-9.7 2.3,-14.1 2.4,-6.2 6.5,-11.7 10.9,-16.5 2.8,-3.1 7.7,-6.1 9.9,-7.7 2.6,-0.6 2.7,2 4.2,4.1 z\"/></g>"},"hams":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 130.5,546.7 c -1.7,1.7 -0.7,16.6 -1.1,25.9 -0.6,10.4 0.2,12.7 -1,20.9 -0.3,2.3 -0.3,10.2 -0.3,13.6 -0.1,4.8 2.4,-0.5 3.8,-2.9 1.5,-2.4 2.7,-7.3 3.4,-11.2 1.3,-7.3 1.1,-14.7 1.2,-22.1 0,-8 0.2,-20.6 -1,-24 -1.6,-4.5 -4.7,-0.4 -4.9,-0.1 z\"/><path d=\"m 178.3,546.6 c 1.7,1.7 0.7,16.6 1.1,25.9 0.6,10.4 -0.2,12.7 1,20.9 0.3,2.3 0.3,10.2 0.3,13.6 0.1,4.8 -2.4,-0.5 -3.8,-2.9 -1.5,-2.4 -2.7,-7.3 -3.4,-11.2 -1.3,-7.3 -1.1,-14.7 -1.2,-22.1 -0,-8 -0.2,-20.6 1,-24 1.6,-4.5 4.7,-0.4 4.9,-0.1 z\"/></g>"},"calves":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 157.8,628.1 c 0.2,4.5 0.6,11.7 1.9,17.3 0.8,3.7 2.4,5.1 3.7,10.6 2.1,8.9 -0.8,29.2 0,29.6 1.6,0.9 1.8,-0.3 2.4,-0.9 4.2,-4.6 2.7,-12.3 5,-18.1 2.6,-6.7 5,-6.4 9.9,-19.1 0.4,-4.3 2.3,-10.6 2.5,-16.1 0.1,-4.4 -0.2,-10.8 -1.2,-13.2 -0.1,-3.2 -7.2,-17 -9.3,-18.6 -2.6,-0.6 -5.1,-3.7 -6.6,-1.6 -3.4,1.5 -3.4,1.7 -4.7,4 -2.3,4.2 -0.9,14.4 -3.7,26 z\"/><path d=\"m 151.4,628.6 c -0.2,4.5 -0.6,11.7 -1.9,17.3 -0.8,3.7 -2.4,5.1 -3.7,10.6 -2.1,8.9 0.8,29.2 -0,29.6 -1.6,0.9 -1.8,-0.3 -2.4,-0.9 -4.2,-4.6 -2.7,-12.3 -5,-18.1 -2.6,-6.7 -5,-6.4 -9.9,-19.1 -0.4,-4.3 -2.3,-10.6 -2.5,-16.1 -0.1,-4.4 0.2,-10.8 1.2,-13.2 0.1,-3.2 7.2,-17 9.3,-18.6 2.6,-0.6 5.1,-3.7 6.6,-1.6 3.4,1.5 3.4,1.7 4.7,4 2.3,4.2 0.9,14.4 3.7,26 z\"/></g><g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 138.6,667.8 c 1.9,6.1 2.4,13.7 2.9,19.7 -1.9,-6.1 -5.6,-11.8 -7.5,-18 -1.7,-6.9 -4,-15.3 -5.8,-22.2 3.2,7 6.5,15.4 10.4,20.4 z\"/><path d=\"m 170.4,667.8 c -1.9,6.1 -2.4,13.7 -2.9,19.7 1.9,-6.1 5.6,-11.8 7.5,-18 1.7,-6.9 4,-15.3 5.8,-22.2 -3.2,7 -6.5,15.4 -10.4,20.4 z\"/></g>"},"rear-delt":{"v":"back","s":"<path d=\"M47,72 L54,69 L61,72 L65,79 L63,88 L58,95 L52,98 L48,92 L46,83Z M153,72 L146,69 L139,72 L135,79 L137,88 L142,95 L148,98 L152,92 L154,83Z\"/>"},"lowerback":{"v":"back","s":"<path d=\"M97,104 L92,112 L89,125 L88,140 L89,155 L92,166 L98,170 L99,150 L99,125Z M103,104 L108,112 L111,125 L112,140 L111,155 L108,166 L102,170 L101,150 L101,125Z\"/>"}};
+var DEMO={"w3":["bridging",1,"Bridging"],"a1":["leg-press",0,"Leg Press"],"a2":["pile-squat-with-dumbbell",0,"Pile Squat with Dumbbell"],"a3":["rear-lunges-with-dumbbell",1,"Rear Lunges with Dumbbell"],"a4":["leg-extensions",1,"Leg Extensions"],"a5":["seated-leg-curl",1,"Seated Leg Curl"],"a5b":["lying-leg-curl-machine",1,"Lying Leg Curl Machine"],"a6":["thigh-abductor",1,"Thigh Abductor"],"a8":["hyperextensions",0,"Hyperextensions"],"a8b":["hyperextensions",1,"Hyperextensions"],"b1":["machine-bench-press",1,"Machine Bench Press"],"b2":["wide-grip-lat-pull-down",1,"Wide Grip Lat Pull Down"],"b3":["butterfly-machine",1,"Butterfly Machine"],"b4":["lying-rear-lateral-raise",0,"Lying Rear Lateral Raise"],"b5":["seated-cable-rows",0,"Seated Cable Rows"],"b6":["seated-cable-rows",0,"Seated Cable Rows"],"b7":["pull-ups",0,"Pull Ups"],"b8":["chest-dips",0,"Chest Dips"],"b9":["dumbbell-shoulder-press",0,"Dumbbell Shoulder Press"],"b11":["lateral-dumbbell-raises",1,"Lateral Dumbbell Raises"],"b12":["alternating-bicep-curl-with-dumbbell",1,"Alternating Bicep Curl With Dumbbell"],"b13":["triceps-pushdown-with-rope-and-cable",1,"Triceps Pushdown with Rope and Cable"],"ex1":["rear-deltoid-row-dumbbell",0,"Rear Deltoid Row Dumbbell"],"ex2":["barbell-dead-lifts",1,"Barbell Dead Lifts"],"m1":["leg-press",1,"Leg Press"],"m2":["hack-squat-machine",1,"Hack Squat Machine"],"m4":["smith-machine-squats",1,"Smith Machine Squats"],"m5":["incline-chest-press",1,"Incline Chest Press"],"m6":["seated-shoulder-press-machine",1,"Seated Shoulder Press Machine"],"m7":["t-bar-rows",0,"T-Bar Rows"],"m8":["seated-calf-raise-using-machine",1,"Seated Calf Raise using Machine"],"m9":["seated-ab-crunch-with-cable",0,"Seated Ab Crunch with Cable"],"m10":["preacher-curl-with-machine",1,"Preacher Curl with Machine"],"m11":["one-legged-cable-kickback",0,"One Legged Cable Kickback"],"m12":["barbell-squat",1,"Barbell Squat"],"m13":["bench-press",1,"Bench Press"],"m14":["dumbbell-incline-bench-press",1,"Dumbbell Incline Bench Press"],"m15":["romanian-dead-lift",1,"Romanian Dead Lift"],"m16":["ez-bar-curl-with-barbell",1,"EZ Bar Curl with Barbell"],"m17":["cable-crossover",1,"Cable Crossover"],"m18":["straight-arm-push-down",1,"Straight Arm Push Down"],"m21":["push-ups",1,"Push Ups"],"m22":["body-row",0,"Body Row"],"m23":["ab-rollout-on-knees-with-barbell",0,"Ab Rollout on Knees with Barbell"],"m24":["step-ups-with-dumbbells",0,"Step Ups with Dumbbells"]};
+var TAGS={"w1":["small","热身·拉伸","入门"],"w2":["small","热身·拉伸","入门"],"w3":["small","热身·拉伸","入门"],"a1":["machine","蹲","入门"],"a2":["dumbbell","蹲","入门"],"a3":["dumbbell","单腿·弓步","入门"],"a4":["machine","孤立·下肢","入门"],"a5":["machine","孤立·下肢","入门"],"a5b":["machine","孤立·下肢","入门"],"a6":["machine","孤立·下肢","入门"],"a7":["none","核心","入门"],"a8":["machine","髋铰链","入门"],"a8b":["rack","髋铰链","入门"],"a9":["cardio","有氧","入门"],"a10":["cardio","有氧","入门"],"wb1":["none","热身·拉伸","入门"],"wb2":["small","热身·拉伸","入门"],"b1":["machine","推·水平","入门"],"b2":["machine","拉·垂直","入门"],"b3":["machine","孤立·上肢","入门"],"b4":["machine","孤立·上肢","入门"],"b5":["machine","拉·水平","入门"],"b6":["cable","拉·水平","入门"],"b7":["machine","拉·垂直","入门"],"b8":["machine","推·垂直","入门"],"b9":["dumbbell","推·垂直","进阶"],"b10":["cable","拉·水平","入门"],"b11":["dumbbell","孤立·上肢","入门"],"b12":["dumbbell","孤立·上肢","入门"],"b13":["cable","孤立·上肢","入门"],"ex1":["dumbbell","拉·水平","入门"],"ex2":["barbell","髋铰链","进阶"],"ex3":["cable","核心","入门"],"ex4":["dumbbell","核心","入门"],"ex5":["small","孤立·上肢","入门"],"m1":["machine","蹲","入门"],"m2":["machine","蹲","进阶"],"m3":["machine","髋铰链","入门"],"m4":["barbell","蹲","入门"],"m5":["machine","推·水平","入门"],"m6":["machine","推·垂直","入门"],"m7":["machine","拉·水平","入门"],"m8":["machine","孤立·下肢","入门"],"m9":["machine","核心","入门"],"m10":["machine","孤立·上肢","入门"],"m11":["machine","孤立·下肢","入门"],"m12":["barbell","蹲","进阶"],"m13":["barbell","推·水平","进阶"],"m14":["dumbbell","推·水平","入门"],"m15":["barbell","髋铰链","进阶"],"m16":["barbell","孤立·上肢","入门"],"m17":["cable","孤立·上肢","入门"],"m18":["cable","孤立·上肢","入门"],"m19":["dumbbell","髋铰链","进阶"],"m20":["rack","核心","入门"],"m21":["none","推·水平","入门"],"m22":["rack","拉·水平","入门"],"m23":["small","核心","进阶"],"m24":["rack","单腿·弓步","入门"],"m25":["small","有氧","进阶"],"m26":["cardio","有氧","入门"],"m27":["cardio","有氧","入门"],"m28":["cardio","有氧","入门"]};
+// ================= v5 分类体系 =================
+var GEAR = [['none','徒手自重'],['dumbbell','哑铃·壶铃'],['barbell','杠铃·史密斯'],['machine','固定器械'],['cable','绳索·龙门架'],['rack','凳·架·TRX·跳箱'],['small','弹力带·小工具'],['cardio','有氧器械']];
+var GEAR_ZH = {}; GEAR.forEach(function(g){GEAR_ZH[g[0]]=g[1];});
+var PATTERNS = ['推·水平','推·垂直','拉·水平','拉·垂直','蹲','髋铰链','单腿·弓步','孤立·上肢','孤立·下肢','核心','有氧','热身·拉伸'];
+var REGIONS = ['上肢','下肢','核心','全身'];
+var BODIES = ['胸','背','肩臂','下肢','核心','全身'];
+var LEVELS = ['入门','进阶'];
+var TYPES = ['力量','有氧','热身·拉伸'];
+var SRCS = [['photo','早大实拍确认'],['addon','中高端馆标配'],['rehab','热身/自由重量']];
+var MUS = ['chest','front-delt','rear-delt','traps','lats','lowerback','biceps','triceps','serratus','core','glutes','quads','hams','hip','calves'];
+var MSHORT = {chest:'胸大肌','front-delt':'三角肌前中束','rear-delt':'三角肌后束',traps:'斜方·菱形',lats:'背阔肌',lowerback:'竖脊肌',biceps:'肱二头',triceps:'肱三头',serratus:'前锯肌',core:'腹肌群',glutes:'臀肌',quads:'股四头',hams:'腘绳肌',hip:'髂腰·内收',calves:'小腿'};
+var EQUIP2GEAR = {'固定插片器械':'machine','挂片器械':'machine','龙门架绳索':'cable','杠铃/史密斯':'barbell','哑铃/壶铃':'dumbbell','有氧器械':'cardio','自重/功能性':'none'};
+var GEAR2EQUIP = {none:'自重/功能性',dumbbell:'哑铃/壶铃',barbell:'杠铃/史密斯',machine:'固定插片器械',cable:'龙门架绳索',rack:'自重/功能性',small:'自重/功能性',cardio:'有氧器械'};
 
-function mC(k, p, s) {
-  if (p.indexOf(k) >= 0) return 'class="m-pri"';
-  if (s.indexOf(k) >= 0) return 'class="m-sec"';
-  return 'fill="#d8e1ec" stroke="#8b9ab0" stroke-width=".65"';
+function regionOf(body){ return (body==='胸'||body==='背'||body==='肩臂') ? '上肢' : (REGIONS.indexOf(body)>=0 ? body : '全身'); }
+function typeOf(e){ return e.pat==='有氧' ? '有氧' : (e.pat==='热身·拉伸' ? '热身·拉伸' : '力量'); }
+function needsGear(e){ return e.gear !== 'none'; }
+function applyTags(e){
+  var t = TAGS[e.id], o = tagOv[e.id] || {};
+  e.gear = o.gear || e.gear || (t ? t[0] : (EQUIP2GEAR[e.equip] || 'none'));
+  e.pat = o.pat || e.pat || (t ? t[1] : (e.load==='cardio' ? '有氧' : (e.body==='下肢' ? '孤立·下肢' : (e.body==='核心' ? '核心' : (e.body==='全身' ? '有氧' : '孤立·上肢')))));
+  e.lvl = o.lvl || e.lvl || (t ? t[2] : '入门');
+  if (o.body) e.body = o.body;
+  if (o.primary && o.primary.length) e.primary = o.primary;
+  if (BODIES.indexOf(e.body) < 0) e.body = '全身';
+  e.region = regionOf(e.body);
+  e.type = typeOf(e);
+  return e;
 }
-function halfF(p, s) {
-  var c = function(k){ return mC(k, p, s); };
-  return '<path ' + c('traps') + ' d="M80,45Q72,56 55,63L72,62Q80,58 84,48Z"/>'
-    + '<path ' + c('front-delt') + ' d="M56,63C46,63 39,71 38,83C38,91 41,97 46,100C51,94 54,83 56,73Z"/>'
-    + '<path ' + c('chest') + ' d="M89,64C76,63 63,65 55,72C51,78 52,90 56,96C64,101 80,101 89,97Z"/>'
-    + '<path d="M88,71L57,76M88,79L56,80M87,88L58,85" stroke="#fff" stroke-opacity=".35" stroke-width=".8" fill="none"/>'
-    + '<path ' + c('serratus') + ' d="M54,100L63,104L62,107L54,103ZM55,107L64,111L63,114L55,110ZM56,114L64,118L63,121L56,117ZM57,121L65,125L64,128L57,124Z"/>'
-    + '<path ' + c('biceps') + ' d="M48,96C41,97 37,108 36,120C35,127 38,133 43,132C48,127 51,115 51,103Z"/>'
-    + '<path d="M44,100L41,128" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/>'
-    + '<path fill="#cfd9e6" stroke="#8b9ab0" stroke-width=".65" d="M36,133C30,136 25,152 24,170L32,171C36,158 39,144 41,134Z"/>'
-    + '<path fill="#e2e8f0" stroke="#94a3b8" stroke-width=".7" d="M24,171L19,185Q17,194 22,196Q27,197 30,187L32,172Z"/>'
-    + '<path ' + c('core') + ' d="M61,114L74,117L75,149L62,152Q59,132 61,114ZM76,102H88V116H76ZM76,118H88V131H76ZM76,133H88V146H77ZM77,148H88V167Q82,167 79,161Z"/>'
-    + '<path ' + c('hip') + ' d="M61,152L77,149L81,173L74,177L63,165ZM82,176H88Q85,204 82,226L77,221Q79,198 82,176Z"/>'
-    + '<path ' + c('quads') + ' d="M61,171C56,184 56,212 63,234L69,232C65,212 65,190 68,173ZM69,170C65,190 66,218 71,236C76,220 77,192 75,172ZM77,203C73,218 73,234 79,238C83,232 83,218 80,206Z"/>'
-    + '<path d="M70,176L71,231M63,182L64,225" stroke="#fff" stroke-opacity=".34" stroke-width=".7"/>'
-    + '<ellipse cx="73" cy="245" rx="6.5" ry="6" fill="#edf2f7" stroke="#94a3b8" stroke-width=".8"/>'
-    + '<path ' + c('calves') + ' d="M66,253C60,264 59,286 65,308L72,307C70,289 70,268 72,254Z"/>'
-    + '<path fill="#cfd9e6" stroke="#8b9ab0" stroke-width=".65" d="M73,254H79C82,268 81,286 77,307H72Z"/>'
-    + '<path fill="#e2e8f0" stroke="#94a3b8" stroke-width=".7" d="M65,308L57,322Q55,327 65,327L77,326Q80,322 77,308Z"/>'
-    + '<path d="M89,62L63,63" stroke="#64748b" stroke-width=".9" opacity=".6" fill="none"/>';
-}
-function halfB(p, s) {
-  var c = function(k){ return mC(k, p, s); };
-  return '<path ' + c('traps') + ' d="M82,45Q73,56 54,65L69,75Q79,95 89,116V45Z"/>'
-    + '<path d="M87,58L62,67M87,74L70,79M88,92L78,94" stroke="#fff" stroke-opacity=".36" stroke-width=".75"/>'
-    + '<path ' + c('rear-delt') + ' d="M54,65C43,66 38,75 38,87C39,94 43,99 48,100C52,92 55,81 56,70ZM57,72L70,76L67,92L54,88Z"/>'
-    + '<path ' + c('lats') + ' d="M56,90C53,99 54,114 61,134L73,152L88,144V118L71,94Z"/>'
-    + '<path d="M59,98L81,126M61,112L78,137" stroke="#fff" stroke-opacity=".33" stroke-width=".75"/>'
-    + '<path ' + c('lowerback') + ' d="M76,105H87V151H75Q73,128 76,105Z"/>'
-    + '<path ' + c('triceps') + ' d="M49,96C41,98 36,110 35,126C36,133 41,136 46,133C51,126 52,110 51,98Z"/>'
-    + '<path d="M45,101L43,129" stroke="#fff" stroke-opacity=".35" stroke-width=".75"/>'
-    + '<path fill="#cfd9e6" stroke="#8b9ab0" stroke-width=".65" d="M35,134C29,138 25,153 24,170L32,171C36,158 39,144 42,135Z"/>'
-    + '<path fill="#e2e8f0" stroke="#94a3b8" stroke-width=".7" d="M24,171L19,185Q17,194 22,196Q27,197 30,187L32,172Z"/>'
-    + '<path ' + c('glutes') + ' d="M59,149C64,146 72,148 77,152L70,161H58ZM58,160C55,172 60,185 73,186C83,186 89,179 89,165C89,156 81,152 72,155Z"/>'
-    + '<path ' + c('hams') + ' d="M61,185C58,204 60,224 65,244L71,241C69,224 69,204 71,186ZM72,186C70,204 71,224 75,243L82,240C83,222 83,204 81,185Z"/>'
-    + '<path d="M67,192V236M77,192V236" stroke="#fff" stroke-opacity=".34" stroke-width=".7"/>'
-    + '<rect x="65" y="242" width="16" height="8" rx="4" fill="#edf2f7" stroke="#94a3b8" stroke-width=".6"/>'
-    + '<path ' + c('calves') + ' d="M64,252C58,263 59,279 67,286L72,285C70,272 70,261 70,252ZM73,252C73,261 73,272 72,285L77,286C84,279 84,263 78,252ZM67,286H77L75,314H68Z"/>'
-    + '<path fill="#e2e8f0" stroke="#94a3b8" stroke-width=".7" d="M67,314L63,325Q69,329 77,325L75,314Z"/>';
-}
-function atlasSVG(view, p, s, pin, alwaysPin) {
-  var isF = view !== 'back';
-  var h = isF ? halfF(p, s) : halfB(p, s);
-  var hd = isF
-    ? '<ellipse cx="90" cy="27" rx="14.5" ry="18.5" fill="#e2e8f0" stroke="#64748b"/><path d="M76,22Q90,10 104,22" fill="none" stroke="#94a3b8"/><path d="M84,26H87M93,26H96M90,27V34" stroke="#94a3b8" stroke-linecap="round"/><rect x="81" y="43" width="18" height="19" rx="5" fill="#d8e1ec" stroke="#8b9ab0" stroke-width=".7"/><line x1="90" y1="63" x2="90" y2="100" stroke="#64748b" opacity=".5"/>'
-    : '<ellipse cx="90" cy="27" rx="14.5" ry="18.5" fill="#cbd5e1" stroke="#64748b"/><rect x="81" y="43" width="18" height="16" rx="5" fill="#d8e1ec" stroke="#8b9ab0" stroke-width=".7"/><line x1="90" y1="50" x2="90" y2="164" stroke="#64748b" stroke-dasharray="3,2" opacity=".55"/>';
-  var pn = '';
-  if (pin && MI[pin] && MI[pin].v === (isF ? 'front' : 'back')) {
-    var q = MI[pin].p;
-    var cls = alwaysPin ? '' : ' class="dyn-only"';
-    pn = '<g' + cls + '>'
-      + '<line class="pull-line" x1="' + q[0][0] + '" y1="' + q[0][1] + '" x2="' + q[1][0] + '" y2="' + q[1][1] + '" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4,2"/>'
-      + '<circle cx="' + q[0][0] + '" cy="' + q[0][1] + '" r="4.8" fill="#2563eb" stroke="#fff" stroke-width="1.4"/>'
-      + '<circle cx="' + q[1][0] + '" cy="' + q[1][1] + '" r="4.8" fill="#059669" stroke="#fff" stroke-width="1.4"/>'
-      + '<rect x="' + (q[0][0]-24) + '" y="' + (q[0][1]-14) + '" width="16" height="12" rx="3" fill="#2563eb"/><text x="' + (q[0][0]-16) + '" y="' + (q[0][1]-5) + '" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">起</text>'
-      + '<rect x="' + (q[1][0]-24) + '" y="' + (q[1][1]+1) + '" width="16" height="12" rx="3" fill="#059669"/><text x="' + (q[1][0]-16) + '" y="' + (q[1][1]+10) + '" font-size="8" font-weight="700" fill="#fff" text-anchor="middle">止</text>'
-      + '</g>';
+
+// ================= 解剖图（Wikimedia 底图 + 逐肌高亮层） =================
+function anatSVG(view, p, s, pickable, sel){
+  var v = view === 'back' ? 'back' : 'front';
+  var g = '';
+  if (pickable) {
+    MUS.forEach(function(k){ var a = ANAT[k]; if (!a || a.v !== v) return;
+      g += '<g class="mz'+(sel && sel.indexOf(k)>=0?' on':'')+'" data-m="'+k+'" onclick="toggleMus(\''+k+'\')"><title>'+MSHORT[k]+'</title>'+a.s+'</g>'; });
+  } else {
+    (s||[]).forEach(function(k){ var a = ANAT[k]; if (a && a.v===v && (p||[]).indexOf(k)<0) g += '<g class="mp2">'+a.s+'</g>'; });
+    (p||[]).forEach(function(k){ var a = ANAT[k]; if (a && a.v===v) g += '<g class="mp1">'+a.s+'</g>'; });
   }
-  return '<svg viewBox="0 0 180 336" xmlns="http://www.w3.org/2000/svg">' + hd + '<g>' + h + '</g><g transform="translate(180,0) scale(-1,1)">' + h + '</g>' + pn + '</svg>';
+  return '<div class="anat"><img src="assets/anatomy/'+v+'.webp" alt="'+(v==='back'?'背面':'正面')+'肌肉解剖图" loading="lazy"><svg viewBox="0 0 200 369" xmlns="http://www.w3.org/2000/svg">'+g+'</svg></div>';
+}
+function atlasSVG(view, p, s){ return anatSVG(view, p, s); }
+function anatPair(p, s){ return '<div class="anat-pair">'+anatSVG('front',p,s)+anatSVG('back',p,s)+'</div>'; }
+
+// ================= 动作示范（Everkinetic 起始/发力两帧） =================
+function demoHTML(ex, cls){
+  var d = DEMO[ex.id];
+  if (!d) return '<div class="nodemo"><span class="ic">🎞️</span><b>暂无授权示范插图</b><span>可参考肌肉图与下方步骤</span></div>';
+  var b = 'assets/demo/'+d[0];
+  return '<div class="demo'+(cls?' '+cls:'')+'"><img class="f1" src="'+b+'-1.webp" alt="起始姿态" loading="lazy"><img class="f2" src="'+b+'-2.webp" alt="发力姿态" loading="lazy"><span class="ph ph1">① 起始</span><span class="ph ph2">② 发力</span></div>';
 }
 
-// Drawing helpers
-function ln(a,b,c,d,col,w,cl){return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"'+(cl?' class="'+cl+'"':'')+'/>';}
-function rc(x,y,w,h,r,f,st,tr){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"'+(st?' stroke="'+st+'"':'')+(tr?' transform="'+tr+'"':'')+'/>';}
-function ci(x,y,r,f,st){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'"'+(st?' stroke="'+st+'"':'')+'/>';}
-function pl(pts,col,w,cl){return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(cl?' class="'+cl+'"':'')+'/>';}
-function pa(d,col,w,ds){return '<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+(w||2)+'" stroke-linecap="round"'+(ds?' stroke-dasharray="'+ds+'"':'')+'/>';}
-function tx(x,y,t,col,sz,mid){return '<text x="'+x+'" y="'+y+'" font-size="'+(sz||7)+'" fill="'+col+'" font-weight="700"'+(mid?' text-anchor="middle"':'')+'>'+t+'</text>';}
-function hsStack(x){
-  return rc(x,18,32,96,4,'#f1f5f9','#94a3b8') + rc(x+4,34,24,76,2,'#94a3b8','#64748b')
-    + rc(x+4,21,24,10,2,'#0f172a') + tx(x+16,28,'HS','#e2e8f0',5.5,1)
-    + '<g class="a-su">' + rc(x+7,60,18,4,1,'#334155') + rc(x+7,66,18,4,1,'#334155') + rc(x+7,72,18,4,1,'#facc15') + '</g>'
-    + rc(x+7,84,18,4,1,'#475569') + rc(x+7,90,18,4,1,'#475569') + rc(x+7,96,18,4,1,'#475569');
+// ================= 状态 =================
+var tagOv = sRead('kinelog_tag_overrides', {}) || {};
+var F = (function(){
+  var d = {need:'all', region:[], gear:[], mus:[], incSec:false, pat:[], lvl:[], type:[], src:[], group:'region'};
+  var s = sRead('kinelog_filters_v5', null);
+  if (s && typeof s === 'object') Object.keys(d).forEach(function(k){ if (s[k] !== undefined) d[k] = s[k]; });
+  return d;
+})();
+function saveF(){ sWrite('kinelog_filters_v5', F); }
+
+// 每个维度：取值函数（返回数组）
+var DIMS = {
+  need:   function(e){ return [needsGear(e) ? 'equip' : 'none']; },
+  region: function(e){ return [e.region]; },
+  gear:   function(e){ return [e.gear]; },
+  mus:    function(e){ return (e.primary||[]).concat(F.incSec ? (e.secondary||[]) : []); },
+  pat:    function(e){ return [e.pat]; },
+  lvl:    function(e){ return [e.lvl]; },
+  type:   function(e){ return [e.type]; },
+  src:    function(e){ return [e.src]; }
+};
+function passDim(e, k){
+  var v = F[k];
+  if (k === 'need') return v === 'all' || DIMS.need(e)[0] === v;
+  if (!v || !v.length) return true;
+  var have = DIMS[k](e);
+  return v.some(function(x){ return have.indexOf(x) >= 0; });
 }
-function lfStack(x){
-  return rc(x,18,34,96,5,'#f1f5f9','#94a3b8') + rc(x+4,22,26,88,3,'#1e293b','#475569')
-    + tx(x+17,32,'LF','#94a3b8',5.5,1) + ci(x+23,66,4.5,'#facc15','#1e293b')
-    + '<g class="a-su">' + rc(x+7,74,14,4,1,'#475569') + rc(x+7,80,14,4,1,'#facc15') + '</g>'
-    + rc(x+7,90,14,4,1,'#334155') + rc(x+7,96,14,4,1,'#334155');
+function passQ(e, q){
+  if (!q) return true;
+  var ms = (e.primary||[]).concat(e.secondary||[]).map(function(m){ return (MI[m]?MI[m].zh+' '+MI[m].en:m)+' '+(MSHORT[m]||''); }).join(' ');
+  var blob = (e.name+' '+e.en+' '+(e.jp||'')+' '+e.brand+' '+e.setup+' '+e.steps+' '+e.tip+' '+e.body+' '+e.region+' '+GEAR_ZH[e.gear]+' '+e.pat+' '+e.lvl+' '+ms).toLowerCase();
+  return q.split(/\s+/).every(function(t){ return blob.indexOf(t) >= 0; });
+}
+function filtered(skip){
+  var q = (document.getElementById('searchInput').value||'').trim().toLowerCase();
+  return exercises.filter(function(e){
+    if (!passQ(e, q)) return false;
+    for (var k in DIMS) { if (k !== skip && !passDim(e, k)) return false; }
+    return true;
+  });
+}
+function facetCount(k, val){
+  return filtered(k).filter(function(e){ return DIMS[k](e).indexOf(val) >= 0; }).length;
+}
+function tog(k, v){
+  var a = F[k], i = a.indexOf(v);
+  if (i >= 0) a.splice(i, 1); else a.push(v);
+  saveF(); renderFilters(); renderLibrary();
+}
+function setNeed(v){ F.need = v; saveF(); renderFilters(); renderLibrary(); }
+function toggleMus(k){ tog('mus', k); }
+function setIncSec(b){ F.incSec = b; saveF(); renderFilters(); renderLibrary(); }
+function setGroup(g){ F.group = g; saveF(); renderLibrary(); }
+function clearF(){ F.need='all'; ['region','gear','mus','pat','lvl','type','src'].forEach(function(k){ F[k] = []; }); document.getElementById('searchInput').value=''; saveF(); renderFilters(); renderLibrary(); }
+
+function chipRow(k, list){
+  return list.map(function(x){
+    var v = Array.isArray(x) ? x[0] : x, lab = Array.isArray(x) ? x[1] : x;
+    var on = F[k].indexOf(v) >= 0, n = facetCount(k, v);
+    return '<span class="chip'+(on?' active':'')+(!on&&!n?' zero':'')+'" onclick="tog(\''+k+'\',\''+v+'\')">'+lab+'<i>'+n+'</i></span>';
+  }).join('');
+}
+function renderFilters(){
+  var nN = filtered('need');
+  var cnt = {all:nN.length, none:nN.filter(function(e){return !needsGear(e);}).length, equip:nN.filter(needsGear).length};
+  document.getElementById('needSeg').innerHTML = [['all','全部'],['none','🤸 无需器械'],['equip','🏋️ 需要器械']].map(function(x){
+    return '<button class="'+(F.need===x[0]?'active':'')+'" onclick="setNeed(\''+x[0]+'\')">'+x[1]+' '+cnt[x[0]]+'</button>';
+  }).join('');
+  document.getElementById('regionChips').innerHTML = chipRow('region', REGIONS);
+  document.getElementById('fGear').innerHTML = chipRow('gear', GEAR);
+  document.getElementById('fPat').innerHTML = chipRow('pat', PATTERNS);
+  document.getElementById('fLvl').innerHTML = chipRow('lvl', LEVELS);
+  document.getElementById('fType').innerHTML = chipRow('type', TYPES);
+  document.getElementById('fSrc').innerHTML = chipRow('src', SRCS);
+  document.getElementById('fMus').innerHTML = chipRow('mus', MUS.map(function(m){ return [m, MSHORT[m]]; }));
+  document.getElementById('fBody').innerHTML = '<div><small>正面</small>'+anatSVG('front',null,null,true,F.mus)+'</div><div><small>背面</small>'+anatSVG('back',null,null,true,F.mus)+'</div>';
+  document.getElementById('incSec').checked = !!F.incSec;
+  // 已选条件
+  var af = [], lab = {};
+  GEAR.forEach(function(g){ lab['gear:'+g[0]] = g[1]; }); SRCS.forEach(function(g){ lab['src:'+g[0]] = g[1]; });
+  MUS.forEach(function(m){ lab['mus:'+m] = MSHORT[m]; });
+  if (F.need !== 'all') af.push('<span class="afchip" onclick="setNeed(\'all\')">'+(F.need==='none'?'无需器械':'需要器械')+' ×</span>');
+  ['region','gear','mus','pat','lvl','type','src'].forEach(function(k){ F[k].forEach(function(v){
+    af.push('<span class="afchip" onclick="tog(\''+k+'\',\''+v+'\')">'+(lab[k+':'+v]||v)+' ×</span>'); }); });
+  var n = af.length;
+  document.getElementById('fcount').textContent = n ? '已选 '+n+' 项' : '器械 · 肌群 · 动作模式 · 难度';
+  document.getElementById('afbar').innerHTML = n ? af.join('') + '<button class="afclear" onclick="clearF()">清除全部</button>' : '';
+}
+function renderLibrary(){
+  var ls = filtered(null);
+  document.getElementById('libStat').textContent = '共 ' + ls.length + ' / ' + exercises.length + ' 个动作';
+  var gs = document.getElementById('groupSel'); if (gs) gs.value = F.group;
+  var el = document.getElementById('libraryList');
+  if (!ls.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">没有符合条件的动作，可以减少筛选条件，或点右上角「+ 新增」。</div>'; return; }
+  if (F.group === 'none') { el.innerHTML = ls.map(cardHTML).join(''); return; }
+  var order, keyf;
+  if (F.group === 'gear') { order = GEAR.map(function(g){return g[0];}); keyf = function(e){return e.gear;}; }
+  else if (F.group === 'pat') { order = PATTERNS; keyf = function(e){return e.pat;}; }
+  else if (F.group === 'mus') { order = MUS; keyf = function(e){return (e.primary||['core'])[0];}; }
+  else { order = BODIES; keyf = function(e){return e.body;}; }
+  var name = function(k){ return F.group==='gear' ? GEAR_ZH[k] : (F.group==='mus' ? (MI[k]?MI[k].zh:k) : k); };
+  var html = '';
+  order.forEach(function(k){
+    var g = ls.filter(function(e){ return keyf(e) === k; });
+    if (g.length) html += '<div class="ghead">'+name(k)+'<span>'+g.length+' 个</span></div>' + g.map(cardHTML).join('');
+  });
+  var rest = ls.filter(function(e){ return order.indexOf(keyf(e)) < 0; });
+  if (rest.length) html += '<div class="ghead">其他<span>'+rest.length+' 个</span></div>' + rest.map(cardHTML).join('');
+  el.innerHTML = html;
 }
 
-function machSVG(k) {
-  var W='#f1f5f9', M='#7c1d32', ME='#4c0d1b', BK='#1e293b', SK='#f1c7a7', CL='#38bdf8', R='#fb7185', G='#10b981', Y='#facc15', SV='#cbd5e1';
-  var FL = '<rect x="0" y="114" width="180" height="10" fill="#7c5021" opacity=".42"/>' + ln(6,114,174,114,'#d4a373',1.5);
-  var m = {
-    leg_press: FL + lfStack(140) + ln(26,112,140,112,W,5) + ln(36,104,132,78,SV,4.5) + ln(36,110,132,84,'#94a3b8',3) + rc(16,44,9,62,2,BK,'#64748b','rotate(-12 20 75)') + tx(20,40,'固定踏板','#94a3b8',6,1) + '<g class="a-lps">' + rc(68,78,34,9,3,M,ME) + rc(96,36,10,46,4,M,ME,'rotate(12 101 59)') + rc(101,20,11,14,4,M,ME,'rotate(12 106 27)') + ln(72,88,92,88,Y,2.5) + ln(92,87,98,100,W,3.5) + ci(92,30,7.5,SK) + ln(89,40,86,74,CL,11) + ln(88,52,82,78,SK,5.5) + ln(82,76,56,64,R,10,'ag') + ln(56,64,26,70,SV,8.5) + '</g>' + pa('M64,34H90M85,30L91,34L85,38',G,2) + tx(76,27,'座椅随蹬腿后滑',G,6.2,1),
-    leg_ext: FL + lfStack(140) + rc(30,52,11,44,4,M,ME) + rc(36,88,42,9,3,M,ME) + ln(38,97,38,113,W,4.5) + ln(74,97,74,113,W,4.5) + ci(76,94,5,Y,BK) + ci(50,42,8,SK) + ln(48,52,50,83,CL,11) + ln(52,62,68,83,SK,5.5) + ln(50,83,78,83,R,10,'ag') + '<g class="a-le" style="transform-origin:76px 88px">' + ln(76,86,76,109,SV,8.5) + ln(84,88,84,108,W,4) + ci(84,106,5.5,M,ME) + '</g>' + pa('M96,104Q116,92 114,68',G,2,'3,2'),
-    leg_curl: FL + lfStack(140) + rc(30,48,11,46,4,M,ME) + rc(36,84,42,9,3,M,ME) + ln(38,93,38,113,W,4.5) + ln(74,93,74,113,W,4.5) + ci(50,38,8,SK) + ln(48,48,50,79,CL,11) + ln(50,79,82,79,R,10,'ag') + ln(66,64,84,74,W,4) + rc(66,64,18,8,3,'#475569','#94a3b8') + '<g class="a-lc" style="transform-origin:84px 80px">' + ln(84,80,120,80,SV,8.5) + ln(84,87,118,87,W,4) + ci(116,86,5.5,M,ME) + '</g>' + pa('M124,89Q118,108 98,110',G,2,'3,2') + tx(68,58,'深灰压腿垫','#cbd5e1',6,1),
-    lying_leg_curl: FL + lfStack(140) + ln(36,112,36,86,W,4.5) + ln(82,112,82,82,W,4.5) + ln(26,88,70,76,W,4) + ln(70,76,108,86,W,4) + rc(24,78,42,9,3,M,ME,'rotate(-14 45 82)') + rc(68,72,42,9,3,M,ME,'rotate(12 89 76)') + ci(110,64,7.5,SK) + ln(102,70,70,70,CL,10) + ln(102,72,110,88,SK,5) + ln(70,70,40,76,R,10,'ag') + '<g class="a-plc" style="transform-origin:42px 76px">' + ln(42,76,12,80,SV,8) + ci(18,74,5.5,M,ME) + ln(42,84,18,74,W,3.5) + '</g>' + pa('M10,68Q20,42 52,38',G,2,'3,2') + tx(58,34,'俯卧勾起防翘臀',G,6.2,1),
-    hip_abduct: FL + lfStack(140) + '<ellipse cx="76" cy="108" rx="28" ry="6" fill="#cbd5e1" stroke="#64748b"/>' + rc(58,34,36,36,5,M,ME) + rc(60,72,32,10,4,M,ME) + ci(76,28,8,SK) + rc(62,38,28,32,8,CL) + '<g class="a-hl" style="transform-origin:64px 77px">' + ln(64,77,42,104,R,9.5,'ag') + rc(36,84,8,20,3,M,ME,'rotate(32 40 94)') + '</g><g class="a-hr" style="transform-origin:88px 77px">' + ln(88,77,110,104,R,9.5,'ag') + rc(108,84,8,20,3,M,ME,'rotate(-32 112 94)') + '</g>' + pa('M36,105H18M116,105H134',G,2) + tx(76,109,'旋转底盘','#0f172a',5.5,1),
-    chest_press: FL + hsStack(140) + ln(36,112,138,112,W,4.5) + rc(32,40,10,56,4,M,ME,'rotate(-8 37 68)') + rc(34,90,34,8,3,M,ME) + ln(44,24,140,24,W,4.5) + ci(50,34,8,SK) + ln(48,45,48,86,CL,11) + pl('48,86 72,88 72,112',SV,7.5) + ln(50,54,66,58,R,8,'ag') + '<g class="a-ph">' + ln(48,54,84,54,SK,6.5) + ln(86,26,86,62,W,4.5) + ln(82,54,90,54,BK,4.5) + '</g>' + pa('M96,54H120M115,49L121,54L115,59',G,2),
-    pec_fly: tx(90,13,'俯视：双臂环抱夹胸（Pec Fly）','#cbd5e1',6.8,1) + rc(74,26,32,12,3,BK,'#94a3b8') + ci(90,32,14,SV,'#64748b') + rc(80,42,20,30,5,M,ME) + ci(90,50,9.5,SK) + '<ellipse cx="90" cy="64" rx="21" ry="8.5" fill="'+CL+'"/><ellipse cx="90" cy="67" rx="15" ry="4.5" fill="'+R+'" class="ag"/><g class="a-fl" style="transform-origin:68px 62px">' + ln(68,62,36,88,SK,7.5) + ln(36,88,36,42,W,4.5) + ci(36,88,5,BK) + '</g><g class="a-fr" style="transform-origin:112px 62px">' + ln(112,62,144,88,SK,7.5) + ln(144,88,144,42,W,4.5) + ci(144,88,5,BK) + '</g>' + pa('M56,102Q90,118 124,102',G,2,'3,2'),
-    rear_delt_fly: tx(90,13,'俯视：反坐胸贴靠垫后展（Rear Delt）','#cbd5e1',6.8,1) + rc(72,26,36,11,4,M,ME) + ci(90,52,9.5,SK) + '<ellipse cx="90" cy="64" rx="21" ry="8.5" fill="'+CL+'"/><ellipse cx="90" cy="68" rx="17" ry="5.5" fill="'+R+'" class="ag"/><g class="a-rl" style="transform-origin:68px 62px">' + ln(68,62,38,44,SK,7.5) + ci(38,44,5,BK) + '</g><g class="a-rr" style="transform-origin:112px 62px">' + ln(112,62,142,44,SK,7.5) + ci(142,44,5,BK) + '</g>' + pa('M26,56Q24,84 48,96M154,56Q156,84 132,96',G,2,'3,2'),
-    lat_pulldown: FL + hsStack(138) + ln(138,18,74,10,W,4.5) + ci(76,13,5.5,SV,BK) + rc(60,88,36,8,3,M,ME) + ln(78,96,78,113,W,4.5) + ln(78,96,138,96,W,4) + ln(94,96,94,76,W,4) + rc(82,73,20,8,4,M,ME) + ci(74,54,8,SK) + ln(74,64,74,88,R,11,'ag') + pl('74,88 94,88 96,112',SV,7) + '<g class="a-pv">' + ln(76,16,76,34,BK,1.6) + pa('M46,35Q76,29 106,35',BK,4) + pl('52,35 58,54 74,66',SK,6) + pl('100,35 90,54 76,66',SK,6) + '</g>' + pa('M118,34V62M113,57L118,63L123,57',G,2),
-    seated_row: FL + hsStack(138) + ln(138,18,92,12,W,5) + ci(92,14,6,BK,SV) + ln(36,112,138,112,W,5) + rc(42,88,36,8,3,M,ME) + ln(64,96,76,112,W,4.5) + ln(84,112,92,48,W,4.5) + rc(80,48,9,24,3,M,ME) + tx(88,44,'可调胸垫',Y,5.5,1) + rc(104,92,8,20,2,BK,'#64748b','rotate(-18 108 102)') + '<g class="a-ra" style="transform-origin:92px 14px">' + ln(92,14,104,64,W,5.5) + pl('104,64 114,64 114,76',BK,3.5) + '</g>' + ci(60,40,8,SK) + ln(60,50,62,86,R,11,'ag') + pl('62,86 96,98 106,108',SV,7) + '<g class="a-pl">' + ln(62,58,108,64,SK,6.5) + '</g>' + pa('M52,30H34M39,25L33,30L39,35',G,2),
-    assisted_pullup: FL + hsStack(138) + ln(58,16,138,16,W,4.5) + ln(58,16,58,113,W,4.5) + rc(36,108,26,5,1,BK) + rc(62,102,24,4,1,BK) + ln(46,20,76,20,BK,4) + ln(78,24,94,30,BK,3.5) + ln(58,64,108,64,BK,4) + '<g class="a-su">' + rc(68,84,38,7,3,M,ME) + ci(78,44,8,SK) + ln(78,54,78,76,R,10,'ag') + pl('78,76 74,83 96,83',SV,6.5) + pl('72,22 66,42 78,54',SK,5.5) + pl('86,26 90,42 80,54',SK,5.5) + '</g>' + pa('M26,84V52M21,57L26,51L31,57',G,2),
-    assisted_dip: FL + hsStack(138) + ln(58,16,138,16,W,4.5) + ln(58,16,58,113,W,4.5) + rc(36,108,26,5,1,BK) + ln(60,62,110,62,BK,4.5) + '<g class="a-su">' + rc(70,88,38,7,3,M,ME) + ci(88,34,8,SK) + ln(86,44,84,74,R,10,'ag') + pl('84,74 78,87 98,87',SV,6.5) + ln(82,46,78,62,SK,5.5) + '</g>' + pa('M124,84V54M119,59L124,53L129,59',G,2),
-    back_ext_hs: FL + hsStack(140) + ln(36,112,140,112,W,4.5) + rc(36,84,36,8,3,M,ME) + ln(54,92,54,112,W,4.5) + ln(96,112,96,90,W,4.5) + rc(90,94,14,4,2,BK) + rc(90,104,14,4,2,BK) + ci(52,38,8,SK) + '<g class="a-bex" style="transform-origin:52px 84px">' + rc(40,48,9,36,3,M,ME) + ln(52,48,52,84,R,11,'ag') + '</g>' + pl('52,84 82,86 94,104',SV,7.5) + pa('M30,44Q18,64 26,86',G,2,'3,2') + tx(58,28,'后仰挺背',G,6.5,1),
-    back_ext: FL + pl('38,113 98,66 124,113',BK,5) + ln(38,113,124,113,BK,4) + rc(88,58,22,11,4,M,ME,'rotate(-35 99 63)') + ci(50,99,6,M,ME) + ln(54,97,94,65,SV,8.5) + '<g class="a-hg" style="transform-origin:94px 65px">' + ln(94,65,128,40,R,11,'ag') + ci(136,32,8,SK) + '</g>' + pa('M138,48Q152,68 140,86',G,2,'3,2'),
-    cable_facepull: FL + rc(18,16,18,98,2,W,'#94a3b8') + rc(22,22,10,88,1,BK) + ci(36,36,5,Y,BK) + ci(118,38,8,SK) + ln(118,48,118,80,CL,10) + ln(118,50,118,62,R,11,'ag') + ln(118,80,108,112,SV,7) + ln(118,80,128,112,SV,7) + '<g class="a-pl">' + ln(38,36,88,42,'#94a3b8',1.8) + ln(88,42,112,44,SK,6) + ci(88,42,4,BK) + '</g>' + pa('M90,26H112M107,21L113,26L107,31',G,2),
-    cable_pushdown: FL + rc(26,12,18,102,2,W,'#94a3b8') + rc(30,18,10,92,1,BK) + ci(44,18,5,Y,BK) + ci(96,36,8,SK) + ln(96,46,96,78,CL,10) + ln(96,78,88,112,SV,7) + ln(96,78,104,112,SV,7) + ln(92,48,86,62,R,7.5,'ag') + '<g class="a-tr" style="transform-origin:86px 62px">' + ln(86,62,62,58,SK,6) + ln(62,58,44,18,'#94a3b8',1.6) + '</g>' + pa('M52,66V86M47,81L52,87L57,81',G,2),
-    cable_row: FL + rc(18,16,18,98,2,W,'#94a3b8') + rc(22,22,10,88,1,BK) + ci(36,64,5,Y,BK) + ci(118,38,8,SK) + ln(118,48,118,80,R,10.5,'ag') + ln(118,80,108,112,SV,7) + ln(118,80,128,112,SV,7) + '<g class="a-pl">' + ln(38,64,88,64,'#94a3b8',1.8) + ln(88,64,114,64,SK,6) + ci(88,64,4,BK) + '</g>' + pa('M98,80H120M115,75L121,80L115,85',G,2),
-    cable_pallof: FL + rc(18,16,18,98,2,W,'#94a3b8') + rc(22,22,10,88,1,BK) + ci(36,64,5,Y,BK) + ci(104,40,8,SK) + rc(92,50,24,32,7,R,'#881337') + ln(100,82,94,112,SV,7) + ln(110,82,116,112,SV,7) + '<g class="a-ph">' + ln(38,64,94,64,'#94a3b8',1.8) + ln(94,64,104,56,SK,6) + ci(94,64,4,BK) + '</g>' + tx(108,28,'抗旋转',G,7.5),
-    treadmill: FL + ln(20,108,146,86,BK,10) + ln(22,106,144,84,G,3,'a-bt') + pl('138,88 152,32 126,38','#64748b',4.5) + rc(130,18,26,18,3,'#0f172a',CL,'rotate(-12 143 27)') + ci(88,30,8,SK) + ln(88,40,84,68,CL,10) + '<g class="a-sl" style="transform-origin:84px 68px">' + ln(84,68,72,96,R,8,'ag') + '</g><g class="a-sr" style="transform-origin:84px 68px">' + ln(84,68,96,92,SV,8) + '</g>' + tx(18,32,'坡度8-10%',Y,7.5),
-    bike: FL + pl('44,112 74,78 118,86 132,112',SV,4.5) + ln(74,78,66,58,SV,4.5) + ci(69,66,4,Y,BK) + ln(118,86,124,42,BK,4.5) + rc(54,54,24,6,3,BK,'#94a3b8') + ci(114,92,18,'#334155','#94a3b8') + ci(80,28,8,SK) + ln(74,40,68,54,CL,10) + ln(74,42,118,44,SK,5.5) + '<g class="a-sp" style="transform-origin:114px 92px">' + ln(114,92,114,76,Y,3.5) + ci(114,76,3,G) + '</g>' + pl('68,54 94,68 108,88',R,8.5,'ag'),
-    goblet_squat: FL + rc(66,106,26,6,1,Y) + tx(98,110,'2cm垫片',Y,7) + '<g class="a-sq">' + ci(88,26,8,SK) + ln(88,36,86,68,CL,11) + rc(97,42,12,18,3,SV,'#f8fafc') + ln(88,44,100,50,SK,6) + pl('86,68 98,84 82,106',R,9,'ag') + '</g>' + pa('M126,42V74M121,69L126,75L131,69',G,2),
-    reverse_lunge: FL + '<g class="a-sq">' + ci(88,26,8,SK) + ln(88,36,88,68,CL,11) + rc(81,64,14,8,3,'#94a3b8') + pl('88,68 112,72 112,108',R,9,'ag') + pl('88,68 62,84 44,104',SV,8) + '</g>' + tx(119,96,'90°',G,7.5),
-    db_shoulder_press: FL + rc(44,106,84,6,2,'#334155') + ci(88,36,8,SK) + ln(88,46,88,78,CL,11) + pl('88,78 66,82 66,108',SV,8) + pl('88,78 110,80 110,108',SV,8) + '<g class="a-lv">' + ln(72,50,72,30,R,7.5,'ag') + rc(64,24,16,6,2,Y) + ln(104,50,104,30,R,7.5,'ag') + rc(96,24,16,6,2,Y) + '</g>' + tx(120,24,'顶送+2cm',G,7),
-    db_lateral_raise: FL + ci(90,28,8,SK) + rc(78,38,24,36,7,CL) + ln(84,74,78,112,SV,7.5) + ln(96,74,102,112,SV,7.5) + '<g class="a-ll" style="transform-origin:78px 42px">' + ln(78,42,70,74,R,7,'ag') + rc(62,72,14,6,2,Y) + '</g><g class="a-lr" style="transform-origin:102px 42px">' + ln(102,42,110,74,R,7,'ag') + rc(104,72,14,6,2,Y) + '</g>' + pa('M44,50Q42,68 56,78M136,50Q138,68 124,78',G,1.8,'3,2'),
-    db_row: FL + rc(46,78,84,9,3,M,ME) + ln(56,87,56,113,BK,4) + ln(120,87,120,113,BK,4) + ci(116,40,8,SK) + ln(66,54,108,48,R,11,'ag') + ln(106,52,114,78,SK,6) + pl('68,54 68,78 90,78',SV,7.5) + '<g class="a-lv">' + ln(88,54,88,90,SK,6) + rc(78,88,20,8,3,Y) + '</g>' + pa('M136,80V56M131,61L136,55L141,61',G,2),
-    db_curl: FL + ci(90,28,8,SK) + rc(78,38,24,36,7,CL) + ln(84,74,80,112,SV,7.5) + ln(96,74,100,112,SV,7.5) + ln(76,42,76,68,R,8,'ag') + '<g class="a-bc" style="transform-origin:76px 68px">' + ln(76,68,54,68,SK,6) + rc(46,61,10,14,2,Y) + '</g>' + ln(104,42,104,70,SK,6.5) + rc(99,68,12,6,2,Y),
-    deadlift: FL + '<g class="a-lv">' + ci(88,28,8,SK) + ln(88,38,66,72,R,11,'ag') + pl('66,72 86,86 86,110',SV,8.5) + ln(88,44,96,88,SK,6) + ci(98,96,14,BK,Y) + ci(98,96,4,'#94a3b8') + '</g>' + pa('M126,96V64M121,69L126,63L131,69',G,2),
-    farmers_walk: FL + ci(90,26,8,SK) + rc(78,36,24,34,7,R,'#881337') + ln(72,40,72,78,SK,6.5) + rc(64,76,16,8,3,Y) + ln(108,40,108,78,SK,6.5) + rc(100,76,16,8,3,Y) + '<g class="a-sl" style="transform-origin:84px 70px">' + ln(84,70,78,111,SV,8) + '</g><g class="a-sr" style="transform-origin:96px 70px">' + ln(96,70,102,111,SV,8) + '</g>',
-    plate_hold: FL + ci(110,40,8,SK) + ln(74,72,104,48,R,11,'ag') + pl('74,72 86,86 80,112',SV,8) + '<g class="a-pt" style="transform-origin:100px 50px">' + ln(100,50,128,38,SK,6) + ci(132,36,8,BK,Y) + '</g>',
-    calf_stretch: FL + rc(64,88,54,25,3,'#334155','#64748b') + ci(88,24,8,SK) + ln(88,34,86,62,CL,10) + '<g class="a-hd">' + ln(86,62,80,96,R,9,'ag') + ln(74,98,96,88,Y,5) + '</g>' + pa('M52,78V102M47,97L52,103L57,97',G,2),
-    hip_flexor_band: FL + rc(20,106,140,6,2,'#334155') + ci(40,96,8,SK) + ln(48,100,86,100,CL,10) + ln(86,100,146,102,SV,8) + '<g class="a-lu" style="transform-origin:86px 100px">' + ln(86,100,122,70,R,9,'ag') + pa('M122,70L146,102',Y,2,'4,2') + '</g>',
-    glute_bridge: FL + rc(20,106,140,6,2,'#334155') + ci(38,96,8,SK) + '<g class="a-bg" style="transform-origin:46px 100px">' + ln(46,100,96,96,R,12,'ag') + ln(96,96,122,66,SV,9) + '</g>' + ln(122,66,132,105,SV,8.5) + pa('M96,82V60M91,65L96,59L101,65',G,2),
-    dead_bug: FL + rc(20,106,140,6,2,'#334155') + ci(44,95,8,SK) + ln(52,99,102,99,R,11,'ag') + '<g class="a-ba" style="transform-origin:62px 96px">' + ln(62,96,62,56,SK,6) + '</g><g class="a-bb" style="transform-origin:100px 96px">' + pl('100,96 100,66 126,66',SV,8) + '</g>' + tx(62,121,'下腰贴死地面',G,6.5),
-    pec_stretch: FL + rc(130,12,14,101,1,'#475569','#94a3b8') + ci(88,30,8,SK) + ln(88,40,88,76,CL,11) + ln(88,48,98,54,R,9,'ag') + pl('90,46 114,38 129,28',SK,6) + ln(88,76,76,112,SV,7.5) + ln(88,76,98,112,SV,7.5) + ln(64,54,46,54,G,2),
-    band_w_ext: FL + tx(90,14,'W字外旋 停留3秒',Y,7.5,1) + ci(90,32,8,SK) + rc(78,42,24,36,7,R,'#881337') + ln(84,78,80,112,SV,7.5) + ln(96,78,100,112,SV,7.5) + ln(74,48,72,68,SK,6.5) + ln(106,48,108,68,SK,6.5) + '<g class="a-bl" style="transform-origin:72px 68px">' + ln(72,68,54,48,SK,6) + '</g><g class="a-br" style="transform-origin:108px 68px">' + ln(108,68,126,48,SK,6) + '</g>' + pa('M56,50H124',Y,2.2,'4,2'),
-    // --- 28 NEW MID-TO-HIGH-END GYM STAPLE ANIMATIONS ---
-    leg_press_45: FL + ln(26,112,146,112,W,4.5) + ln(66,112,142,38,SV,5) + rc(26,64,42,9,3,M,ME,'rotate(35 47 68)') + rc(50,92,26,8,3,M,ME) + ci(38,54,7.5,SK) + ln(44,62,62,88,CL,11) + '<g class="a-lp45">' + ln(62,88,92,58,R,10,'ag') + ln(92,58,118,52,SV,8) + rc(114,24,9,44,2,BK,Y,'rotate(-42 118 46)') + ci(130,36,11,BK,'#94a3b8') + '</g>' + tx(92,20,'45°斜蹬板',Y,6.5,1),
-    hack_squat: FL + ln(26,112,148,112,W,4.5) + ln(40,108,110,22,SV,5) + rc(108,82,34,7,2,BK,Y,'rotate(-20 125 85)') + '<g class="a-hack">' + rc(76,34,12,38,3,M,ME,'rotate(38 82 53)') + ci(92,26,7.5,SK) + ln(90,36,80,68,CL,11) + pl('80,68 106,80 120,94',R,9.5,'ag') + ci(72,48,11,BK,'#94a3b8') + '</g>' + tx(40,26,'滑轨贴背下蹲',G,6.5),
-    hip_thrust: FL + rc(28,74,38,38,4,W,'#94a3b8') + rc(24,70,46,9,3,M,ME) + ln(98,112,142,112,W,4.5) + rc(108,94,30,18,2,BK,Y,'rotate(-22 123 103)') + '<g class="a-ht" style="transform-origin:52px 74px">' + ci(44,64,7.5,SK) + ln(52,74,92,84,R,11,'ag') + ci(92,84,12,BK,Y) + ln(92,84,118,98,SV,8.5) + '</g>' + pa('M92,62V44M87,49L92,43L97,49',G,2),
-    smith_squat: FL + ln(64,14,64,113,SV,4.5) + ln(116,14,116,113,SV,4.5) + ln(58,16,122,16,W,4.5) + '<g class="a-sm">' + ln(52,44,128,44,BK,4) + ci(52,44,9,BK,Y) + ci(128,44,9,BK,Y) + ci(90,30,8,SK) + ln(90,40,90,68,CL,11) + pl('90,68 78,86 78,108',R,9,'ag') + pl('90,68 102,86 102,108',R,9,'ag') + '</g>' + tx(90,12,'史密斯垂直导轨',Y,6.5,1),
-    incline_press: FL + ln(32,112,142,112,W,4.5) + rc(36,48,12,48,4,M,ME,'rotate(-32 42 72)') + rc(50,90,28,8,3,M,ME) + ci(44,44,8,SK) + ln(46,54,60,84,CL,11) + pl('60,84 82,92 84,112',SV,7.5) + ln(48,60,64,54,R,8,'ag') + '<g class="a-ip">' + ln(64,54,84,42,SK,6.5) + ln(84,42,126,18,W,4.5) + ci(96,34,10,BK,Y) + '</g>' + pa('M92,62L116,44',G,2,'3,2'),
-    shoulder_press_mach: FL + hsStack(140) + rc(44,50,11,48,4,M,ME) + rc(48,90,34,8,3,M,ME) + ci(60,40,8,SK) + ln(60,50,60,86,CL,11) + pl('60,86 84,90 84,112',SV,7.5) + '<g class="a-shp">' + ln(60,54,82,42,R,8,'ag') + ln(82,42,82,24,SK,6) + ln(74,24,96,24,BK,4) + ln(92,24,132,36,W,4) + '</g>' + pa('M112,50V24M107,29L112,23L117,29',G,2),
-    tbar_row: FL + ln(26,112,138,112,BK,4.5) + rc(34,82,30,7,2,BK,'#64748b','rotate(-24 49 85)') + rc(66,54,10,34,3,M,ME,'rotate(25 71 71)') + ci(64,40,8,SK) + ln(62,50,48,80,R,11,'ag') + pl('48,80 46,98 38,108',SV,7.5) + '<g class="a-tb" style="transform-origin:132px 104px">' + ln(132,104,76,66,W,4.5) + ci(96,80,10,BK,Y) + ln(76,66,68,54,SK,6) + '</g>' + pa('M64,28L46,20',G,2,'3,2'),
-    calf_raise_mach: FL + rc(48,82,34,9,3,M,ME) + ln(64,91,64,113,W,4.5) + ln(104,106,120,106,BK,4) + ci(64,34,8,SK) + ln(64,44,64,78,CL,11) + ln(64,78,102,78,SV,9) + '<g class="a-cf">' + rc(92,62,22,8,3,M,ME) + ln(102,78,108,104,R,9,'ag') + ci(114,50,10,BK,Y) + '</g>' + pa('M130,84V64M125,69L130,63L135,69',G,2),
-    ab_crunch_mach: FL + lfStack(140) + rc(48,88,36,8,3,M,ME) + ln(66,96,66,113,W,4.5) + pl('66,88 88,92 88,112',SV,7.5) + '<g class="a-cr" style="transform-origin:66px 88px">' + rc(48,46,9,40,3,M,ME) + ci(62,38,8,SK) + ln(62,48,66,86,R,11,'ag') + ln(62,56,82,56,SK,6) + ln(82,42,82,66,BK,4) + '</g>' + pa('M92,42Q108,60 96,78',G,2,'3,2'),
-    preacher_curl: FL + rc(46,84,30,8,3,M,ME) + ln(60,92,60,113,W,4.5) + rc(80,50,10,36,3,M,ME,'rotate(32 85 68)') + ln(88,86,88,113,W,4.5) + ci(64,38,8,SK) + ln(64,48,62,82,CL,11) + ln(68,54,84,64,R,8,'ag') + '<g class="a-bc" style="transform-origin:84px 64px">' + ln(84,64,110,68,SK,6.5) + ci(112,68,7,BK,Y) + '</g>' + pa('M120,56Q116,38 96,34',G,2,'3,2'),
-    glute_kickback: FL + lfStack(140) + ln(38,112,138,112,W,4.5) + rc(50,48,14,18,3,M,ME,'rotate(-16 57 57)') + ln(56,66,56,112,W,4.5) + ln(46,44,68,40,BK,4) + ci(62,32,7.5,SK) + ln(60,42,74,66,CL,10) + ln(74,66,74,111,SV,7.5) + '<g class="a-kk" style="transform-origin:74px 66px">' + ln(74,66,94,86,R,10,'ag') + ci(92,90,5.5,M,ME) + ln(92,90,102,108,SV,7) + '</g>' + pa('M110,96Q122,74 114,52',G,2,'3,2'),
-    barbell_squat: FL + ln(54,14,54,113,BK,4.5) + ln(124,14,124,113,BK,4.5) + ln(50,18,128,18,BK,4) + '<g class="a-sq">' + ln(42,40,136,40,SV,4) + ci(42,40,10,BK,Y) + ci(136,40,10,BK,Y) + ci(89,28,8,SK) + ln(89,38,89,68,CL,11) + pl('89,68 74,84 74,108',R,9.5,'ag') + pl('89,68 104,84 104,108',R,9.5,'ag') + '</g>' + tx(89,12,'深蹲架杠铃',Y,6.5,1),
-    barbell_bench: FL + rc(44,78,86,9,3,M,ME) + ln(54,87,54,113,BK,4.5) + ln(116,87,116,113,BK,4.5) + ln(46,34,46,112,BK,4.5) + ci(52,66,7.5,SK) + ln(60,74,102,74,CL,10) + pl('102,74 122,82 124,112',SV,8) + '<g class="a-lv">' + ln(74,70,74,44,R,8,'ag') + ln(42,42,106,42,SV,3.5) + ci(74,42,10,BK,Y) + '</g>' + pa('M124,52V32M119,37L124,31L129,37',G,2),
-    incline_db_bench: FL + ln(38,112,126,112,BK,4) + rc(40,48,12,48,4,M,ME,'rotate(-32 46 72)') + rc(58,90,30,8,3,M,ME) + ci(48,44,8,SK) + ln(50,54,66,86,CL,10.5) + pl('66,86 88,94 90,112',SV,8) + '<g class="a-lv">' + ln(58,56,74,34,R,8,'ag') + rc(66,28,16,6,2,Y) + '</g>' + pa('M102,52V30M97,35L102,29L107,35',G,2),
-    rdl: FL + ln(76,74,76,112,SV,8.5) + ln(86,74,86,112,SV,8.5) + '<g class="a-rdl" style="transform-origin:80px 74px">' + ln(80,74,104,40,R,11,'ag') + ci(110,32,8,SK) + ln(96,50,104,78,SK,5.5) + ci(106,82,11,BK,Y) + '</g>' + tx(40,26,'屈髋保持背直',G,6.5),
-    ez_curl: FL + ci(90,28,8,SK) + rc(78,38,24,36,7,CL) + ln(84,74,80,112,SV,7.5) + ln(96,74,100,112,SV,7.5) + ln(75,42,75,68,R,8,'ag') + ln(105,42,105,68,R,8,'ag') + '<g class="a-bc" style="transform-origin:90px 68px">' + pa('M60,68Q75,60 90,68Q105,76 120,68',SV,3.8) + ci(56,68,7,BK,Y) + ci(124,68,7,BK,Y) + '</g>' + tx(90,16,'EZ曲杆护腕',Y,6.5,1),
-    cable_crossover: FL + rc(18,14,14,100,2,W,'#94a3b8') + rc(148,14,14,100,2,W,'#94a3b8') + ci(32,26,4.5,Y,BK) + ci(148,26,4.5,Y,BK) + ci(90,34,8,SK) + rc(78,44,24,32,7,R,'#881337') + ln(84,76,78,112,SV,7.5) + ln(96,76,102,112,SV,7.5) + '<g class="a-xl" style="transform-origin:78px 48px">' + ln(78,48,48,66,SK,6.5) + ln(48,66,32,26,'#94a3b8',1.4) + '</g><g class="a-xr" style="transform-origin:102px 48px">' + ln(102,48,132,66,SK,6.5) + ln(132,66,148,26,'#94a3b8',1.4) + '</g>',
-    straight_arm_pd: FL + rc(22,14,16,100,2,W,'#94a3b8') + ci(38,20,4.5,Y,BK) + ci(106,38,8,SK) + ln(104,48,96,80,R,11,'ag') + pl('96,80 100,112',SV,7.5) + '<g class="a-spd" style="transform-origin:102px 50px">' + ln(102,50,62,36,SK,6.5) + ln(62,36,38,20,'#94a3b8',1.6) + '</g>' + pa('M52,50Q52,74 74,84',G,2,'3,2'),
-    kb_swing: FL + pl('78,76 72,112',SV,8) + pl('86,76 92,112',SV,8) + '<g class="a-kbs" style="transform-origin:82px 76px">' + ln(82,76,92,42,R,11,'ag') + ci(96,32,8,SK) + ln(94,44,126,56,SK,6) + ci(130,58,7,BK,Y) + '</g>' + pa('M128,84Q144,64 134,42',G,2,'3,2'),
-    captains_chair: FL + rc(44,18,10,96,2,W,'#94a3b8') + rc(46,42,10,36,3,M,ME) + ln(56,56,88,56,BK,4.5) + ci(64,34,8,SK) + ln(62,44,62,76,R,11,'ag') + ln(62,48,78,56,SK,6) + '<g class="a-vkr" style="transform-origin:62px 76px">' + pl('62,76 62,102 82,102',SV,8) + '</g>' + pa('M98,98Q114,82 104,64',G,2,'3,2'),
-    pushup: FL + rc(50,104,8,10,1,BK,Y) + rc(118,104,8,10,1,BK,Y) + '<g class="a-pu">' + ci(128,74,7.5,SK) + ln(120,78,56,88,R,10,'ag') + ln(56,88,28,110,SV,7.5) + pl('118,80 122,94 122,104',SK,5.5) + '</g>' + pa('M146,72V92M141,87L146,93L151,87',G,2),
-    trx_row: FL + ci(28,16,4,Y,BK) + '<g class="a-trx" style="transform-origin:112px 111px">' + ln(112,111,88,78,SV,8.5) + ln(88,78,66,52,R,10.5,'ag') + ci(60,42,7.5,SK) + ln(68,54,48,46,SK,5.5) + ln(28,16,48,46,Y,2.2) + '</g>' + tx(90,18,'TRX悬挂自重',Y,6.5,1),
-    ab_wheel: FL + rc(24,106,38,7,2,M,ME) + ln(44,106,70,84,SV,8.5) + '<g class="a-aw">' + ln(70,84,106,78,R,10.5,'ag') + ci(114,72,7.5,SK) + ln(106,78,120,102,SK,6) + ci(122,104,9,BK,Y) + '</g>' + pa('M92,62H128',G,2,'3,2'),
-    box_stepup: FL + rc(86,74,52,40,3,'#334155',Y) + tx(112,96,'跳箱',Y,7,1) + '<g class="a-stu">' + ci(70,38,7.5,SK) + ln(70,48,70,76,CL,10) + pl('70,76 96,56 102,74',R,9,'ag') + ln(70,76,66,112,SV,8) + '</g>' + pa('M46,84L58,52',G,2,'3,2'),
-    battle_ropes: FL + ci(48,36,8,SK) + ln(46,46,42,78,R,10.5,'ag') + pl('42,78 58,90 54,112',SV,8) + pl('42,78 28,90 26,112',SV,8) + '<g class="a-rp1">' + pa('M56,58Q84,30 112,62Q138,88 164,60',Y,3.5) + '</g><g class="a-rp2">' + pa('M56,64Q84,92 112,58Q138,32 164,62','#f59e0b',3.5) + '</g>',
-    elliptical: FL + ln(32,110,146,110,BK,4.5) + ci(118,86,18,'#334155','#94a3b8') + ln(124,86,136,28,SV,4.5) + rc(126,16,22,14,2,'#0f172a',CL) + ci(84,26,8,SK) + ln(84,36,80,66,CL,10) + '<g class="a-sl" style="transform-origin:80px 66px">' + ln(80,66,64,98,R,8,'ag') + ln(84,38,118,34,SK,5.5) + '</g><g class="a-sr" style="transform-origin:80px 66px">' + ln(80,66,98,94,SV,8) + '</g>',
-    rowing_erg: FL + ln(24,104,132,104,SV,4.5) + ci(136,84,18,'#1e293b',CL) + ln(126,84,120,62,BK,4) + rc(104,96,12,14,1,BK,'#94a3b8','rotate(-28 110 103)') + '<g class="a-re">' + rc(56,96,20,7,2,BK,Y) + ci(58,48,7.5,SK) + ln(60,58,64,92,R,10.5,'ag') + pl('64,92 84,82 106,98',SV,8) + ln(62,64,96,74,SK,6) + ln(96,74,126,84,Y,1.8) + '</g>' + tx(44,28,'Concept2 风阻划船',CL,6.2),
-    stairmaster: FL + rc(122,16,26,22,3,'#0f172a',CL) + ln(126,38,116,112,BK,5) + '<g class="a-st1">' + rc(58,92,38,8,1,SV) + rc(74,74,38,8,1,SV) + '</g><g class="a-st2">' + rc(66,83,38,8,1,'#64748b') + rc(82,65,38,8,1,'#64748b') + '</g>' + ci(84,26,7.5,SK) + ln(84,36,86,62,CL,10) + '<g class="a-st1">' + pl('86,62 96,78 96,92',R,8.5,'ag') + '</g><g class="a-st2">' + pl('86,62 76,72 78,84',SV,8) + '</g>' + tx(18,32,'登楼燃脂',Y,7)
-  };
-  return '<svg viewBox="0 0 180 124" xmlns="http://www.w3.org/2000/svg">' + (m[k] || m.band_w_ext) + '</svg>';
+// ================= 卡片 =================
+function togglePlay(id){
+  playingId = (playingId === id) ? null : id;
+  document.querySelectorAll('.card').forEach(function(el){
+    var on = el.getAttribute('data-id') === playingId;
+    el.classList.toggle('playing', on);
+    var pb = el.querySelector('.pbtn'); if (pb) pb.textContent = on ? '⏸ 停止' : '▶ 播放示范';
+    el.querySelectorAll('.vlab').forEach(function(l){ l.textContent = on ? (l.getAttribute('data-on')||'') : (l.getAttribute('data-off')||''); });
+  });
+}
+function tagRow(ex){
+  return '<span class="tg tg-gear">'+GEAR_ZH[ex.gear]+'</span><span class="tg tg-pat">'+ex.pat+'</span><span class="tg tg-lv">'+ex.lvl+'</span>';
+}
+function cardHTML(ex){
+  var ck = checkedIds.has(ex.id), isPl = (playingId === ex.id);
+  var p = ex.primary||['core'], s = ex.secondary||[];
+  var mNames = p.map(function(m){return MSHORT[m]||m;}).join(' / ');
+  var d = DEMO[ex.id];
+  var srcCls = ex.src==='photo' ? 'csrc-p' : (ex.src==='addon' ? 'csrc-a' : 'csrc-r');
+  var srcTxt = ex.src==='photo' ? '早大实拍' : (ex.src==='addon' ? '标配补充' : (String(ex.id).indexOf('custom_')===0 ? '自定义' : '热身/自由'));
+  var dOff = d ? '轻触播放 起始 ↔ 发力' : '示范图待补充', dOn = '循环演示中 · 再点停止';
+  var mb = '<div class="vbox" onclick="togglePlay(\''+ex.id+'\')"><span class="vbadge">动作示范</span>'+(d&&!d[1]?'<span class="approx">近似</span>':'')+demoHTML(ex)+'<span class="vlab" data-off="'+dOff+'" data-on="'+dOn+'">'+(isPl?dOn:dOff)+'</span></div>';
+  var ab = '<div class="vbox" onclick="openDetail(\''+ex.id+'\')"><span class="vbadge">发力肌群</span>'+anatPair(p,s)+'<span class="vlab" data-off="主练：'+mNames+'" data-on="主练：'+mNames+'">主练：'+mNames+'</span></div>';
+  var vg = vMode==='dual' ? '<div class="vis-grid dual">'+mb+ab+'</div>' : (vMode==='machine' ? '<div class="vis-grid">'+mb+'</div>' : '<div class="vis-grid">'+ab+'</div>');
+  var pls = p.map(function(m){return '<button class="mp mp-p" onclick="openDetail(\''+ex.id+'\',\''+m+'\')">主·'+(MI[m]?MI[m].zh:m)+'</button>';}).concat(s.map(function(m){return '<button class="mp mp-s" onclick="openDetail(\''+ex.id+'\',\''+m+'\')">协·'+(MI[m]?MI[m].zh:m)+'</button>';})).join('');
+  return '<div class="card'+(ck?' checked':'')+(isPl?' playing':'')+'" data-id="'+ex.id+'" id="card-'+ex.id+'">'
+    + '<div class="ctop"><div><div class="ctitle"><span>'+ex.name+'</span></div><span class="cen">'+ex.en+'</span>'
+    + '<div class="badges-row">'+tagRow(ex)+'<span class="'+srcCls+'">'+srcTxt+'</span>'+(ex.jp?'<span class="cjp">'+ex.jp+'</span>':'')+'<span class="cbrand">'+ex.brand+'</span></div>'
+    + '<div class="csub">建议：'+ex.reps+'</div></div><button class="chk" onclick="toggleCk(\''+ex.id+'\')">✓</button></div>'
+    + '<div class="cgrid'+(vMode==='dual'?'':' single')+'">'+vg
+    + '<div class="cinfo"><div class="mpills">'+pls+'</div>'
+    + '<div class="guide"><div><b>准备/调座：</b>'+ex.setup+'</div><div><b>操作：</b>'+ex.steps+'</div></div><div class="tip">'+ex.tip+'</div>'
+    + '<div class="cfoot"><div class="nctrl"><button onclick="adjW(\''+ex.id+'\',-2.5)">-</button><span>'+ex.weight+' kg</span><button onclick="adjW(\''+ex.id+'\',2.5)">+</button></div>'
+    + (d?'<button class="pbtn" onclick="togglePlay(\''+ex.id+'\')">'+(isPl?'⏸ 停止':'▶ 播放示范')+'</button>':'')
+    + '<button class="dbtn" onclick="openDetail(\''+ex.id+'\')">📖 详情 & 解剖</button></div></div></div></div>';
+}
+function renderPlans(){
+  var tip = '<div class="note"><span>轻触<b>动作示范</b>循环播放「起始 ↔ 发力」两个姿态；轻触<b>肌群图</b>查看正反面解剖与起止点。</span></div>';
+  document.getElementById('planA').innerHTML = tip + exercises.filter(function(e){return e.plan==='A';}).map(cardHTML).join('');
+  document.getElementById('planB').innerHTML = tip + exercises.filter(function(e){return e.plan==='B';}).map(cardHTML).join('');
 }
 
-// 64 Equipment & Exercise Cards (Photo-verified Waseda + Rehab + 28 Mid-to-High-End Staples)
+// ================= 详情弹窗 =================
+function setSpeed(sp){
+  var dm = document.querySelector('#dtStage .demo');
+  if (dm) { dm.classList.remove('play','slow','show2'); if (sp==='play') dm.classList.add('play'); else if (sp==='slow') dm.classList.add('play','slow'); else if (sp==='f2') dm.classList.add('show2'); }
+  ['f1','f2','play','slow'].forEach(function(k){ var b = document.getElementById('sp_'+k); if (b) b.classList.toggle('active', sp===k); });
+}
+function pickM(mk){
+  if (!curEx) return;
+  var i = MI[mk] || MI.core;
+  document.getElementById('dtMCard').innerHTML = '<b>'+i.zh+'</b> <span style="color:#9f1239;font-size:.73rem">('+i.en+')</span><br><span class="to">起</span> '+i.o+'<br><span class="ti">止</span> '+i.i+'<br><b>收缩作用：</b>'+i.a+'<br><b>避坑提示：</b>'+i.c;
+  document.querySelectorAll('#dtMBtns .mp').forEach(function(b){ b.style.outline = b.getAttribute('data-m')===mk ? '2px solid #0f172a' : 'none'; });
+}
+function openDetail(id, mk){
+  if (playingId) togglePlay(playingId);
+  var ex = exercises.find(function(x){return x.id===id;}); if (!ex) return; curEx = ex;
+  document.getElementById('dtTitle').textContent = ex.name;
+  document.getElementById('dtEn').textContent = ex.en + (ex.jp ? ' · ' + ex.jp : '');
+  document.getElementById('dtSub').innerHTML = tagRow(ex) + ' <span style="color:#64748b">· ' + ex.brand + ' · 建议 ' + ex.reps + '</span>';
+  var d = DEMO[ex.id];
+  document.getElementById('dtStage').innerHTML = demoHTML(ex, 'play')
+    + (d ? '<div class="sctrl"><button id="sp_f1" onclick="setSpeed(\'f1\')">① 起始</button><button id="sp_f2" onclick="setSpeed(\'f2\')">② 发力</button><button id="sp_play" onclick="setSpeed(\'play\')">▶ 循环</button><button id="sp_slow" onclick="setSpeed(\'slow\')">🐢 慢速</button></div>' : '')
+    + (d && !d[1] ? '<div class="apxnote">⚠️ <b>近似示范</b>：此图为「'+d[2]+'」，发力轨迹与目标肌群一致，但器械形式或握法与本动作不同，请以上方文字的调座与步骤为准。</div>' : '')
+    + (d ? '<div class="credit">示范插图：Everkinetic（Greg Priday），<a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>' : '');
+  if (d) setSpeed('play');
+  var pImg = document.getElementById('dtPhoto'), pHint = document.getElementById('dtPhotoHint');
+  pImg.style.display = 'none'; pHint.textContent = '';
+  if (ex.photo) {
+    pImg.onload = function(){ pImg.style.display = 'block'; pHint.textContent = '📷 健身房实拍：'+ex.photo; };
+    pImg.onerror = function(){ pImg.style.display = 'none'; pHint.textContent = '📷 可上传实拍：把照片转成 JPG 放到仓库的 '+ex.photo+'，这里就会同时显示真机照片。'; };
+    pImg.src = ex.photo;
+  } else pImg.removeAttribute('src');
+  document.getElementById('dtGuide').innerHTML = '<b>① 调座/准备：</b>'+ex.setup+'<br><b>② 操作步骤：</b>'+ex.steps+'<br><b>③ 避坑口诀：</b>'+ex.tip;
+  var p = ex.primary||[], s = ex.secondary||[];
+  document.getElementById('dtF').innerHTML = anatSVG('front', p, s);
+  document.getElementById('dtB').innerHTML = anatSVG('back', p, s);
+  document.getElementById('dtMBtns').innerHTML = p.concat(s).map(function(m){
+    var pr = p.indexOf(m)>=0;
+    return '<button class="mp" data-m="'+m+'" style="background:'+(pr?'#ffe4e6':'#fef3c7')+';color:'+(pr?'#9f1239':'#92400e')+';border:1px solid '+(pr?'#fda4af':'#fcd34d')+'" onclick="pickM(\''+m+'\')">'+(pr?'主·':'协·')+(MI[m]?MI[m].zh:m)+'</button>';
+  }).join('');
+  pickM(mk || p[0] || 'core');
+  fillEdit(ex);
+  document.getElementById('detailModal').classList.add('open');
+}
+
+// ================= 调整分类（任意动作） =================
+function opts(list, cur){ return list.map(function(x){ var v=Array.isArray(x)?x[0]:x, l=Array.isArray(x)?x[1]:x; return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>'; }).join(''); }
+function fillEdit(ex){
+  document.getElementById('edGear').innerHTML = opts(GEAR, ex.gear);
+  document.getElementById('edPat').innerHTML = opts(PATTERNS, ex.pat);
+  document.getElementById('edLvl').innerHTML = opts(LEVELS, ex.lvl);
+  document.getElementById('edBody').innerHTML = opts(BODIES, ex.body);
+  document.getElementById('editBox').classList.remove('open');
+}
+function saveEdit(){
+  if (!curEx) return;
+  var o = {gear:document.getElementById('edGear').value, pat:document.getElementById('edPat').value, lvl:document.getElementById('edLvl').value, body:document.getElementById('edBody').value};
+  if (String(curEx.id).indexOf('custom_')===0) { Object.assign(curEx, o); curEx.equip = GEAR2EQUIP[o.gear]; sWrite('kinelog_exercises', exercises); }
+  else { tagOv[curEx.id] = o; sWrite('kinelog_tag_overrides', tagOv); }
+  Object.assign(curEx, o); applyTags(curEx);
+  var id = curEx.id; renderAll(); openDetail(id);
+}
+function resetEdit(){
+  if (!curEx || !tagOv[curEx.id]) { document.getElementById('editBox').classList.remove('open'); return; }
+  delete tagOv[curEx.id]; sWrite('kinelog_tag_overrides', tagOv);
+  var id = curEx.id; exercises = mergeEx(); renderAll(); openDetail(id);
+}
+
+// ================= 新增自定义动作 =================
+function openAdd(){
+  document.getElementById('newExGear').innerHTML = opts(GEAR, 'machine');
+  document.getElementById('newExPat').innerHTML = opts(PATTERNS, '孤立·下肢');
+  document.getElementById('newExBody').innerHTML = opts(BODIES, '下肢');
+  document.getElementById('newExLvl').innerHTML = opts(LEVELS, '入门');
+  document.getElementById('newExMus').innerHTML = MUS.map(function(m){ return '<label><input type="checkbox" value="'+m+'">'+MSHORT[m]+'</label>'; }).join('');
+  openModal('addModal');
+}
+function saveNewEx(){
+  var n = document.getElementById('newExName').value.trim(); if (!n) { alert('请填写动作名称'); return; }
+  var gear = document.getElementById('newExGear').value, pat = document.getElementById('newExPat').value;
+  var ld = gear==='cardio'||pat==='有氧' ? 'cardio' : ((gear==='none'||gear==='small'||gear==='rack') ? 'bodyweight' : 'weighted');
+  var mus = Array.prototype.map.call(document.querySelectorAll('#newExMus input:checked'), function(i){ return i.value; });
+  var ex = {id:'custom_'+Date.now(),plan:'LIB',src:'rehab',load:ld,name:n,en:document.getElementById('newExEn').value.trim()||'Custom Exercise',jp:'',brand:'自定义',
+    equip:GEAR2EQUIP[gear],gear:gear,pat:pat,lvl:document.getElementById('newExLvl').value,body:document.getElementById('newExBody').value,
+    view:'front',primary:mus.length?mus:['core'],secondary:[],weight:(ld==='weighted'?20:0),reps:'12次×3组',
+    setup:document.getElementById('newExSetup').value.trim()||'调节合适位置。',steps:document.getElementById('newExTip').value.trim()||'控速完成动作。',tip:'自定义动作。',photo:''};
+  exercises.unshift(applyTags(ex));
+  sWrite('kinelog_exercises', exercises); closeModal('addModal');
+  ['newExName','newExEn','newExSetup','newExTip'].forEach(function(i){ document.getElementById(i).value=''; });
+  renderAll();
+}
+
 var DEFS = [
   // === A日 下肢与核心 ===
   {id:'w1',plan:'A',src:'rehab',load:'bodyweight',name:'足底筋膜松解与台阶跟腱拉伸',en:'Plantar Fascia Release & Step Calf Stretch',jp:'ストレッチ',brand:'台阶/筋膜球',equip:'自重/功能性',body:'下肢',anim:'calf_stretch',view:'back',primary:['calves'],secondary:[],weight:0,reps:'每侧60s',setup:'前脚掌踩台阶边缘，扶稳墙面。',steps:'1.踩球松解足底30s；2.脚跟慢沉低于踏面停住；3.换弓步推前脚踝。',tip:'解锁足背屈受限热身，勿憋气。',photo:''},
@@ -659,14 +759,14 @@ function mergeEx(){
   if (Array.isArray(sv)) sv.forEach(function(it){
     if (!it || !it.id) return;
     if (String(it.id).indexOf('custom_') === 0) {
-      it.anim = it.anim || 'db_row'; it.brand = it.brand || '自定义'; it.en = it.en || ''; it.jp = it.jp || ''; it.photo = it.photo || '';
-      it.src = it.src || 'rehab'; it.load = it.load || 'weighted';
-      it.setup = it.setup || '调节好合适高度保持中立。'; it.steps = it.steps || it.tip || '控速发力。';
-      it.view = it.view || 'front'; it.primary = Array.isArray(it.primary) ? it.primary : ['core'];
+      it.brand = it.brand || '自定义'; it.en = it.en || ''; it.jp = it.jp || ''; it.photo = it.photo || '';
+      it.src = it.src || 'rehab'; it.load = it.load || 'weighted'; it.tip = it.tip || '自定义动作。';
+      it.setup = it.setup || '调节好合适高度保持中立。'; it.steps = it.steps || '控速发力。'; it.reps = it.reps || '12次×3组';
+      it.primary = Array.isArray(it.primary) && it.primary.length ? it.primary : ['core'];
       it.secondary = Array.isArray(it.secondary) ? it.secondary : []; cu.push(it);
     } else wm[it.id] = it.weight;
   });
-  return cu.concat(DEFS.map(function(d){var o=Object.assign({},d);if(typeof wm[d.id]==='number')o.weight=wm[d.id];return o;}));
+  return cu.concat(DEFS.map(function(d){var o=Object.assign({},d);if(typeof wm[d.id]==='number')o.weight=wm[d.id];return o;})).map(applyTags);
 }
 
 var exercises = mergeEx();
@@ -675,146 +775,11 @@ var weights = sRead('kinelog_weights', null); if (!Array.isArray(weights) || !we
 var logs = Array.isArray(sRead('kinelog_logs',[])) ? sRead('kinelog_logs',[]) : [];
 var goals = sRead('kinelog_goals', {start:107,target:82}); if (!goals || typeof goals.target !== 'number') goals = {start:107,target:82};
 var vMode = 'dual'; try { var vm = localStorage.getItem('kinelog_view_mode_v4'); if (vm==='dual'||vm==='machine'||vm==='anatomy') vMode = vm; } catch(e){}
-var selSrc = '全部', selLoad = '全部', selEq = '全部', selBd = '全部';
 var tInt = null, secL = 60, curEx = null, playingId = null;
 document.getElementById('workoutDate').value = new Date().toISOString().slice(0,10);
 
 function setMode(m){vMode=m;try{localStorage.setItem('kinelog_view_mode_v4',m);}catch(e){}renderAll();}
 
-// Inline Static <-> Dynamic toggle without losing scroll position!
-function togglePlay(id){
-  var next = (playingId === id) ? null : id;
-  playingId = next;
-  var cards = document.querySelectorAll('.card');
-  cards.forEach(function(el){
-    var cid = el.getAttribute('data-id');
-    var on = (cid === next);
-    el.classList.toggle('playing', on);
-    var pb = el.querySelector('.pbtn');
-    if (pb) pb.textContent = on ? '⏸ 切回静态' : '▶ 播放动画';
-    var st = el.querySelectorAll('.state-text');
-    st.forEach(function(sp){ sp.textContent = on ? '动态中' : '静态'; });
-    var ml = el.querySelector('.vmach .vlab');
-    if (ml) ml.textContent = on ? '点击切回静态' : '轻触播放练习动画';
-    var al = el.querySelector('.vatlas .vlab');
-    if (al) al.textContent = on ? ('动态高亮：' + (al.getAttribute('data-muscles') || '')) : '静态图谱 · 轻触看发力';
-  });
-}
-
-function setSpeed(sp){
-  var w = document.getElementById('dtMotionWrap');
-  w.classList.remove('modal-static','modal-play','modal-slow');
-  if (sp === 'static') w.classList.add('modal-static');
-  else if (sp === 'slow') { w.classList.add('modal-play','modal-slow'); }
-  else w.classList.add('modal-play');
-  document.getElementById('spStatic').classList.toggle('active', sp === 'static');
-  document.getElementById('spPlay').classList.toggle('active', sp === 'play');
-  document.getElementById('spSlow').classList.toggle('active', sp === 'slow');
-}
-
-function pickM(mk){
-  if (!curEx) return;
-  var p = curEx.primary || [], s = curEx.secondary || [];
-  document.getElementById('dtF').innerHTML = atlasSVG('front', p, s, mk, true);
-  document.getElementById('dtB').innerHTML = atlasSVG('back', p, s, mk, true);
-  var i = MI[mk] || MI.core;
-  document.getElementById('dtMCard').innerHTML = '<b>'+i.zh+'</b> <span style="color:#9f1239;font-size:.73rem">('+i.en+')</span><br><span class="to">起</span> '+i.o+'<br><span class="ti">止</span> '+i.i+'<br><b>收缩作用：</b>'+i.a+'<br><b>避坑提示：</b>'+i.c;
-}
-
-function openDetail(id, mk){
-  if (playingId) togglePlay(playingId);
-  var ex = exercises.find(function(x){return x.id===id;}); if (!ex) return; curEx = ex;
-  document.getElementById('dtTitle').textContent = ex.name;
-  document.getElementById('dtEn').textContent = ex.en + (ex.jp ? ' · ' + ex.jp : '');
-  var loadTxt = ex.load==='weighted' ? '负重 Weighted' : (ex.load==='cardio' ? '有氧 Cardio' : '自重 Bodyweight');
-  var srcTxt = ex.src==='photo' ? '早大实拍确认' : (ex.src==='addon' ? '中高端馆标配补充' : '热身/自由康复');
-  document.getElementById('dtSub').textContent = srcTxt + ' · ' + loadTxt + ' · ' + ex.brand + ' · 建议 ' + ex.reps;
-  document.getElementById('dtMach').innerHTML = machSVG(ex.anim);
-  var pImg = document.getElementById('dtPhoto'), pHint = document.getElementById('dtPhotoHint');
-  pImg.style.display = 'none';
-  if (ex.photo) {
-    pImg.onload = function(){ pImg.style.display = 'block'; pHint.textContent = '✅ 已挂载实拍图：'+ex.photo; };
-    pImg.onerror = function(){ pImg.style.display = 'none'; pHint.textContent = '📷 可选实拍挂载：转成 JPG 后上传到仓库 '+ex.photo+' 即可在此同时看真机照片。'; };
-    pImg.src = ex.photo;
-  } else {
-    pImg.removeAttribute('src');
-    pHint.textContent = ex.src==='addon' ? 'ℹ️ 此为中高端健身房常见标配补充（未在早大 9 张实拍中出现），可用上方静/动切换与双面解剖学习操作。' : '自由重量/徒手动作，点击上方按钮可切换「静态静止 / 动态播放 / 慢放」。';
-  }
-  setSpeed('play');
-  document.getElementById('dtGuide').innerHTML = '<b>① 调座/准备：</b>'+ex.setup+'<br><b>② 操作步骤：</b>'+ex.steps+'<br><b>③ 避坑口诀：</b>'+ex.tip;
-  var all = (ex.primary||[]).concat(ex.secondary||[]);
-  document.getElementById('dtMBtns').innerHTML = all.map(function(m){
-    var p = (ex.primary||[]).indexOf(m)>=0;
-    return '<button class="mp" style="background:'+(p?'#ffe4e6':'#fef3c7')+';color:'+(p?'#9f1239':'#92400e')+';border:1px solid '+(p?'#fda4af':'#fcd34d')+'" onclick="pickM(\''+m+'\')">'+(p?'主·':'协·')+(MI[m]?MI[m].zh:m)+'</button>';
-  }).join('');
-  pickM(mk || (ex.primary && ex.primary[0]) || 'core');
-  document.getElementById('detailModal').classList.add('open');
-}
-
-function cardHTML(ex){
-  var ck = checkedIds.has(ex.id), isPl = (playingId === ex.id);
-  var p = ex.primary||['core'], s = ex.secondary||[], mm = p[0]||'core';
-  var v = ex.view || (MI[mm]?MI[mm].v:'front');
-  var mNames = p.map(function(m){return MI[m]?MI[m].zh.split(' ')[0]:m;}).join(' / ');
-  var sNames = s.length ? ' · 协：' + s.map(function(m){return MI[m]?MI[m].zh.split(' ')[0]:m;}).join('、') : '';
-  var srcCls = ex.src==='photo' ? 'csrc-p' : (ex.src==='addon' ? 'csrc-a' : 'csrc-r');
-  var srcTxt = ex.src==='photo' ? '早大实拍' : (ex.src==='addon' ? '标配补充' : '热身康复');
-  var ldCls = ex.load==='weighted' ? 'cload-w' : (ex.load==='cardio' ? 'cload-c' : 'cload-b');
-  var ldTxt = ex.load==='weighted' ? '负重 Weighted' : (ex.load==='cardio' ? '有氧 Cardio' : '自重 Bodyweight');
-  var mb = '<div class="vbox vmach" onclick="togglePlay(\''+ex.id+'\')"><span class="vbadge">'+ex.equip+'</span><span class="state-tag"><i class="pdot"></i><span class="state-text">'+(isPl?'动态中':'静态')+'</span></span><div class="play-overlay"><div class="play-circle">▶</div></div>'+machSVG(ex.anim)+'<span class="vlab">'+(isPl?'点击切回静态':'轻触播放练习动画')+'</span></div>';
-  var ab = '<div class="vbox vatlas" onclick="togglePlay(\''+ex.id+'\')"><span class="vbadge">'+(v==='back'?'背面':'正面')+'解剖</span><span class="state-tag"><i class="pdot"></i><span class="state-text">'+(isPl?'动态中':'静态')+'</span></span><div class="play-overlay"><div class="play-circle">▶</div></div>'+atlasSVG(v,p,s,mm,false)+'<span class="vlab" data-muscles="'+mNames+'">'+(isPl?('动态高亮：'+mNames):'静态图谱 · 轻触看发力')+'</span></div>';
-  var vg = vMode==='dual'?'<div class="vis-grid dual">'+mb+ab+'</div>':(vMode==='machine'?'<div class="vis-grid">'+mb+'</div>':'<div class="vis-grid">'+ab+'</div>');
-  var pls = p.map(function(m){return '<button class="mp mp-p" onclick="openDetail(\''+ex.id+'\',\''+m+'\')">主·'+(MI[m]?MI[m].zh:m)+'</button>';}).concat(s.map(function(m){return '<button class="mp mp-s" onclick="openDetail(\''+ex.id+'\',\''+m+'\')">协·'+(MI[m]?MI[m].zh:m)+'</button>';})).join('');
-  return '<div class="card'+(ck?' checked':'')+(isPl?' playing':'')+'" data-id="'+ex.id+'" id="card-'+ex.id+'">'
-    + '<div class="ctop"><div><div class="ctitle"><span>'+ex.name+'</span></div><span class="cen">'+ex.en+'</span>'
-    + '<div class="badges-row"><span class="'+srcCls+'">'+srcTxt+'</span><span class="'+ldCls+'">'+ldTxt+'</span>'+(ex.jp?'<span class="cjp">'+ex.jp+'</span>':'')+'<span class="cbrand">'+ex.brand+'</span></div>'
-    + '<div class="csub">建议：'+ex.reps+'</div></div><button class="chk" onclick="toggleCk(\''+ex.id+'\')">✓</button></div>'
-    + '<div class="cgrid'+(vMode==='dual'?'':' single')+'">'+vg
-    + '<div class="cinfo"><div class="dyn-bar">● 正在演示练习动画 ｜ 主发力：'+mNames+sNames+'</div><div class="mpills">'+pls+'</div>'
-    + '<div class="guide"><div><b>准备/调座：</b>'+ex.setup+'</div><div><b>操作：</b>'+ex.steps+'</div></div><div class="tip">'+ex.tip+'</div>'
-    + '<div class="cfoot"><div class="nctrl"><button onclick="adjW(\''+ex.id+'\',-2.5)">-</button><span>'+ex.weight+' kg</span><button onclick="adjW(\''+ex.id+'\',2.5)">+</button></div>'
-    + '<button class="pbtn" onclick="togglePlay(\''+ex.id+'\')">'+(isPl?'⏸ 切回静态':'▶ 播放动画')+'</button>'
-    + '<button class="dbtn" onclick="openDetail(\''+ex.id+'\')">📖 详情&双面解剖</button></div></div></div></div>';
-}
-
-function renderPlans(){
-  document.getElementById('planA').innerHTML = '<div class="note">提示：默认显示<b>静态图示</b>，<b>点一下卡片上的器械图或肌肉图</b>即可播放练习动画并高亮发力肌群。</div>' + exercises.filter(function(e){return e.plan==='A';}).map(cardHTML).join('');
-  document.getElementById('planB').innerHTML = '<div class="note">提示：默认显示<b>静态图示</b>，<b>点一下卡片上的器械图或肌肉图</b>即可播放练习动画并高亮发力肌群。</div>' + exercises.filter(function(e){return e.plan==='B';}).map(cardHTML).join('');
-}
-function renderFilters(){
-  var sr=[['全部','全部来源'],['photo','早大实拍确认'],['addon','中高端标配补充'],['rehab','热身/自由康复']];
-  var ld=[['全部','全部类型'],['weighted','负重 Weighted'],['bodyweight','自重 Bodyweight'],['cardio','有氧 Cardio']];
-  var eq=['全部','固定插片器械','挂片器械','龙门架绳索','杠铃/史密斯','哑铃/壶铃','有氧器械','自重/功能性'];
-  var bd=['全部','下肢','背','胸','肩臂','核心','全身'];
-  document.getElementById('srcFilters').innerHTML = sr.map(function(x){
-    var exCls = x[0]==='addon' ? ' c-add' : (x[0]==='photo' ? ' c-pho' : '');
-    return '<span class="chip'+exCls+(selSrc===x[0]?' active':'')+'" onclick="setSrc(\''+x[0]+'\')">'+x[1]+'</span>';
-  }).join('');
-  document.getElementById('loadFilters').innerHTML = ld.map(function(x){
-    return '<span class="chip'+(selLoad===x[0]?' active':'')+'" onclick="setLd(\''+x[0]+'\')">'+x[1]+'</span>';
-  }).join('');
-  document.getElementById('equipFilters').innerHTML = eq.map(function(x){return '<span class="chip'+(selEq===x?' active':'')+'" onclick="setEq(\''+x+'\')">'+x+'</span>';}).join('');
-  document.getElementById('muscleFilters').innerHTML = bd.map(function(x){return '<span class="chip'+(selBd===x?' active':'')+'" onclick="setBd(\''+x+'\')">'+x+'</span>';}).join('');
-}
-function setSrc(x){selSrc=x;renderFilters();renderLibrary();}
-function setLd(x){selLoad=x;renderFilters();renderLibrary();}
-function setEq(x){selEq=x;renderFilters();renderLibrary();}
-function setBd(x){selBd=x;renderFilters();renderLibrary();}
-function renderLibrary(){
-  var q = document.getElementById('searchInput').value.trim().toLowerCase();
-  var ls = exercises.filter(function(e){
-    var okS = selSrc==='全部' || e.src===selSrc;
-    var okL = selLoad==='全部' || e.load===selLoad;
-    var okE = selEq==='全部' || e.equip===selEq;
-    var okB = selBd==='全部' || e.body===selBd;
-    var blob = (e.name+' '+e.en+' '+(e.jp||'')+' '+e.brand+' '+e.setup+' '+e.steps+' '+e.tip+' '+e.body+' '+e.equip).toLowerCase();
-    return okS && okL && okE && okB && (!q || blob.indexOf(q)>=0);
-  });
-  var pCnt = ls.filter(function(x){return x.src==='photo';}).length;
-  var aCnt = ls.filter(function(x){return x.src==='addon';}).length;
-  document.getElementById('libStat').textContent = '当前筛选共 ' + ls.length + ' 项（实拍确认 ' + pCnt + ' · 标配补充 ' + aCnt + '）';
-  document.getElementById('libraryList').innerHTML = ls.length?ls.map(cardHTML).join(''):'<div style="text-align:center;color:var(--muted);padding:20px">未找到匹配项，可放宽筛选或点右上角「+ 新增」。</div>';
-}
 function adjW(id,d){var e=exercises.find(function(x){return x.id===id;});if(!e)return;e.weight=Math.max(0,+(Number(e.weight)+d).toFixed(1));sWrite('kinelog_exercises',exercises);renderAll();}
 function toggleCk(id){if(checkedIds.has(id))checkedIds.delete(id);else{checkedIds.add(id);startT(60);}sWrite('kinelog_checked',Array.from(checkedIds));renderAll();}
 function startT(s){clearInterval(tInt);secL=s;updT();tInt=setInterval(function(){secL--;updT();if(secL<=0){clearInterval(tInt);tInt=null;document.getElementById('restTimer').textContent='✅ 休息结束';}},1000);}
@@ -868,14 +833,6 @@ function pasteImport(){var t=prompt('粘贴体重记录（例：2026-12-19 103.5
 function exportBackup(){var b=new Blob([JSON.stringify({exercises:exercises,weightHistory:weights,workoutLogs:logs,goals:goals},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kinelog_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();}
 function openModal(id,g){if(g){document.getElementById('startWeightInput').value=goals.start;document.getElementById('targetWeightInput').value=goals.target;}document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
-function saveNewEx(){
-  var n=document.getElementById('newExName').value.trim(); if(!n)return;
-  var en=document.getElementById('newExEn').value.trim()||'Custom Exercise';
-  var ld=document.getElementById('newExLoad').value||'weighted';
-  var eq=document.getElementById('newExEquip').value||'固定插片器械';
-  exercises.unshift({id:'custom_'+Date.now(),plan:'LIB',src:'rehab',load:ld,name:n,en:en,jp:'',brand:'自定义',equip:eq,body:document.getElementById('newExBody').value.trim()||'下肢',anim:'db_row',view:'front',primary:['core'],secondary:[],weight:(ld==='bodyweight'?0:20),reps:'12次×3组',setup:document.getElementById('newExSetup').value.trim()||'调节合适位置。',steps:document.getElementById('newExTip').value.trim()||'控速完成动作。',tip:'自定义动作。',photo:''});
-  sWrite('kinelog_exercises',exercises);closeModal('addModal');renderAll();
-}
 function saveGoal(){goals.start=parseFloat(document.getElementById('startWeightInput').value)||107;goals.target=parseFloat(document.getElementById('targetWeightInput').value)||82;sWrite('kinelog_goals',goals);closeModal('goalModal');drawChart();}
 function renderAll(){document.getElementById('btnDual').classList.toggle('active',vMode==='dual');document.getElementById('btnMach').classList.toggle('active',vMode==='machine');document.getElementById('btnAnat').classList.toggle('active',vMode==='anatomy');renderPlans();renderFilters();renderLibrary();}
 try{renderAll();}catch(err){document.getElementById('planA').innerHTML='<div class="err">渲染出错：'+String(err)+'</div>';}
