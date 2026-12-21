@@ -78,6 +78,13 @@
     <canvas class="chart" id="weightChart"></canvas>
   </div>
   <div class="card"><div class="row-between"><h3 style="margin:0">体成分记录</h3><button class="linkbtn" onclick="openGoal()">设置目标</button></div><div id="bodyList" style="margin-top:6px;max-height:360px;overflow-y:auto"></div></div>
+  <div class="card">
+    <h3>Apple 健康 / Apple Watch</h3>
+    <div class="note" style="margin-bottom:10px">在 iPhone「健康」App 点右上角头像 →「导出所有健康数据」，把生成的文件存到「文件」App，再在这里选择。支持 <b>导出.zip</b> 或解压后的 <b>export.xml</b>，只在本机读取，不会上传。</div>
+    <label class="btn pri block" style="text-align:center;cursor:pointer">导入 Apple 健康数据<input type="file" accept=".zip,.xml,application/zip,text/xml" style="display:none" onchange="importHealth(event)"></label>
+    <div class="note" id="healthStatus" style="margin-top:8px"></div>
+    <div id="extList" style="margin-top:10px"></div>
+  </div>
   <div class="card hist"><h3>训练存档</h3><div id="historyList"></div></div>
   <div class="card">
     <h3>数据</h3>
@@ -123,6 +130,7 @@
     <div class="setin" id="logIn"></div>
   </div>
   <div class="stage"><div id="exStage"></div></div>
+  <div id="exVids"></div>
   <div id="exApx"></div>
   <div class="anat-box"><div><small>正面</small><div id="exF"></div></div><div><small>背面</small><div id="exB"></div></div></div>
   <div class="legend"><span><i style="background:#e11d48"></i>主练</span><span><i style="background:#f59e0b"></i>协同</span></div>
@@ -234,5 +242,6 @@
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="js/health.js"></script>
 </body>
 </html>

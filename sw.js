@@ -1,6 +1,6 @@
 // Kine-Log service worker：页面优先联网取最新版，图片等静态资源优先用缓存（离线可用）
-const VER = 'kinelog-v6.1';
-const CORE = ["./","index.html","css/app.css","js/data.js","js/app.js","manifest.json","icons/icon-192.png","icons/icon-512.png","assets/anatomy/front.webp","assets/anatomy/back.webp"];
+const VER = 'kinelog-v6.3';
+const CORE = ["./","index.html","css/app.css","js/data.js","js/app.js","js/health.js","manifest.json","icons/icon-192.png","icons/icon-512.png","assets/anatomy/front.webp","assets/anatomy/back.webp"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

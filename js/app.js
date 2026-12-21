@@ -46,9 +46,13 @@ function anatSVG(view, p, s, pick, sel){
   }
   return '<div class="anat"><img src="assets/anatomy/'+v+'.webp" alt="" loading="lazy"><svg viewBox="0 0 200 369">'+g+'</svg></div>';
 }
+function vidLinks(ex){
+  var zh = String(ex.name).split(/[（(&/]/)[0].trim(), en = String(ex.en||'').split(/[(&/]/)[0].trim();
+  return '<div class="vids"><a class="btn" target="_blank" rel="noopener" href="https://search.bilibili.com/all?keyword='+encodeURIComponent(zh+' 动作教学')+'">▶ B站搜视频</a>'+(en?'<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(en+' exercise how to')+'">▶ YouTube</a>':'')+'</div>';
+}
 function demoHTML(ex, cls){
   var d = DEMO[ex.id];
-  if (!d) return '<div class="nodemo"><span style="font-size:1.6rem">🎞️</span><b>暂无示范插图</b><span>可参考肌肉图和下方步骤</span></div>';
+  if (!d) return '<div class="nodemo"><span style="font-size:1.6rem">🎞️</span><b>这个动作还没有示范插图</b><span>可以先看下方肌肉图和步骤，或点下面的按钮看视频示范</span></div>';
   var b = 'assets/demo/'+d[0];
   return '<div class="demo '+(cls||'')+'"><img class="f1" src="'+b+'-1.webp" alt="起始姿态"><img class="f2" src="'+b+'-2.webp" alt="发力姿态"><span class="ph ph1">① 起始</span><span class="ph ph2">② 发力</span></div>';
 }
@@ -180,6 +184,8 @@ function renderToday(){
       return '<div class="li" onclick="openEx(\''+id+'\')">'+thumbHTML(e)+'<div class="t"><div class="n">'+esc(e.name)+'</div><div class="s">'+l.map(setShort(e)).join(' · ')+'</div></div><div class="r"><span style="color:var(--kcal)">'+Math.round(c)+' kcal</span><span class="chev">›</span></div></div>';
     }).join('')+'</div>';
   }
+  var ex2 = typeof extOn==='function' ? extOn(d) : [];
+  if (ex2.length) $('todayList').innerHTML += '<div class="ghead">来自 Apple 健康<span>'+ex2.length+' 次</span></div><div class="list">'+ex2.map(function(w){ return '<div class="li" style="cursor:default"><div class="thumb" style="font-size:1.5rem">⌚</div><div class="t"><div class="n">'+wkName(w.type)+'</div><div class="s">'+(w.time||'')+' · '+wkLine(w)+'</div></div></div>'; }).join('')+'</div>';
   $('finishBtn').style.display = ds.length ? 'block' : 'none';
 }
 function setShort(e){ return function(s){ return isTimed(e) ? s.m+'分' : ((s.k?s.k+'×':'')+s.r); }; }
@@ -375,6 +381,7 @@ function openEx(id, mk){
   $('exTags').innerHTML = tagLine(e);
   var d = DEMO[e.id];
   $('exStage').innerHTML = demoHTML(e, 'play') + (d ? '<div class="sctrl"><button data-s="f1" onclick="setSpeed(\'f1\')">① 起始</button><button data-s="f2" onclick="setSpeed(\'f2\')">② 发力</button><button data-s="play" class="on" onclick="setSpeed(\'play\')">▶ 循环</button><button data-s="slow" onclick="setSpeed(\'slow\')">慢速</button></div>' : '');
+  $('exVids').innerHTML = vidLinks(e);
   $('exApx').innerHTML = d && !d[1] ? '<div class="apx">示范图是「'+esc(d[2])+'」，发力方式相同，但器械或握法和本动作不同，请以文字步骤为准。</div>' : '';
   $('exF').innerHTML = anatSVG('front', e.primary, e.secondary); $('exB').innerHTML = anatSVG('back', e.primary, e.secondary);
   $('exSteps').innerHTML = (e.setup?'<p><b>准备：</b>'+esc(e.setup)+'</p>':'')+(e.steps?'<p><b>操作：</b>'+esc(e.steps)+'</p>':'')+(e.tip?'<div class="tip">'+esc(e.tip)+'</div>':'');
@@ -563,7 +570,7 @@ function renderMe(){
   }).join('');
   $('bodyList').innerHTML = rows || '<div class="empty">还没有记录。在「今天」输入体重点保存即可。</div>';
   $('historyList').innerHTML = logs.length ? logs.map(function(l){ return '<div class="bodyrow"><b>'+l.date+(l.weight?' · '+l.weight+' kg':'')+(l.kcal?' · '+l.kcal+' kcal':'')+'</b><pre>'+esc(l.text)+'</pre></div>'; }).join('') : '<div class="empty">练完点「结束训练」即可存档。</div>';
-  drawChart();
+  drawChart(); if (typeof renderExt==='function') renderExt();
 }
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 function drawChart(){
