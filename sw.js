@@ -1,5 +1,5 @@
 // Kine-Log service worker：页面优先联网取最新版，图片等静态资源优先用缓存（离线可用）
-const VER = 'kinelog-v5.1';
+const VER = 'kinelog-v5.2';
 const CORE = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "assets/anatomy/front.webp", "assets/anatomy/back.webp"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
