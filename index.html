@@ -2,1169 +2,237 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kine-Log 动迹</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kine-Log">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f16" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Kine-Log v5 · 动作分类筛选 & 专业示范图谱</title>
-<style>
-:root{--bg:#0b1220;--card:#151f32;--border:#2b3a55;--text:#f8fafc;--muted:#94a3b8;--pri:#10b981;--pri-d:rgba(16,185,129,.16);--acc:#38bdf8;--red:#e11d48;--warn:#f59e0b;--pur:#a78bfa}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:88px}
-header{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:9px 12px}
-.top-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.brand{font-weight:800;font-size:1.03rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.badge{font-size:.62rem;background:var(--pri-d);color:var(--pri);padding:2px 7px;border-radius:99px;border:1px solid rgba(16,185,129,.35)}
-.hdr-r{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.mode-sw{display:inline-flex;background:#070d18;border:1px solid var(--border);border-radius:99px;padding:2px;gap:2px}
-.mode-btn{background:transparent;border:none;color:var(--muted);font-size:.69rem;font-weight:700;padding:4px 8px;border-radius:99px;cursor:pointer;white-space:nowrap}
-.mode-btn.active{background:var(--acc);color:#061224}
-.meta-bar{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center}
-.chip-m{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:3px 7px;font-size:.77rem;display:flex;align-items:center;gap:4px}
-.chip-m input{background:transparent;border:none;color:var(--text);font-weight:600;font-size:.79rem;width:62px;outline:none}
-.chip-m input[type="date"]{width:118px;color-scheme:dark}
-.tabs{display:flex;gap:5px;padding:7px 12px 0;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:9px;font-size:.79rem;font-weight:600;cursor:pointer;white-space:nowrap}
-.tab-btn.active{background:var(--pri);color:#03261f;border-color:var(--pri)}
-main{padding:11px 12px;max-width:980px;margin:0 auto}
-.section{display:none}.section.active{display:block}
-.note{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:9px;padding:7px 10px;font-size:.72rem;color:#bae6fd;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.sbox{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 11px;border-radius:9px;font-size:.84rem;margin-bottom:7px;outline:none}
-.sbox:focus{border-color:var(--pri)}
-.frow{display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;scrollbar-width:none}
-.frow::-webkit-scrollbar{display:none}
-.chip{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:3px 9px;border-radius:99px;font-size:.71rem;cursor:pointer;white-space:nowrap}
-.chip.active{background:rgba(56,189,248,.2);color:var(--acc);border-color:var(--acc);font-weight:700}
-.chip.c-add.active{background:rgba(167,139,250,.22);color:#ddd6fe;border-color:#a78bfa}
-.chip.c-pho.active{background:rgba(16,185,129,.22);color:#6ee7b7;border-color:#10b981}
-.stat-line{font-size:.72rem;color:var(--muted);margin:3px 0 7px}
-/* Card */
-.card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px;margin-bottom:11px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,box-shadow .2s}
-.card.checked{border-color:var(--pri);background:rgba(16,185,129,.06)}
-.card.playing{border-color:#fb7185;box-shadow:0 0 0 1px rgba(251,113,133,.35)}
-.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.ctitle{font-weight:800;font-size:.94rem;line-height:1.3;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.cen{font-size:.72rem;color:#93c5fd;font-weight:600;display:block;margin-top:1px}
-.badges-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;align-items:center}
-.cbrand{font-size:.63rem;color:var(--acc);background:rgba(56,189,248,.14);padding:1px 6px;border-radius:5px;font-weight:700}
-.cjp{font-size:.63rem;color:#fde68a;background:rgba(245,158,11,.13);padding:1px 5px;border-radius:5px;font-weight:600}
-.csrc-p{font-size:.62rem;color:#6ee7b7;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);padding:0 5px;border-radius:5px;font-weight:700}
-.csrc-a{font-size:.62rem;color:#ddd6fe;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.35);padding:0 5px;border-radius:5px;font-weight:700}
-.csrc-r{font-size:.62rem;color:#bae6fd;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);padding:0 5px;border-radius:5px;font-weight:700}
-.cload-w{font-size:.62rem;color:#fdba74;background:rgba(249,115,22,.14);padding:1px 5px;border-radius:5px;font-weight:700}
-.cload-b{font-size:.62rem;color:#5eead4;background:rgba(20,184,166,.14);padding:1px 5px;border-radius:5px;font-weight:700}
-.cload-c{font-size:.62rem;color:#fca5a5;background:rgba(239,68,68,.14);padding:1px 5px;border-radius:5px;font-weight:700}
-.csub{font-size:.7rem;color:var(--muted);margin-top:2px}
-
-
-
-
-.mpills{display:flex;flex-wrap:wrap;gap:4px}
-.mp{border:none;border-radius:5px;padding:2px 6px;font-size:.67rem;font-weight:700;cursor:pointer}
-.mp-p{background:rgba(225,29,72,.22);color:#fda4af;border:1px solid rgba(244,63,94,.45)}
-.mp-s{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.38)}
-.guide{display:grid;gap:3px;font-size:.73rem;background:rgba(7,13,24,.58);border:1px solid rgba(43,58,85,.8);border-radius:8px;padding:7px 9px}
-.guide b{color:#38bdf8;margin-right:3px}
-.tip{font-size:.72rem;color:#fde68a;background:rgba(245,158,11,.08);padding:4px 8px;border-radius:6px;border-left:3px solid var(--warn)}
-.cfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.nctrl{display:inline-flex;align-items:center;background:#0a1120;border:1px solid var(--border);border-radius:7px;overflow:hidden;font-size:.77rem}
-.nctrl button{background:transparent;border:none;color:var(--text);padding:4px 8px;cursor:pointer;font-weight:800}
-.nctrl span{padding:0 5px;font-weight:700;min-width:46px;text-align:center}
-.pbtn{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);border-radius:7px;padding:4px 8px;font-size:.71rem;font-weight:700;cursor:pointer}
-.card.playing .pbtn{background:#e11d48;color:#fff;border-color:#fb7185}
-.dbtn{background:rgba(225,29,72,.16);color:#fda4af;border:1px solid rgba(244,63,94,.42);border-radius:7px;padding:4px 8px;font-size:.71rem;font-weight:700;cursor:pointer}
-.chk{width:35px;min-width:35px;height:35px;border-radius:50%;border:2px solid var(--border);background:#0a1120;color:var(--muted);font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.card.checked .chk{background:var(--pri);border-color:var(--pri);color:#03261f}
-.cinfo{display:flex;flex-direction:column;gap:7px}
-@media(min-width:650px){.cgrid{display:grid;grid-template-columns:360px 1fr;gap:11px;align-items:start}.cgrid.single{grid-template-columns:250px 1fr}}
-.rack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px;margin-top:8px}
-.rack-item{background:#0b1322;border:1px solid var(--border);border-radius:9px;padding:7px 9px;font-size:.72rem}
-.rack-item b{display:block;color:#38bdf8;margin-bottom:2px}
-.bbar{position:fixed;bottom:0;left:0;right:0;background:rgba(11,18,32,.97);backdrop-filter:blur(10px);border-top:1px solid var(--border);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:60}
-.tpill{background:var(--card);border:1px solid var(--border);padding:7px 10px;border-radius:9px;font-size:.77rem;font-weight:700;color:var(--warn);cursor:pointer;white-space:nowrap}
-.fbtn{flex:1;background:var(--pri);color:#03261f;border:none;padding:9px 12px;border-radius:11px;font-weight:800;font-size:.84rem;cursor:pointer}
-.mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.86);z-index:100;padding:10px;overflow-y:auto;align-items:flex-start;justify-content:center}
-.mb.open{display:flex}
-.mc{background:var(--card);border:1px solid var(--border);border-radius:14px;max-width:740px;width:100%;padding:14px;margin:8px auto}
-.sheet{background:#fff;color:#0f172a;border-color:#cbd5e1}
-.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px}
-
-
-.leg{display:flex;gap:9px;justify-content:center;font-size:.68rem;color:#475569;flex-wrap:wrap;margin-bottom:5px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:3px}
-.sbox-l{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;font-size:.78rem;line-height:1.52;margin-bottom:7px;color:#1e293b}
-.to{background:#dbeafe;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-weight:700;font-size:.66rem}
-.ti{background:#d1fae5;color:#047857;padding:1px 5px;border-radius:4px;font-weight:700;font-size:.66rem}
-.pinfo{font-size:.7rem;color:#64748b;background:#f1f5f9;border-radius:6px;padding:4px 8px;margin-top:4px}
-.lbox{width:100%;height:145px;background:#0a1120;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:9px;font-size:.78rem;font-family:inherit;resize:vertical}
-.bsec{background:#334155;color:var(--text);border:none;padding:6px 11px;border-radius:8px;font-size:.76rem;font-weight:600;cursor:pointer}
-.panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:12px;margin-bottom:11px}
-.hi{border-bottom:1px solid var(--border);padding:7px 0;font-size:.8rem}.hi:last-child{border-bottom:none}
-.err{background:rgba(239,68,68,.16);border:1px solid #ef4444;color:#fecaca;padding:11px;border-radius:9px;font-size:.82rem}
-.sel-row{display:flex;gap:6px;margin-bottom:7px}
-.sel-row select{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:9px;font-size:.82rem;outline:none}
-/* Keyframes */
-@keyframes kBlink{0%,100%{opacity:1}50%{opacity:.22}}
-/* ===== v5 · 示范图 / 解剖图 / 分类筛选 ===== */
-.vis-grid{display:grid;gap:6px;grid-template-columns:1fr}
-.vis-grid.dual{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
-.vbox{border-radius:10px;border:1px solid #cbd5e1;position:relative;overflow:hidden;cursor:pointer;background:#fff;min-height:150px;display:flex;align-items:center;justify-content:center}
-.vbadge{position:absolute;top:4px;left:5px;font-size:.57rem;font-weight:700;background:rgba(15,23,42,.78);color:#e2e8f0;padding:1px 5px;border-radius:4px;z-index:3}
-.vlab{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:.6rem;font-weight:700;color:#334155;background:rgba(241,245,249,.92);padding:2px 3px;z-index:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card.playing .vbox{border-color:#e11d48;box-shadow:inset 0 0 0 1px rgba(225,29,72,.35)}
-.card.playing .vlab{color:#9f1239;background:rgba(255,228,230,.95)}
-.approx{position:absolute;top:4px;right:5px;font-size:.55rem;font-weight:800;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:0 4px;border-radius:4px;z-index:3}
-/* 两帧示范：起始 ↔ 发力 */
-.demo{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:14px 6px 18px}
-.demo img{max-width:100%;max-height:170px;object-fit:contain;display:block}
-.demo img.f2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:170px;opacity:0;pointer-events:none}
-.demo .ph{position:absolute;bottom:20px;right:6px;font-size:.58rem;font-weight:800;padding:1px 5px;border-radius:4px;background:#e0f2fe;color:#075985;z-index:2}
-.demo .ph2{opacity:0;background:#ffe4e6;color:#9f1239}
-.playing .demo img.f2,.demo.play img.f2{animation:kFrame 2.6s infinite}
-.playing .demo img.f1,.demo.play img.f1{animation:kFrameInv 2.6s infinite}
-.playing .demo .ph2,.demo.play .ph2{animation:kFrame 2.6s infinite}
-.playing .demo .ph1,.demo.play .ph1{animation:kFrameInv 2.6s infinite}
-.demo.slow img.f1,.demo.slow img.f2,.demo.slow .ph1,.demo.slow .ph2{animation-duration:5.2s!important}
-.demo.show2 img.f2,.demo.show2 .ph2{opacity:1}.demo.show2 img.f1,.demo.show2 .ph1{opacity:0}
-@keyframes kFrame{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
-@keyframes kFrameInv{0%,38%{opacity:1}50%,88%{opacity:0}100%{opacity:1}}
-.nodemo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#64748b;font-size:.7rem;text-align:center;padding:16px 10px 22px;line-height:1.4}
-.nodemo .ic{font-size:1.7rem}
-/* 解剖图 */
-.anat{position:relative;width:100%;max-width:120px;aspect-ratio:200/369;margin:0 auto}
-.anat img,.anat svg{position:absolute;inset:0;width:100%;height:100%}
-.anat .mp1{fill:#e11d48;fill-opacity:.62}
-.anat .mp2{fill:#f59e0b;fill-opacity:.55}
-.playing .anat .mp1{animation:kMP 1.3s infinite}
-@keyframes kMP{0%,100%{fill-opacity:.5}50%{fill-opacity:.85}}
-.anat-pair{display:flex;gap:4px;justify-content:center;width:100%;padding:16px 4px 18px}
-.anat-pair .anat{max-width:84px}
-.datlas{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:8px;margin:7px 0}
-.datlas .anat{max-width:190px}
-.acol{text-align:center}.acol small{display:block;font-size:.69rem;color:#475569;font-weight:700;margin-bottom:3px}
-/* 人体图选肌群 */
-.bodypick{display:flex;gap:10px;justify-content:center;background:#f8fafc;border-radius:10px;padding:8px;margin:4px auto 6px;max-width:340px}
-.bodypick>div{flex:1;max-width:125px}
-.bodypick .anat{max-width:125px;width:100%}
-.bodypick .mz{fill:#38bdf8;fill-opacity:0;cursor:pointer;transition:fill-opacity .15s}
-.bodypick .mz:hover{fill-opacity:.25}
-.bodypick .mz.on{fill:#e11d48;fill-opacity:.62}
-.bodypick small{display:block;text-align:center;font-size:.62rem;color:#475569;font-weight:700}
-/* 筛选面板 */
-.qbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
-.seg{display:inline-flex;background:#070d18;border:1px solid var(--border);border-radius:99px;padding:2px;gap:2px}
-.seg button{background:transparent;border:none;color:var(--muted);font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}
-.seg button.active{background:var(--pri);color:#03261f}
-.fpanel{background:var(--card);border:1px solid var(--border);border-radius:11px;margin-bottom:7px}
-.fpanel>summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:.8rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.fpanel>summary::-webkit-details-marker{display:none}
-.fpanel>summary .arr{transition:transform .2s;color:var(--muted)}
-.fpanel[open]>summary .arr{transform:rotate(180deg)}
-.fbody{padding:2px 11px 10px;display:grid;gap:9px}
-@media(min-width:720px){.fbody{grid-template-columns:1fr 1fr}.fsec.wide{grid-column:1/-1}}
-.fh{font-size:.7rem;color:var(--muted);font-weight:800;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.fh label{font-weight:600;display:flex;align-items:center;gap:3px;cursor:pointer}
-.fchips{display:flex;flex-wrap:wrap;gap:5px}
-.chip i{font-style:normal;opacity:.65;margin-left:3px;font-size:.64rem}
-.chip.zero{opacity:.38}
-.afbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
-.afchip{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.45);border-radius:99px;font-size:.68rem;font-weight:700;padding:2px 8px;cursor:pointer}
-.afclear{background:none;border:none;color:#fca5a5;font-size:.7rem;font-weight:700;cursor:pointer;padding:2px 4px}
-.libtools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0 7px}
-.libtools select{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:7px;font-size:.72rem;padding:3px 6px}
-.ghead{font-size:.82rem;font-weight:800;color:var(--acc);margin:12px 0 6px;padding-bottom:4px;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between}
-.ghead span{color:var(--muted);font-weight:600;font-size:.72rem}
-.tg{font-size:.62rem;padding:1px 6px;border-radius:5px;font-weight:700;border:1px solid}
-.tg-gear{color:#bae6fd;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.35)}
-.tg-pat{color:#ddd6fe;background:rgba(167,139,250,.13);border-color:rgba(167,139,250,.35)}
-.tg-lv{color:#fde68a;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
-.sheet .tg-gear{color:#075985;background:#e0f2fe}.sheet .tg-pat{color:#5b21b6;background:#ede9fe}.sheet .tg-lv{color:#92400e;background:#fef3c7}
-/* 详情弹窗 */
-.stage{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:8px;text-align:center;margin-bottom:8px}
-.stage .demo{min-height:230px}
-.stage .demo img{max-height:300px}.stage .demo img.f2{max-height:300px}
-.stage .nodemo{min-height:150px}
-.stage img.real-photo{display:none;width:100%;max-height:280px;object-fit:contain;border-radius:8px;margin-top:8px;background:#0a1120;border:1px solid #334155}
-.sctrl{display:flex;gap:5px;justify-content:center;margin-top:6px;flex-wrap:wrap}
-.sctrl button{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:4px 9px;font-size:.7rem;cursor:pointer;font-weight:700}
-.sctrl button.active{background:var(--acc);color:#061224;border-color:var(--acc)}
-.apxnote{font-size:.7rem;background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:7px;padding:5px 8px;margin-top:6px;text-align:left}
-.credit{font-size:.64rem;color:#94a3b8;margin-top:6px;line-height:1.45}
-.credit a{color:inherit}
-.editbox{display:none;background:#f8fafc;border:1px dashed #94a3b8;border-radius:9px;padding:8px;margin-top:6px}
-.editbox.open{display:block}
-.editbox .sel-row select{background:#fff;color:#0f172a;border-color:#cbd5e1}
-.mchk{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
-.mchk label{font-size:.72rem;background:var(--card);border:1px solid var(--border);border-radius:99px;padding:3px 8px;cursor:pointer;display:flex;gap:3px;align-items:center}
-.datechip{cursor:pointer;font-weight:700}.datechip.backfill{border-color:var(--warn);color:var(--warn)}
-.minibtn{background:var(--pri);color:#03261f;border:none;border-radius:6px;font-size:.68rem;font-weight:800;padding:2px 7px;cursor:pointer}
-.setlog{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.3);border-radius:9px;padding:6px 8px;font-size:.74rem}
-.sethead{display:flex;justify-content:space-between;color:#6ee7b7;font-weight:700;margin-bottom:4px;gap:6px;flex-wrap:wrap}
-.setrows{display:flex;flex-direction:column;gap:3px;margin-bottom:5px}
-.setrow{display:flex;align-items:center;gap:5px;color:#e2e8f0}.setrow b{color:#fdba74;margin-left:auto}
-.setrow button{background:none;border:none;color:#fca5a5;font-size:.9rem;cursor:pointer;padding:0 2px}
-.setin{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--muted)}
-.setin input,.setin select{width:56px;background:#0a1120;border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 5px;font-size:.8rem}
-.setin select{width:auto}
-.setin button{margin-left:auto;background:var(--pri);color:#03261f;border:none;border-radius:7px;font-weight:800;padding:5px 10px;font-size:.74rem;cursor:pointer}
-.mehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
-.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
-.stat{background:#0b1322;border:1px solid var(--border);border-radius:9px;padding:7px 9px}
-.stat small{display:block;color:var(--muted);font-size:.66rem}.stat b{font-size:.98rem}.stat span{display:block;color:#64748b;font-size:.62rem}
-.rmrnote{font-size:.68rem;color:var(--muted);margin-top:7px;line-height:1.5}
-.linkbtn{background:none;border:none;color:var(--acc);font-size:.7rem;cursor:pointer}
-.bdgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
-.bdgrid label{font-size:.7rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.bdgrid input{background:#0a1120;border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px;font-size:.84rem;color-scheme:dark}
-.sel-row input.sbox{flex:1}
-.csrc-h{font-size:.62rem;padding:1px 6px;border-radius:5px;font-weight:700;color:#fbcfe8;background:rgba(236,72,153,.13);border:1px solid rgba(236,72,153,.4)}
-</style>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header>
-  <div class="top-row">
-    <div class="brand">⚡ Kine-Log <span class="badge">v5 · 分类筛选 & 专业图示</span></div>
-    <div class="hdr-r">
-      <div class="mode-sw">
-        <button class="mode-btn active" id="btnDual" onclick="setMode('dual')">示范+肌肉</button>
-        <button class="mode-btn" id="btnMach" onclick="setMode('machine')">只看示范</button>
-        <button class="mode-btn" id="btnAnat" onclick="setMode('anatomy')">只看肌肉</button>
-      </div>
-      <button class="bsec" style="padding:4px 8px;font-size:.7rem" onclick="openModal('goalModal',1)">🎯 目标</button>
-    </div>
+
+<!-- ================= 今天 ================= -->
+<section class="page on" id="pg-today">
+  <div style="margin:6px 0 14px">
+    <button class="datebtn" id="dateBtn" onclick="pickDate()"><span id="dateLbl"></span> ▾</button>
+    <input type="date" id="workoutDate" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" onchange="onDateChange()">
+    <div class="hello" id="hello">你好</div>
   </div>
-  <div class="meta-bar">
-    <div class="chip-m datechip" onclick="pickDate()">📅 <span id="todayLbl"></span><input type="date" id="workoutDate" style="display:none" onchange="onDateChange()" onblur="onDateChange()" onclick="event.stopPropagation()"></div>
-    <div class="chip-m">⚖️ <input type="number" step="0.1" inputmode="decimal" id="currentWeight" placeholder="今日体重" style="width:70px"> kg <button class="minibtn" id="qsBtn" onclick="quickSaveWeight()">保存</button></div>
-    <div class="chip-m">❤️ <input type="number" inputmode="numeric" id="avgHeartRate" placeholder="心率bpm" style="width:66px"></div>
-    <div class="chip-m" id="kcalToday" style="color:#fdba74;font-weight:700">🔥 0 kcal</div>
+  <div class="card wcard">
+    <div class="row-between"><span class="muted small" style="font-weight:700">今日体重</span><span id="wDelta" class="delta"></span></div>
+    <div class="big"><input type="number" inputmode="decimal" step="0.1" id="wInput" placeholder="—"><span class="unit">kg</span><button class="btn pri" id="wSave" onclick="quickSaveWeight()">保存</button></div>
+    <canvas class="spark" id="spark"></canvas>
   </div>
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('planA',this)">A日·下肢与核心</button>
-    <button class="tab-btn" onclick="switchTab('planB',this)">B日·上肢推拉肩背</button>
-    <button class="tab-btn" onclick="switchTab('library',this)">🔎 动作库 · 分类筛选</button>
-    <button class="tab-btn" onclick="switchTab('analytics',this)">👤 我的档案</button>
+  <div class="stats3">
+    <div class="stat kcal"><b id="stKcal">0</b><small>估算消耗 kcal</small></div>
+    <div class="stat"><b id="stSets">0</b><small>完成组数</small></div>
+    <div class="stat"><b id="stEx">0</b><small>练过的动作</small></div>
   </div>
-</header>
-<main>
-  <div id="planA" class="section active"></div>
-  <div id="planB" class="section"></div>
-  <div id="library" class="section">
-    <div style="display:flex;gap:7px;margin-bottom:7px">
-      <input type="search" id="searchInput" class="sbox" style="margin-bottom:0" placeholder="搜中/英/日文名、肌肉、器械（如 臀推、Lat、哑铃、レッグプレス）" oninput="renderFilters();renderLibrary()">
-      <button class="bsec" style="white-space:nowrap;background:var(--acc);color:#061224;font-weight:700" onclick="openAdd()">+ 新增</button>
-    </div>
-    <div class="qbar"><div class="seg" id="needSeg"></div></div>
-    <div class="frow" id="regionChips" style="margin-bottom:4px"></div>
-    <details class="fpanel" id="fpanel">
-      <summary><span>🎛️ 更多筛选 <span id="fcount" style="color:var(--muted);font-weight:600;font-size:.72rem"></span></span><span class="arr">▾</span></summary>
-      <div class="fbody">
-        <div class="fsec wide"><div class="fh">器械</div><div class="fchips" id="fGear"></div></div>
-        <div class="fsec wide"><div class="fh"><span>目标肌群 · 点人体图或标签选择</span><label><input type="checkbox" id="incSec" onchange="setIncSec(this.checked)">包含协同肌</label></div>
-          <div class="bodypick" id="fBody"></div><div class="fchips" id="fMus"></div></div>
-        <div class="fsec wide"><div class="fh">动作模式</div><div class="fchips" id="fPat"></div></div>
-        <div class="fsec"><div class="fh">类型</div><div class="fchips" id="fType"></div></div>
-        <div class="fsec"><div class="fh">难度</div><div class="fchips" id="fLvl"></div></div>
-        <div class="fsec wide"><div class="fh">来源</div><div class="fchips" id="fSrc"></div></div>
-      </div>
-    </details>
-    <div class="afbar" id="afbar"></div>
-    <div class="libtools"><span class="stat-line" id="libStat" style="margin:0"></span>
-      <label style="font-size:.72rem;color:var(--muted)">分组 <select id="groupSel" onchange="setGroup(this.value)"><option value="region">按部位</option><option value="gear">按器械</option><option value="pat">按动作模式</option><option value="mus">按主练肌群</option><option value="day">按居家课程天数</option><option value="none">不分组</option></select></label></div>
-    <div id="libraryList"></div>
-    <div class="panel" style="margin-top:10px">
-      <strong>🧰 龙门架银色四层握把架对照表（Cable Attachment Rack）</strong>
-      <div class="rack-grid">
-        <div class="rack-item"><b>长弯/宽拉杆 · Wide Lat Bar</b>高位下拉宽握练背阔肌外侧，窄反握练背阔下沿与二头。</div>
-        <div class="rack-item"><b>D型单把 · Single D-Handle</b>单手叉腰绳索横拉、抗旋转前推 (Pallof)、单臂侧平举/后踢。</div>
-        <div class="rack-item"><b>双头麻花绳 · Triceps Rope</b>高位绳索面拉 (Face Pull) 与三头下压 (Pushdown) 专用。</div>
-        <div class="rack-item"><b>V型窄距把 / 短直杆 · V-Bar</b>窄距下拉、坐姿低位划船与二头弯举/三头下压。</div>
-      </div>
-    </div>
+  <div class="ghead" style="margin-top:4px">今天练过的<span id="todayCount"></span></div>
+  <div id="todayList"></div>
+  <button class="btn pri block" id="finishBtn" style="margin-top:6px;display:none" onclick="finishWorkout()">结束训练 · 生成总结</button>
+</section>
+
+<!-- ================= 训练 ================= -->
+<section class="page" id="pg-train">
+  <div class="appbar"><h1>训练计划</h1><button class="iconbtn" id="editPlanBtn" onclick="toggleEditPlan()">编辑</button></div>
+  <div class="seg" id="planGroupSeg" style="margin-bottom:10px"></div>
+  <div class="planbar" id="planBar"></div>
+  <div id="planBody"></div>
+</section>
+
+<!-- ================= 动作库 ================= -->
+<section class="page" id="pg-lib">
+  <div class="appbar"><h1>动作库</h1><button class="iconbtn" onclick="openAdd()">＋ 新增</button></div>
+  <div id="addModeBar"></div>
+  <div class="searchrow">
+    <input type="search" id="searchInput" class="field" placeholder="搜名称、肌肉、器械…" oninput="renderLibrary()">
+    <button class="iconbtn" onclick="openSheet('filterSheet')">筛选 <span class="badge" id="fBadge" style="display:none"></span></button>
   </div>
-  <div id="analytics" class="section">
-    <div class="panel" id="meCard"></div>
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;flex-wrap:wrap;gap:5px">
-        <strong>📈 身体变化趋势</strong>
-        <div class="seg" id="metricSeg"><button data-m="weight" class="active" onclick="setMetric('weight')">体重</button><button data-m="fat" onclick="setMetric('fat')">体脂率</button><button data-m="smm" onclick="setMetric('smm')">骨骼肌</button></div>
-      </div>
-      <canvas id="weightChart" style="width:100%;height:190px;background:#0a1120;border-radius:10px;display:block"></canvas>
-      <div style="font-size:.72rem;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between"><span>每天在顶部输入体重点「保存」即可自动加点。</span><span id="goalSummary" style="color:var(--pri)"></span></div>
-    </div>
-    <div class="panel"><strong>🧾 体成分记录</strong><div id="bodyList" style="margin-top:6px;max-height:340px;overflow-y:auto"></div></div>
-    <div class="panel">
-      <strong>📥 导入与备份</strong>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:7px">
-        <label class="bsec" style="cursor:pointer">📂 CSV/GPX/XML<input type="file" id="importFile" accept=".csv,.txt,.gpx,.tcx,.xml" style="display:none" onchange="handleImport(event)"></label>
-        <button class="bsec" onclick="pasteImport()">📋 粘贴体重</button>
-        <button class="bsec" onclick="exportBackup()">💾 导出备份</button>
-        <button class="bsec" onclick="loadV4Preset()" title="仅供原作者恢复旧版预置数据">↩︎ 恢复旧版预置记录（仅原作者用）</button>
-      </div>
-      <div id="importStatus" style="font-size:.76rem;color:var(--pri);margin-top:6px"></div>
-    </div>
-    <div class="panel"><strong>🗂️ 历史打卡存档</strong><div id="historyList" style="margin-top:6px"></div></div>
-    <div class="panel"><strong>📚 图示来源与授权</strong>
-      <div style="font-size:.74rem;color:#cbd5e1;margin-top:6px;line-height:1.6">
-        • 动作示范插图：<b>Everkinetic</b>（Greg Priday 绘制，开放数据项目 <a style="color:var(--acc)" href="https://github.com/everkinetic/data" target="_blank" rel="noopener">everkinetic/data</a>），授权 <b>CC BY-SA 4.0</b>。已转为灰度 WebP 并裁边。<br>
-        • 解剖底图：Wikimedia Commons「Muscular system.svg」（作者 Termininja），授权 <b>CC BY-SA 3.0</b>；逐肌高亮层改编自 <a style="color:var(--acc)" href="https://github.com/wger-project/wger" target="_blank" rel="noopener">wger</a> 项目，竖脊肌 / 三角肌后束 / 髂腰·内收肌高亮为本应用在同一底图上补绘。<br>
-        • 标注「近似」的动作，示范图为发力轨迹相同的变式，器械或握法以文字说明为准。<br>
-        • 「沐上居家课程」分类的动作清单，参考自 B 站 盗月社沐上 &amp; 闫帅奇《男性生活化减脂课程》。动作说明为本应用自行撰写，不包含课程画面或原文。
-      </div>
-    </div>
+  <div class="seg" id="needSeg" style="margin-bottom:8px"></div>
+  <div class="chips" id="regionChips"></div>
+  <div class="afbar" id="afbar"></div>
+  <div class="libtools"><span id="libStat"></span>
+    <span>分组 <select id="groupSel" onchange="setGroup(this.value)"><option value="region">按部位</option><option value="gear">按器械</option><option value="pat">按动作模式</option><option value="mus">按主练肌群</option><option value="day">按居家课程天数</option><option value="none">不分组</option></select></span></div>
+  <div id="libraryList"></div>
+</section>
+
+<!-- ================= 我的 ================= -->
+<section class="page" id="pg-me">
+  <div class="appbar"><h1>我的</h1><button class="iconbtn" onclick="openProfile()">编辑档案</button></div>
+  <div class="card"><div class="prof"><div class="avatar" id="avatar">?</div><div><div style="font-weight:800;font-size:1.1rem" id="meName"></div><div class="muted small" id="meSub"></div></div></div></div>
+  <div class="card">
+    <div class="row-between"><h3 style="margin:0">身体数据</h3><button class="btn pri" style="padding:8px 12px;font-size:.85rem" onclick="openBody()">＋ 记录体成分</button></div>
+    <div class="grid2" id="meStats" style="margin-top:12px"></div>
+    <div class="note" id="rmrNote" style="margin-top:10px"></div>
   </div>
-</main>
-<div class="bbar">
-  <div class="tpill" id="restTimer" onclick="toggleTimer()">⏱ 休息 60s</div>
-  <button class="fbtn" onclick="finishWorkout()">✅ 结束训练 & 热力图总结</button>
+  <div class="card">
+    <div class="row-between"><h3 style="margin:0">变化趋势</h3><span class="small muted" id="goalSummary"></span></div>
+    <div class="seg" id="metricSeg" style="margin-top:10px"><button data-m="weight" class="on" onclick="setMetric('weight')">体重</button><button data-m="fat" onclick="setMetric('fat')">体脂率</button><button data-m="smm" onclick="setMetric('smm')">骨骼肌</button></div>
+    <canvas class="chart" id="weightChart"></canvas>
+  </div>
+  <div class="card"><div class="row-between"><h3 style="margin:0">体成分记录</h3><button class="linkbtn" onclick="openGoal()">设置目标</button></div><div id="bodyList" style="margin-top:6px;max-height:360px;overflow-y:auto"></div></div>
+  <div class="card hist"><h3>训练存档</h3><div id="historyList"></div></div>
+  <div class="card">
+    <h3>数据</h3>
+    <div class="wrapchips">
+      <label class="chip" style="cursor:pointer">📂 导入体重文件<input type="file" id="importFile" accept=".csv,.txt,.gpx,.tcx,.xml" style="display:none" onchange="handleImport(event)"></label>
+      <button class="chip" onclick="pasteImport()">📋 粘贴体重</button>
+      <button class="chip" onclick="exportBackup()">💾 导出备份</button>
+      <button class="chip" onclick="loadV4Preset()">↩︎ 恢复旧版预置记录（仅原作者用）</button>
+    </div>
+    <div class="note" id="importStatus" style="margin-top:8px"></div>
+    <div class="note" style="margin-top:6px">所有数据只保存在这台设备的浏览器里，换手机前请先「导出备份」。</div>
+  </div>
+  <div class="card note">
+    <b style="color:var(--text)">图示来源与授权</b><br>
+    • 动作示范插图：Everkinetic（Greg Priday 绘制，<a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">everkinetic/data</a>），CC BY-SA 4.0，已转为灰度 WebP。<br>
+    • 解剖底图：Wikimedia Commons「Muscular system.svg」（Termininja），CC BY-SA 3.0；逐肌高亮层改编自 <a href="https://github.com/wger-project/wger" target="_blank" rel="noopener">wger</a>，竖脊肌 / 三角肌后束 / 髂腰·内收肌为本应用补绘。<br>
+    • 标「近似」的示范图为发力轨迹相同的变式，器械或握法以文字为准。<br>
+    • 「沐上居家课程」动作清单参考 B 站 盗月社沐上 &amp; 闫帅奇《男性生活化减脂课程》，动作说明为本应用自写，不含课程画面或原文。<br>
+    • 热量按 MET（2024 Adult Compendium of Physical Activities）× 个人静息代谢估算，误差约 ±20–30%。
+  </div>
+</section>
+
+<!-- ================= 底部导航 ================= -->
+<nav class="nav"><div class="nav-in">
+  <button data-pg="today" class="on" onclick="go('today')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>今天</button>
+  <button data-pg="train" onclick="go('train')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>训练</button>
+  <button data-pg="lib" onclick="go('lib')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>动作库</button>
+  <button data-pg="me" onclick="go('me')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>我的</button>
+</div></nav>
+<button class="timer" id="restTimer" onclick="stopTimer()"></button>
+<div class="toast" id="toast"></div>
+
+<!-- ================= 面板 ================= -->
+<div class="sheet-bg" id="sheetBg" onclick="closeSheets()"></div>
+
+<div class="sheet full" id="exSheet">
+  <div class="sheet-head"><button class="iconbtn" onclick="closeSheets()">← 返回</button><button class="iconbtn" id="exPlanBtn" onclick="openPlanPicker()">＋ 加入计划</button></div>
+  <div class="ex-title" id="exTitle"></div><div class="ex-en" id="exEn"></div>
+  <div class="ex-tags" id="exTags"></div>
+  <div class="card" style="padding:12px">
+    <div class="row-between"><h3 style="margin:0" id="logTitle">今日记录</h3><div class="logsum" id="logSum"></div></div>
+    <div id="logRows"></div>
+    <div class="setin" id="logIn"></div>
+  </div>
+  <div class="stage"><div id="exStage"></div></div>
+  <div id="exApx"></div>
+  <div class="anat-box"><div><small>正面</small><div id="exF"></div></div><div><small>背面</small><div id="exB"></div></div></div>
+  <div class="legend"><span><i style="background:#e11d48"></i>主练</span><span><i style="background:#f59e0b"></i>协同</span></div>
+  <div class="card"><h3>怎么做</h3><div class="steps" id="exSteps"></div></div>
+  <div class="card"><h3>肌肉与起止点</h3><div class="mpills" id="exPills"></div><div class="minfo" id="exMInfo"></div></div>
+  <div class="card">
+    <div class="row-between"><h3 style="margin:0">分类</h3><button class="linkbtn" onclick="resetEdit()">恢复默认</button></div>
+    <div class="formgrid" style="margin-top:10px">
+      <label>器械<select class="field" id="edGear" onchange="saveEdit()"></select></label>
+      <label>动作模式<select class="field" id="edPat" onchange="saveEdit()"></select></label>
+      <label>部位<select class="field" id="edBody" onchange="saveEdit()"></select></label>
+      <label>难度<select class="field" id="edLvl" onchange="saveEdit()"></select></label>
+    </div>
+    <div class="note">修改后会影响这个动作在筛选里的归类，只保存在本机。</div>
+  </div>
+  <div class="credit" id="exCredit"></div>
 </div>
-<div class="mb" id="detailModal">
-  <div class="mc sheet">
-    <div class="mhead">
-      <div><h3 id="dtTitle" style="margin:0;font-size:1.06rem;color:#0f172a"></h3><div id="dtEn" style="font-size:.78rem;color:#1d4ed8;font-weight:700"></div><div id="dtSub" class="badges-row" style="font-size:.72rem;margin-top:3px"></div></div>
-      <button class="bsec" style="background:#e2e8f0;color:#0f172a" onclick="closeModal('detailModal')">关闭</button>
-    </div>
-    <div class="stage"><div id="dtStage"></div><img id="dtPhoto" class="real-photo" alt="健身房实拍"></div>
-    <div id="dtPhotoHint" class="pinfo" style="margin-bottom:7px"></div>
-    <div id="dtGuide" class="sbox-l"></div>
-    <div class="datlas">
-      <div class="acol"><small>正面 (Anterior)</small><div id="dtF"></div></div>
-      <div class="acol"><small>背面 (Posterior)</small><div id="dtB"></div></div>
-    </div>
-    <div class="leg"><span><i class="dot" style="background:#e11d48"></i>主练肌群</span><span><i class="dot" style="background:#f59e0b"></i>协同肌群</span><span style="color:#94a3b8">点下方按钮看起止点</span></div>
-    <div id="dtMBtns" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0"></div>
-    <div id="dtMCard" class="sbox-l" style="background:#fef2f2;border-color:#fecaca;color:#7f1d1d"></div>
-    <div style="text-align:right"><button class="bsec" style="background:#e2e8f0;color:#0f172a" onclick="document.getElementById('editBox').classList.toggle('open')">✏️ 调整分类</button></div>
-    <div class="editbox" id="editBox">
-      <div style="font-size:.72rem;color:#475569;margin-bottom:5px">修改这个动作在筛选里的归类（只保存在本机浏览器）：</div>
-      <div class="sel-row"><select id="edGear"></select><select id="edPat"></select></div>
-      <div class="sel-row"><select id="edBody"></select><select id="edLvl"></select></div>
-      <div style="display:flex;gap:6px;justify-content:flex-end"><button class="bsec" style="background:#e2e8f0;color:#0f172a" onclick="resetEdit()">恢复默认</button><button class="fbtn" style="flex:0 0 auto" onclick="saveEdit()">保存</button></div>
-    </div>
-    <div class="credit">解剖底图：Wikimedia Commons · Termininja（CC BY-SA 3.0），高亮层改编自 wger。</div>
-  </div>
+
+<div class="sheet" id="filterSheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>筛选</h2><span><button class="btn ghost" onclick="clearF()">清除</button><button class="btn pri" style="padding:8px 14px" onclick="closeSheets()">完成</button></span></div>
+  <div class="fsec"><div class="fh">器械</div><div class="wrapchips" id="fGear"></div></div>
+  <div class="fsec"><div class="fh"><span>目标肌群（点人体图）</span><label><input type="checkbox" id="incSec" onchange="setIncSec(this.checked)">含协同肌</label></div><div class="bodypick" id="fBody"></div><div class="wrapchips" id="fMus"></div></div>
+  <div class="fsec"><div class="fh">动作模式</div><div class="wrapchips" id="fPat"></div></div>
+  <div class="fsec"><div class="fh">类型</div><div class="wrapchips" id="fType"></div></div>
+  <div class="fsec"><div class="fh">难度</div><div class="wrapchips" id="fLvl"></div></div>
+  <div class="fsec"><div class="fh">来源</div><div class="wrapchips" id="fSrc"></div></div>
+  <div class="fsec"><div class="fh">列表缩略图</div><div class="seg" id="thumbSeg"><button data-v="demo" onclick="setThumb('demo')">动作示范</button><button data-v="anat" onclick="setThumb('anat')">肌肉图</button></div></div>
 </div>
-<div class="mb" id="summaryModal">
-  <div class="mc">
-    <div class="mhead"><h3 style="margin:0;font-size:1.02rem">🔥 本次训练双面肌肉热力图</h3><button class="bsec" onclick="closeModal('summaryModal')">关闭</button></div>
-    <div class="datlas modal-play" style="background:#f8fafc"><div class="acol"><small>正面 (Anterior)</small><div id="sumF"></div></div><div class="acol"><small>背面 (Posterior)</small><div id="sumB"></div></div></div>
-    <div class="leg" style="color:#cbd5e1"><span><i class="dot" style="background:#e11d48"></i>主练</span><span><i class="dot" style="background:#f59e0b"></i>协同</span></div>
-    <textarea id="summaryText" class="lbox" readonly></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="fbtn" onclick="copySave()">📋 复制总结并存档</button></div>
-  </div>
+
+<div class="sheet" id="planPicker">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>加入哪个计划？</h2><button class="btn ghost" onclick="closeSheets()">取消</button></div>
+  <div id="planPickList"></div>
+  <button class="btn block" onclick="newPlan(true)">＋ 新建计划并加入</button>
 </div>
-<div class="mb" id="addModal">
-  <div class="mc">
-    <h3 style="margin-top:0">➕ 添加自定义动作</h3>
-    <input type="text" id="newExName" class="sbox" placeholder="中文名称（如：单腿倒蹬）">
-    <input type="text" id="newExEn" class="sbox" placeholder="英文名称（如：Single-Leg Press）">
-    <div class="sel-row"><select id="newExGear"></select><select id="newExPat"></select></div>
-    <div class="sel-row"><select id="newExBody"></select><select id="newExLvl"></select></div>
-    <div style="font-size:.74rem;color:var(--muted);margin-bottom:4px">主练肌群（可多选）</div>
-    <div class="mchk" id="newExMus"></div>
-    <input type="text" id="newExSetup" class="sbox" placeholder="座椅调节 / 准备姿势">
-    <input type="text" id="newExTip" class="sbox" placeholder="操作步骤与要点">
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('addModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveNewEx()">保存</button></div>
+
+<div class="sheet" id="profSheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2 id="pfTitle">个人档案</h2><button class="btn ghost" id="pfCancel" onclick="closeSheets()">取消</button></div>
+  <div class="note" id="pfFirst" style="margin-bottom:12px">档案只保存在这台手机的浏览器里，家人各用自己的手机就各有一份。身高、出生年、体脂率越完整，热量估算越准。</div>
+  <div class="formgrid">
+    <label class="full">名字<input class="field" id="pfName" placeholder="请输入你的名字"></label>
+    <label>性别<select class="field" id="pfSex"><option value="m">男</option><option value="f">女</option></select></label>
+    <label>出生年<input class="field" type="number" inputmode="numeric" id="pfBirth" placeholder="1995"></label>
+    <label>身高 cm<input class="field" type="number" inputmode="decimal" id="pfHeight"></label>
+    <label>目标体重 kg<input class="field" type="number" inputmode="decimal" id="pfGoal" placeholder="可选"></label>
+    <label class="full" id="pfWeightRow">今天的体重 kg<input class="field" type="number" inputmode="decimal" id="pfWeight" placeholder="可选"></label>
   </div>
+  <button class="btn pri block" onclick="saveProfile()">保存档案</button>
 </div>
-<div class="mb" id="profModal">
-  <div class="mc">
-    <h3 style="margin-top:0" id="pfTitle"></h3>
-    <div id="pfFirst" style="font-size:.76rem;color:var(--muted);margin-bottom:8px;line-height:1.5">档案只保存在这台手机的浏览器里，家人各用自己的手机就各有一份。身高、出生年、体脂率越完整，热量估算越准。</div>
-    <input type="text" id="pfName" class="sbox" placeholder="请输入你的名字">
-    <div class="sel-row"><select id="pfSex"><option value="m">男</option><option value="f">女</option></select><input type="number" inputmode="numeric" id="pfBirth" class="sbox" style="margin:0" placeholder="出生年（如 1995）"></div>
-    <div class="sel-row"><input type="number" inputmode="decimal" id="pfHeight" class="sbox" style="margin:0" placeholder="身高 cm"><input type="number" inputmode="decimal" id="pfGoal" class="sbox" style="margin:0" placeholder="目标体重 kg（可选）"></div>
-    <div class="sel-row" id="pfWeightRow"><input type="number" inputmode="decimal" id="pfWeight" class="sbox" style="margin:0" placeholder="今天的体重 kg（可选）"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" id="pfCancel" onclick="closeModal('profModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveProfile()">保存档案</button></div>
+
+<div class="sheet" id="bodySheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>记录体成分</h2><button class="btn ghost" onclick="closeSheets()">取消</button></div>
+  <div class="note" style="margin-bottom:10px">只有体重必填，其余照着 InBody 或体脂秤的结果填，没有就留空。</div>
+  <div class="formgrid">
+    <label>日期<input class="field" type="date" id="bdDate"></label>
+    <label>体重 kg<input class="field" type="number" inputmode="decimal" step="0.1" id="bd_weight"></label>
+    <label>体脂率 %<input class="field" type="number" inputmode="decimal" step="0.1" id="bd_fat"></label>
+    <label>骨骼肌量 kg<input class="field" type="number" inputmode="decimal" step="0.1" id="bd_smm"></label>
+    <label>体脂肪量 kg<input class="field" type="number" inputmode="decimal" step="0.1" id="bd_fatkg"></label>
+    <label>内脏脂肪等级<input class="field" type="number" inputmode="numeric" id="bd_visc"></label>
+    <label>基础代谢 kcal<input class="field" type="number" inputmode="numeric" id="bd_bmr"></label>
+    <label>腰围 cm<input class="field" type="number" inputmode="decimal" step="0.1" id="bd_waist"></label>
+    <label class="full">备注<input class="field" id="bdNote" placeholder="如：InBody，空腹"></label>
   </div>
+  <button class="btn pri block" onclick="saveBody()">保存</button>
 </div>
-<div class="mb" id="bodyModal">
-  <div class="mc">
-    <h3 style="margin-top:0">🧬 记录体成分</h3>
-    <div style="font-size:.74rem;color:var(--muted);margin-bottom:8px">只有体重必填，其余照着 InBody 或体脂秤的结果填，没有就留空。</div>
-    <div class="bdgrid">
-      <label>日期<input type="date" id="bdDate"></label>
-      <label>体重 kg<input type="number" inputmode="decimal" step="0.1" id="bd_weight"></label>
-      <label>体脂率 %<input type="number" inputmode="decimal" step="0.1" id="bd_fat"></label>
-      <label>骨骼肌量 kg<input type="number" inputmode="decimal" step="0.1" id="bd_smm"></label>
-      <label>体脂肪量 kg<input type="number" inputmode="decimal" step="0.1" id="bd_fatkg"></label>
-      <label>内脏脂肪等级<input type="number" inputmode="numeric" id="bd_visc"></label>
-      <label>基础代谢 kcal<input type="number" inputmode="numeric" id="bd_bmr"></label>
-      <label>腰围 cm<input type="number" inputmode="decimal" step="0.1" id="bd_waist"></label>
-    </div>
-    <input type="text" id="bdNote" class="sbox" placeholder="备注（如：InBody 早大体育馆，空腹）">
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('bodyModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveBody()">保存</button></div>
+
+<div class="sheet" id="goalSheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>体重目标</h2><button class="btn ghost" onclick="closeSheets()">取消</button></div>
+  <div class="formgrid">
+    <label>起点 kg<input class="field" type="number" step="0.1" id="startWeightInput"></label>
+    <label>目标 kg<input class="field" type="number" step="0.1" id="targetWeightInput"></label>
   </div>
+  <button class="btn pri block" onclick="saveGoal()">保存</button>
 </div>
-<div class="mb" id="goalModal">
-  <div class="mc">
-    <h3 style="margin-top:0">🎯 设定阶段体重目标</h3>
-    <label style="font-size:.78rem;color:var(--muted)">阶段起点体重 (kg)</label>
-    <input type="number" step="0.1" id="startWeightInput" class="sbox" placeholder="如 103.0">
-    <label style="font-size:.78rem;color:var(--muted)">阶段目标体重 (kg)</label>
-    <input type="number" step="0.1" id="targetWeightInput" class="sbox" placeholder="如 82.0">
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="bsec" onclick="closeModal('goalModal')">取消</button><button class="fbtn" style="flex:0 0 auto" onclick="saveGoal()">更新</button></div>
+
+<div class="sheet" id="summarySheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>训练总结</h2><button class="btn ghost" onclick="closeSheets()">关闭</button></div>
+  <div class="anat-box"><div><small>正面</small><div id="sumF"></div></div><div><small>背面</small><div id="sumB"></div></div></div>
+  <label class="small muted" style="font-weight:600">平均心率（可选）<input class="field" type="number" inputmode="numeric" id="avgHeartRate" placeholder="bpm" oninput="buildSummary()" style="margin:4px 0 10px"></label>
+  <textarea class="field" id="summaryText" rows="10" style="resize:vertical"></textarea>
+  <button class="btn pri block" style="margin-top:10px" onclick="copySave()">复制并存档</button>
+</div>
+
+<div class="sheet" id="addSheet">
+  <div class="grab"></div>
+  <div class="sheet-head"><h2>新增自定义动作</h2><button class="btn ghost" onclick="closeSheets()">取消</button></div>
+  <div class="formgrid">
+    <label class="full">中文名称<input class="field" id="newExName" placeholder="如：单腿倒蹬"></label>
+    <label class="full">英文名称<input class="field" id="newExEn" placeholder="可选"></label>
+    <label>器械<select class="field" id="newExGear"></select></label>
+    <label>动作模式<select class="field" id="newExPat"></select></label>
+    <label>部位<select class="field" id="newExBody"></select></label>
+    <label>难度<select class="field" id="newExLvl"></select></label>
   </div>
+  <div class="small muted" style="font-weight:600;margin-bottom:6px">主练肌群（可多选）</div>
+  <div class="mchk" id="newExMus"></div>
+  <div class="formgrid">
+    <label class="full">准备 / 调座<input class="field" id="newExSetup"></label>
+    <label class="full">操作要点<input class="field" id="newExTip"></label>
+  </div>
+  <button class="btn pri block" onclick="saveNewEx()">保存</button>
 </div>
-<script>
-var MI = {
-  chest:{zh:'胸大肌 / 胸小肌',en:'Pectoralis major & minor',v:'front',o:'锁骨内侧半、胸骨、第1-6肋软骨',i:'肱骨大结节嵴',a:'肩水平内收与前屈，推胸和夹胸主发力肌。',c:'避免耸肩或含胸让前束抢力。',p:[[88,69],[54,82]]},
-  lats:{zh:'背阔肌',en:'Latissimus dorsi',v:'back',o:'T7-L5棘突、胸腰筋膜、髂嵴',i:'肱骨小结节嵴',a:'肩内收、后伸、内旋，下拉/划船把大臂拉向腰侧。',c:'避免仰身甩腰、只靠二头猛拽。',p:[[82,140],[55,94]]},
-  traps:{zh:'斜方肌 / 菱形肌',en:'Trapezius & Rhomboids',v:'back',o:'枕骨隆突与颈胸椎棘突',i:'锁骨外侧端、肩峰、肩胛冈',a:'中下束后缩下沉肩胛骨，对抗圆肩驼背。',c:'避免上束耸肩导致脖子发紧。',p:[[90,52],[56,66]]},
-  lowerback:{zh:'竖脊肌 / 下背',en:'Erector spinae',v:'back',o:'骶骨背面与髂嵴后部',i:'肋骨角与上位椎骨横突',a:'伸展脊柱维持刚性，硬拉和伸背时保护腰椎。',c:'顶起时勿过度反弓腰椎。',p:[[82,148],[81,108]]},
-  'front-delt':{zh:'三角肌前中束',en:'Anterior & Lateral deltoid',v:'front',o:'锁骨外侧1/3与肩峰',i:'肱骨三角肌粗隆',a:'肩前屈与外展，推举和侧平举主引擎。',c:'宁轻勿重，避免耸肩借力。',p:[[54,66],[41,96]]},
-  'rear-delt':{zh:'三角肌后束 / 肩袖',en:'Posterior deltoid & Cuff',v:'back',o:'肩胛冈下缘',i:'肱骨三角肌粗隆',a:'肩水平外展与外旋，拉开圆肩稳住肩关节。',c:'勿夹腰借背阔肌或耸肩甩动。',p:[[64,74],[42,96]]},
-  serratus:{zh:'前锯肌',en:'Serratus anterior',v:'front',o:'第1-8/9肋骨外侧面',i:'肩胛骨内侧缘',a:'前引上回旋肩胛骨，推举顶端再多送2cm激活。',c:'勿用耸肩代替向上送出。',p:[[63,116],[56,100]]},
-  biceps:{zh:'肱二头肌',en:'Biceps brachii',v:'front',o:'长头盂上结节 / 短头喙突',i:'桡骨粗隆',a:'屈肘并旋后前臂（掌心朝上）。',c:'避免甩腰借力或大臂前摆。',p:[[48,96],[39,131]]},
-  triceps:{zh:'肱三头肌',en:'Triceps brachii',v:'back',o:'盂下结节与肱骨背面',i:'尺骨鹰嘴',a:'伸直肘关节，负责推举锁定发力。',c:'大臂紧贴躯干不前后晃。',p:[[48,98],[39,133]]},
-  quads:{zh:'股四头肌',en:'Quadriceps femoris',v:'front',o:'髂前下棘与股骨体前外侧',i:'经髌腱止于胫骨粗隆',a:'强力伸膝并离心吸收下蹲冲击。',c:'防膝内扣或重心偏脚尖抬跟。',p:[[72,174],[72,238]]},
-  hams:{zh:'腘绳肌',en:'Hamstrings',v:'back',o:'坐骨结节与股骨粗线',i:'胫骨与腓骨上端',a:'屈膝并协同伸髋，稳住膝后侧。',c:'弯举时臀紧贴座垫勿翘臀。',p:[[72,186],[70,242]]},
-  glutes:{zh:'臀大肌 / 臀中小肌',en:'Gluteus maximus & medius',v:'back',o:'髂骨翼外侧面与骶骨',i:'臀肌粗隆与股骨大转子',a:'强力伸髋（臀大）与外展防膝内扣（臀中小）。',c:'用夹臀伸髋而非拱腰顶起。',p:[[68,154],[84,180]]},
-  hip:{zh:'髂腰肌 / 内收肌',en:'Iliopsoas & Adductors',v:'front',o:'腰椎体、髂窝、耻骨',i:'股骨小转子与股骨内侧',a:'主动屈髋并稳定骨盆内侧。',c:'拉腿时腰椎勿离垫拱起。',p:[[74,150],[82,190]]},
-  calves:{zh:'小腿三头肌 / 跟腱',en:'Gastrocnemius & Soleus',v:'back',o:'股骨内外上髁与胫腓骨后侧',i:'经跟腱止于跟骨结节',a:'跖屈脚踝，提踵或松解改善足背屈。',c:'拉伸时勿锁死膝盖或外翻脚踝。',p:[[71,254],[72,312]]},
-  core:{zh:'核心腹肌群',en:'Rectus & Obliques',v:'front',o:'耻骨联合与髂嵴',i:'剑突与第5-7肋软骨',a:'维持腹内压刚性，抗伸展与抗旋转护腰。',c:'卷腹/举腿勿用惯性甩腰。',p:[[84,163],[84,104]]}
-};
-var ANAT={"chest":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 496.7,400.5 c -1.6,1.5 -1.1,3.9 -1.4,5.8 -0.4,2.4 -0.8,4.8 -0.1,7.1 0.8,11.4 4.2,10.2 8.2,10.9 12.3,2.2 15.2,0.3 22.1,-2.3 3.6,-1.4 6.4,-3.7 9.3,-6.7 -3.8,-5.6 -5.1,-9.5 -8.8,-13.4 -3.7,-4 -7.6,-9.5 -13.1,-10.1 -5.4,-0.6 -13.1,6.8 -14.6,7 -0.7,0.3 -1.2,1 -1.6,1.6 z\"/><path d=\"m 492.2,400 c 1.6,1.5 1.1,3.9 1.4,5.8 0.4,2.4 0.8,4.8 0.1,7.1 -0.8,11.4 -4.2,10.2 -8.2,10.9 -12.3,2.2 -15.2,0.3 -22.1,-2.3 -3.6,-1.4 -6.4,-3.7 -9.3,-6.7 3.8,-5.6 5.1,-9.5 8.8,-13.4 3.7,-4 7.6,-9.5 13.1,-10.1 5.4,-0.6 13.1,6.8 14.6,7 0.7,0.3 1.2,1 1.6,1.6 z\"/></g>"},"front-delt":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 518.7,391.3 c -1.7,1.7 4.1,4.9 6,7.4 2.1,2.9 3.8,6.1 6,9 3.1,4.1 7.9,10.9 10.1,11.8 2.2,0.9 2.6,1.7 2.1,-0.8 -0,-4.1 0.5,-10.4 -0.3,-15.8 -0.9,-5.6 -4.2,-10 -8.7,-12.1 -4.6,-2.2 -15.1,0.3 -15.3,0.6 z\"/><path d=\"m 469.9,392.4 c 1.7,1.7 -4.1,4.9 -6,7.4 -2.1,2.9 -3.8,6.1 -6,9 -3.1,4.1 -7.9,10.9 -10.1,11.8 -2.2,0.9 -2.6,1.7 -2.1,-0.8 0,-4.1 -0.5,-10.4 0.3,-15.8 0.9,-5.6 4.2,-10 8.7,-12.1 4.6,-2.2 15.1,0.3 15.3,0.6 z\"/></g>"},"serratus":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 517.8,424.2 c -0.5,0.8 2.9,1 2.7,1.9 -0.2,0.9 -2.5,2.4 -2.6,3.6 -0,1.2 2.4,-0.1 2.5,1.1 0,1.2 -3.7,6.1 -3.7,7.1 0.1,1.5 4.7,0.5 4.6,2.2 -0.1,1.8 -3.5,5.1 -3.4,6.8 0.1,1.7 1.9,0.8 2.6,1.8 0.4,0.6 -0.5,3.5 0.3,3.8 2.7,-4.8 7.4,-10.4 6.9,-12.7 -0.2,-2.2 1.6,-16.1 -0.9,-18.6 -2.1,0.4 -6,1.9 -9,2.9 z\"/><path d=\"m 468.1,428.2 c 0.5,0.8 -4.1,1.1 -3.9,2 0.2,0.9 3,3.5 3,4.6 0,1.2 -3.7,-0.4 -3.7,0.8 -0,1.2 4.4,7 4.3,7.9 -0.1,1.5 -3.3,-3 -3.2,-1.2 0.1,1.8 2.4,5.8 2.4,7.4 -0.1,1.7 -0.8,0.2 -1.6,1.2 -0.4,0.6 0.5,3.5 -0.3,3.8 -2.7,-4.8 -7.4,-10.4 -6.9,-12.7 0.2,-2.2 -1.6,-16.1 0.9,-18.6 1.7,0.7 6,3.8 9,4.7 z\"/></g>"},"biceps":{"v":"front","s":"<g transform=\"translate(-395.71431,-323.50506)\"><path d=\"m 531.5,419.3 c -1.7,1.7 -1.4,8.1 -1,12.1 0.5,4.9 1.5,9.9 4,14.1 1.9,3.2 5.9,6.8 8.1,7.7 2.2,0.9 3.5,-6.8 3,-9.3 -0,-4.1 0.1,-8.6 -0.7,-14 -0.9,-5.6 -2.9,-8.1 -5.8,-10.8 -1.9,-1.7 -6.1,-3 -7.6,0.2 z\"/><path d=\"m 456.7,420.4 c 1.7,1.7 1.4,8.1 1,12.1 -0.5,4.9 -1.5,9.9 -4,14.1 -1.9,3.2 -5.9,6.8 -8.1,7.7 -2.2,0.9 -3.5,-6.8 -3,-9.3 0,-4.1 -0.1,-8.6 0.7,-14 0.9,-5.6 2.9,-8.1 5.8,-10.8 1.9,-1.7 6.1,-3 7.6,0.2 z\"/></g><g transform=\"translate(-395.71431,-316.50506)\"><g><path d=\"m 444.7,445.1 c -4.9,-3.6 -4.9,-6.7 -4.2,-12 0.7,-5.5 0,-6 3,-10.6 4.3,-6.8 -1.9,-1.3 1.3,22.6 z\"/><path d=\"m 447.7,445.3 c 4.9,-3.6 8.4,-5.3 8.5,-10.3 0.1,-5.5 1,-6.1 0.2,-11.5 -1.2,-8 2.5,8.1 -8.7,21.8 z\"/></g><g transform=\"matrix(-1,0,0,1,987.71404,-0.61367048)\"><path d=\"m 444.7,445.1 c -4.9,-3.6 -4.9,-6.7 -4.2,-12 0.7,-5.5 0,-6 3,-10.6 4.3,-6.8 -1.9,-1.3 1.3,22.6 z\"/><path d=\"m 447.7,445.3 c 4.9,-3.6 8.4,-5.3 8.5,-10.3 0.1,-5.5 1,-6.1 0.2,-11.5 -1.2,-8 2.5,8.1 -8.7,21.8 z\"/></g></g>"},"core":{"v":"front","s":"<g transform=\"translate(-395.71431,-316.50506)\"><path d=\"m 498.4,434.6 c -1.6,1.5 -0.1,4 -0.2,6 -0.1,2.6 -0,5.1 -0.1,7.7 -0.1,4.5 -0.2,9 -0.4,13.5 -0.2,5.5 0.2,9.9 -0.6,16.4 -1,8.6 -1.3,19.7 -0.5,20.1 1.6,0.9 5.6,-3 7.5,-5.5 1.5,-1.9 1.5,-0.7 2.8,-6.8 0.9,-4.2 1.4,-9.3 1.7,-9.7 0.6,-1.1 0.9,-4.8 1.4,-9.4 0.4,-4.3 0.3,-7 0.2,-10.5 -0.1,-6 0,-15.6 -0.9,-18 -0.1,-3.2 -1.1,-3.6 -3.3,-5.2 -2.6,-0.6 -6.1,-0.6 -7.6,1.4 z\"/><path d=\"m 490.2,434.5 c 1.6,1.5 0.1,4 0.2,6 0.1,2.6 0,5.1 0.1,7.7 0.1,4.5 0.2,9 0.4,13.5 0.2,5.5 -0.2,9.9 0.6,16.4 1,8.6 1.3,19.7 0.5,20.1 -1.6,0.9 -5.6,-3 -7.5,-5.5 -1.5,-1.9 -1.5,-0.7 -2.8,-6.8 -0.9,-4.2 -1.4,-9.3 -1.7,-9.7 -0.6,-1.1 -0.9,-4.8 -1.4,-9.4 -0.4,-4.3 -0.3,-7 -0.2,-10.5 0.1,-6 -0,-15.6 0.9,-18 0.1,-3.2 1.1,-3.6 3.3,-5.2 2.6,-0.6 6.1,-0.6 7.6,1.4 z\"/></g><g transform=\"translate(-395.71431,-316.50506)\"><path d=\"m 463.3,436.8 c -1.7,1.7 1.9,-0.9 2.1,15.6 0.1,16.4 -1.5,1.5 1.9,19.4 1.3,6.8 14.5,23.1 16,20.7 1.5,-2.4 -3.5,-13 -4.1,-19.7 -0.8,-7.5 0.3,-15 0.1,-22.5 -0.2,-6.2 0.2,-15.2 -1,-18.7 -1.6,-4.5 -14.7,4.9 -14.9,5.2 z\"/><path d=\"m 526.3,436.8 c 1.7,1.7 -1.9,-0.9 -2.1,15.6 -0.1,16.4 1.5,1.5 -1.9,19.4 -1.3,6.8 -14.5,23.1 -16,20.7 -1.5,-2.4 3.5,-13 4.1,-19.7 0.8,-7.5 -0.3,-15 -0.1,-22.5 0.2,-6.2 -0.2,-15.2 1,-18.7 1.6,-4.5 14.7,4.9 14.9,5.2 z\"/></g>"},"quads":{"v":"front","s":"<g transform=\"translate(-395.71431,-316.50506)\"><path d=\"m 520.2,502 c -1.7,1.7 -9,17 -11,26.4 -2,9.7 -5.1,23.1 -4.5,30.8 0.2,2.3 1.7,5.1 3.8,6.5 4,2.6 11.6,-3.8 13,-6.2 1.5,-2.4 3,-8.4 4.1,-12.7 2,-7.4 5.4,-17.1 4.6,-22.5 -3.9,-2.6 -5.4,-3.5 -6.6,-7 -1.6,-4.5 -3.3,-15.6 -3.5,-15.3 z\"/><path d=\"m 469.8,501.4 c 1.7,1.7 9,17 11,26.4 2,9.7 5.1,23.1 4.5,30.8 -0.2,2.3 -1.7,5.1 -3.8,6.5 -4,2.6 -11.6,-3.8 -13,-6.2 -1.5,-2.4 -3,-8.4 -4.1,-12.7 -2,-7.4 -5.4,-17.1 -4.6,-22.5 3.9,-2.6 5.4,-3.5 6.6,-7 1.6,-4.5 3.3,-15.6 3.5,-15.3 z\"/></g>"},"hip":{"v":"front","s":"<path d=\"M98,186 L92,180 L86,183 L85,196 L88,212 L92,226 L96,232 L98,214Z M102,186 L108,180 L114,183 L115,196 L112,212 L108,226 L104,232 L102,214Z\"/><path d=\"M79,166 L86,170 L92,178 L88,183 L84,183 L80,176Z M121,166 L114,170 L108,178 L112,183 L116,183 L120,176Z\"/>"},"triceps":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71932)\"><path d=\"m 191.6,438.9 c -0.4,2.4 -0.6,10.7 0.1,13 3.8,9.1 3.6,11.2 7.1,12.9 6.1,2.9 4.8,1.1 6.9,0.2 2.1,-0.9 4.7,-2.8 4.4,-5.1 -0.9,-7.2 1,-14.3 -1.1,-20.9 -16.5,-16.8 -16,-10.2 -17.5,-0.1 z\"/><path d=\"m 116.9,439.1 c 0.4,2.4 0.6,10.7 -0.1,13 -3.8,9.1 -3.6,11.2 -7.1,12.9 -6.1,2.9 -4.8,1.1 -6.9,0.2 -2.1,-0.9 -4.7,-2.8 -4.4,-5.1 0.9,-7.2 -1,-14.3 1.1,-20.9 16.5,-16.8 16,-10.2 17.5,-0.1 z\"/></g>"},"traps":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 133.9,415.1 c 3.8,9.1 4.9,25.5 14.8,36.3 -0,-4 1.6,-25.6 1.5,-26.5 -0.9,-7.2 0.6,-37.7 -1.4,-44.3 -2.7,-2.8 -1.1,-1.7 -2.2,-0.1 -6.9,10.1 -15.1,15.5 -25.8,19.5 6.1,3.5 10.8,8.1 13.1,15.2 z\"/><path d=\"m 176.1,415.3 c -3.8,9.1 -4.9,25.5 -14.8,36.3 0,-4 -1.6,-25.6 -1.5,-26.5 0.9,-7.2 -0.6,-37.7 1.4,-44.3 2.7,-2.8 1.1,-1.7 2.2,-0.1 6.9,10.1 15.1,15.5 25.8,19.5 -6.1,3.5 -10.8,8.1 -13.1,15.2 z\"/></g>"},"lats":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 118.3,433.2 c -1.7,1.7 -0.4,16.1 0.1,25.4 0.5,7.9 5.4,13.6 8.4,16.9 2.6,2.9 4.2,4.9 6,8 6.3,-7 11.7,-13.4 14.5,-25.4 1.5,-8.1 -1.3,-9.5 -9.2,-22.9 -6.8,0.6 -8.4,1.7 -13.1,0.5 -4.7,-1.2 -4,-2.7 -6.7,-2.4 z\"/><path d=\"m 190.3,433.7 c 1.7,1.7 0.4,16.1 -0.1,25.4 -0.5,7.9 -5.4,13.6 -8.4,16.9 -2.6,2.9 -4.2,4.9 -6,8 -6.3,-7 -11.7,-13.4 -14.5,-25.4 -1.5,-8.1 1.3,-9.5 9.2,-22.9 6.8,0.6 8.4,1.7 13.1,0.5 4.7,-1.2 4,-2.7 6.7,-2.4 z\"/></g>"},"glutes":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 164,497.1 c -1.6,1.5 -1.6,4.1 -2.3,6.2 -1.1,3 -2.1,5.9 -3.1,8.9 -0.9,2.7 -2.8,5.5 -2.9,8 -0.1,7 5.4,9.3 8.7,12.2 3.3,2.9 6.9,5.5 9.3,7.8 2.4,2.3 6.1,4.3 9.3,7.7 2.3,2.4 4.8,5.1 5.2,9.6 0.5,6.3 -1.4,15 -0.9,14.4 3.3,-4.2 5.8,-31.2 4.1,-40.6 -0.6,-3.4 -0.6,-9.7 -2.3,-14.1 -2.4,-6.2 -6.5,-11.7 -10.9,-16.5 -2.8,-3.1 -7.7,-6.1 -9.9,-7.7 -2.6,-0.6 -2.7,2 -4.2,4.1 z\"/><path d=\"m 144.1,497.6 c 1.6,1.5 1.6,4.1 2.3,6.2 1.1,3 2.1,5.9 3.1,8.9 0.9,2.7 2.8,5.5 2.9,8 0.1,7 -5.4,9.3 -8.7,12.2 -3.3,2.9 -6.9,5.5 -9.3,7.8 -2.4,2.3 -6.1,4.3 -9.3,7.7 -2.3,2.4 -4.8,5.1 -5.2,9.6 -0.5,6.3 1.4,15 0.9,14.4 -3.3,-4.2 -5.8,-31.2 -4.1,-40.6 0.6,-3.4 0.6,-9.7 2.3,-14.1 2.4,-6.2 6.5,-11.7 10.9,-16.5 2.8,-3.1 7.7,-6.1 9.9,-7.7 2.6,-0.6 2.7,2 4.2,4.1 z\"/></g>"},"hams":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 130.5,546.7 c -1.7,1.7 -0.7,16.6 -1.1,25.9 -0.6,10.4 0.2,12.7 -1,20.9 -0.3,2.3 -0.3,10.2 -0.3,13.6 -0.1,4.8 2.4,-0.5 3.8,-2.9 1.5,-2.4 2.7,-7.3 3.4,-11.2 1.3,-7.3 1.1,-14.7 1.2,-22.1 0,-8 0.2,-20.6 -1,-24 -1.6,-4.5 -4.7,-0.4 -4.9,-0.1 z\"/><path d=\"m 178.3,546.6 c 1.7,1.7 0.7,16.6 1.1,25.9 0.6,10.4 -0.2,12.7 1,20.9 0.3,2.3 0.3,10.2 0.3,13.6 0.1,4.8 -2.4,-0.5 -3.8,-2.9 -1.5,-2.4 -2.7,-7.3 -3.4,-11.2 -1.3,-7.3 -1.1,-14.7 -1.2,-22.1 -0,-8 -0.2,-20.6 1,-24 1.6,-4.5 4.7,-0.4 4.9,-0.1 z\"/></g>"},"calves":{"v":"back","s":"<g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 157.8,628.1 c 0.2,4.5 0.6,11.7 1.9,17.3 0.8,3.7 2.4,5.1 3.7,10.6 2.1,8.9 -0.8,29.2 0,29.6 1.6,0.9 1.8,-0.3 2.4,-0.9 4.2,-4.6 2.7,-12.3 5,-18.1 2.6,-6.7 5,-6.4 9.9,-19.1 0.4,-4.3 2.3,-10.6 2.5,-16.1 0.1,-4.4 -0.2,-10.8 -1.2,-13.2 -0.1,-3.2 -7.2,-17 -9.3,-18.6 -2.6,-0.6 -5.1,-3.7 -6.6,-1.6 -3.4,1.5 -3.4,1.7 -4.7,4 -2.3,4.2 -0.9,14.4 -3.7,26 z\"/><path d=\"m 151.4,628.6 c -0.2,4.5 -0.6,11.7 -1.9,17.3 -0.8,3.7 -2.4,5.1 -3.7,10.6 -2.1,8.9 0.8,29.2 -0,29.6 -1.6,0.9 -1.8,-0.3 -2.4,-0.9 -4.2,-4.6 -2.7,-12.3 -5,-18.1 -2.6,-6.7 -5,-6.4 -9.9,-19.1 -0.4,-4.3 -2.3,-10.6 -2.5,-16.1 -0.1,-4.4 0.2,-10.8 1.2,-13.2 0.1,-3.2 7.2,-17 9.3,-18.6 2.6,-0.6 5.1,-3.7 6.6,-1.6 3.4,1.5 3.4,1.7 4.7,4 2.3,4.2 0.9,14.4 3.7,26 z\"/></g><g transform=\"translate(-54.28571,-335.71492)\"><path d=\"m 138.6,667.8 c 1.9,6.1 2.4,13.7 2.9,19.7 -1.9,-6.1 -5.6,-11.8 -7.5,-18 -1.7,-6.9 -4,-15.3 -5.8,-22.2 3.2,7 6.5,15.4 10.4,20.4 z\"/><path d=\"m 170.4,667.8 c -1.9,6.1 -2.4,13.7 -2.9,19.7 1.9,-6.1 5.6,-11.8 7.5,-18 1.7,-6.9 4,-15.3 5.8,-22.2 -3.2,7 -6.5,15.4 -10.4,20.4 z\"/></g>"},"rear-delt":{"v":"back","s":"<path d=\"M47,72 L54,69 L61,72 L65,79 L63,88 L58,95 L52,98 L48,92 L46,83Z M153,72 L146,69 L139,72 L135,79 L137,88 L142,95 L148,98 L152,92 L154,83Z\"/>"},"lowerback":{"v":"back","s":"<path d=\"M97,104 L92,112 L89,125 L88,140 L89,155 L92,166 L98,170 L99,150 L99,125Z M103,104 L108,112 L111,125 L112,140 L111,155 L108,166 L102,170 L101,150 L101,125Z\"/>"}};
-var DEMO={"w3":["bridging",1,"Bridging"],"a1":["leg-press",0,"Leg Press"],"a2":["pile-squat-with-dumbbell",0,"Pile Squat with Dumbbell"],"a3":["rear-lunges-with-dumbbell",1,"Rear Lunges with Dumbbell"],"a4":["leg-extensions",1,"Leg Extensions"],"a5":["seated-leg-curl",1,"Seated Leg Curl"],"a5b":["lying-leg-curl-machine",1,"Lying Leg Curl Machine"],"a6":["thigh-abductor",1,"Thigh Abductor"],"a8":["hyperextensions",0,"Hyperextensions"],"a8b":["hyperextensions",1,"Hyperextensions"],"b1":["machine-bench-press",1,"Machine Bench Press"],"b2":["wide-grip-lat-pull-down",1,"Wide Grip Lat Pull Down"],"b3":["butterfly-machine",1,"Butterfly Machine"],"b4":["lying-rear-lateral-raise",0,"Lying Rear Lateral Raise"],"b5":["seated-cable-rows",0,"Seated Cable Rows"],"b6":["seated-cable-rows",0,"Seated Cable Rows"],"b7":["pull-ups",0,"Pull Ups"],"b8":["chest-dips",0,"Chest Dips"],"b9":["dumbbell-shoulder-press",0,"Dumbbell Shoulder Press"],"b11":["lateral-dumbbell-raises",1,"Lateral Dumbbell Raises"],"b12":["alternating-bicep-curl-with-dumbbell",1,"Alternating Bicep Curl With Dumbbell"],"b13":["triceps-pushdown-with-rope-and-cable",1,"Triceps Pushdown with Rope and Cable"],"ex1":["rear-deltoid-row-dumbbell",0,"Rear Deltoid Row Dumbbell"],"ex2":["barbell-dead-lifts",1,"Barbell Dead Lifts"],"m1":["leg-press",1,"Leg Press"],"m2":["hack-squat-machine",1,"Hack Squat Machine"],"m4":["smith-machine-squats",1,"Smith Machine Squats"],"m5":["incline-chest-press",1,"Incline Chest Press"],"m6":["seated-shoulder-press-machine",1,"Seated Shoulder Press Machine"],"m7":["t-bar-rows",0,"T-Bar Rows"],"m8":["seated-calf-raise-using-machine",1,"Seated Calf Raise using Machine"],"m9":["seated-ab-crunch-with-cable",0,"Seated Ab Crunch with Cable"],"m10":["preacher-curl-with-machine",1,"Preacher Curl with Machine"],"m11":["one-legged-cable-kickback",0,"One Legged Cable Kickback"],"m12":["barbell-squat",1,"Barbell Squat"],"m13":["bench-press",1,"Bench Press"],"m14":["dumbbell-incline-bench-press",1,"Dumbbell Incline Bench Press"],"m15":["romanian-dead-lift",1,"Romanian Dead Lift"],"m16":["ez-bar-curl-with-barbell",1,"EZ Bar Curl with Barbell"],"m17":["cable-crossover",1,"Cable Crossover"],"m18":["straight-arm-push-down",1,"Straight Arm Push Down"],"m21":["push-ups",1,"Push Ups"],"m22":["body-row",0,"Body Row"],"m23":["ab-rollout-on-knees-with-barbell",0,"Ab Rollout on Knees with Barbell"],"m24":["step-ups-with-dumbbells",0,"Step Ups with Dumbbells"]};
-var TAGS={"w1":["small","热身·拉伸","入门"],"w2":["small","热身·拉伸","入门"],"w3":["small","热身·拉伸","入门"],"a1":["machine","蹲","入门"],"a2":["dumbbell","蹲","入门"],"a3":["dumbbell","单腿·弓步","入门"],"a4":["machine","孤立·下肢","入门"],"a5":["machine","孤立·下肢","入门"],"a5b":["machine","孤立·下肢","入门"],"a6":["machine","孤立·下肢","入门"],"a7":["none","核心","入门"],"a8":["machine","髋铰链","入门"],"a8b":["rack","髋铰链","入门"],"a9":["cardio","有氧","入门"],"a10":["cardio","有氧","入门"],"wb1":["none","热身·拉伸","入门"],"wb2":["small","热身·拉伸","入门"],"b1":["machine","推·水平","入门"],"b2":["machine","拉·垂直","入门"],"b3":["machine","孤立·上肢","入门"],"b4":["machine","孤立·上肢","入门"],"b5":["machine","拉·水平","入门"],"b6":["cable","拉·水平","入门"],"b7":["machine","拉·垂直","入门"],"b8":["machine","推·垂直","入门"],"b9":["dumbbell","推·垂直","进阶"],"b10":["cable","拉·水平","入门"],"b11":["dumbbell","孤立·上肢","入门"],"b12":["dumbbell","孤立·上肢","入门"],"b13":["cable","孤立·上肢","入门"],"ex1":["dumbbell","拉·水平","入门"],"ex2":["barbell","髋铰链","进阶"],"ex3":["cable","核心","入门"],"ex4":["dumbbell","核心","入门"],"ex5":["small","孤立·上肢","入门"],"m1":["machine","蹲","入门"],"m2":["machine","蹲","进阶"],"m3":["machine","髋铰链","入门"],"m4":["barbell","蹲","入门"],"m5":["machine","推·水平","入门"],"m6":["machine","推·垂直","入门"],"m7":["machine","拉·水平","入门"],"m8":["machine","孤立·下肢","入门"],"m9":["machine","核心","入门"],"m10":["machine","孤立·上肢","入门"],"m11":["machine","孤立·下肢","入门"],"m12":["barbell","蹲","进阶"],"m13":["barbell","推·水平","进阶"],"m14":["dumbbell","推·水平","入门"],"m15":["barbell","髋铰链","进阶"],"m16":["barbell","孤立·上肢","入门"],"m17":["cable","孤立·上肢","入门"],"m18":["cable","孤立·上肢","入门"],"m19":["dumbbell","髋铰链","进阶"],"m20":["rack","核心","入门"],"m21":["none","推·水平","入门"],"m22":["rack","拉·水平","入门"],"m23":["small","核心","进阶"],"m24":["rack","单腿·弓步","入门"],"m25":["small","有氧","进阶"],"m26":["cardio","有氧","入门"],"m27":["cardio","有氧","入门"],"m28":["cardio","有氧","入门"]};
-// ================= v5 分类体系 =================
-var GEAR = [['none','徒手自重'],['dumbbell','哑铃·壶铃'],['barbell','杠铃·史密斯'],['machine','固定器械'],['cable','绳索·龙门架'],['rack','凳·架·TRX·跳箱'],['small','弹力带·小工具'],['cardio','有氧器械']];
-var GEAR_ZH = {}; GEAR.forEach(function(g){GEAR_ZH[g[0]]=g[1];});
-var PATTERNS = ['推·水平','推·垂直','拉·水平','拉·垂直','蹲','髋铰链','单腿·弓步','孤立·上肢','孤立·下肢','核心','有氧','热身·拉伸','呼吸'];
-var REGIONS = ['上肢','下肢','核心','全身'];
-var BODIES = ['胸','背','肩臂','下肢','核心','全身'];
-var LEVELS = ['入门','进阶'];
-var TYPES = ['力量','有氧','热身·拉伸','呼吸'];
-var SRCS = [['photo','早大实拍确认'],['addon','中高端馆标配'],['rehab','热身/自由重量'],['home','沐上居家课程']];
-var MUS = ['chest','front-delt','rear-delt','traps','lats','lowerback','biceps','triceps','serratus','core','glutes','quads','hams','hip','calves'];
-var MSHORT = {chest:'胸大肌','front-delt':'三角肌前中束','rear-delt':'三角肌后束',traps:'斜方·菱形',lats:'背阔肌',lowerback:'竖脊肌',biceps:'肱二头',triceps:'肱三头',serratus:'前锯肌',core:'腹肌群',glutes:'臀肌',quads:'股四头',hams:'腘绳肌',hip:'髂腰·内收',calves:'小腿'};
-var EQUIP2GEAR = {'固定插片器械':'machine','挂片器械':'machine','龙门架绳索':'cable','杠铃/史密斯':'barbell','哑铃/壶铃':'dumbbell','有氧器械':'cardio','自重/功能性':'none'};
-var GEAR2EQUIP = {none:'自重/功能性',dumbbell:'哑铃/壶铃',barbell:'杠铃/史密斯',machine:'固定插片器械',cable:'龙门架绳索',rack:'自重/功能性',small:'自重/功能性',cardio:'有氧器械'};
 
-function regionOf(body){ return (body==='胸'||body==='背'||body==='肩臂') ? '上肢' : (REGIONS.indexOf(body)>=0 ? body : '全身'); }
-function typeOf(e){ return e.pat==='有氧' ? '有氧' : (e.pat==='热身·拉伸' ? '热身·拉伸' : (e.pat==='呼吸' ? '呼吸' : '力量')); }
-function needsGear(e){ return e.gear !== 'none'; }
-function applyTags(e){
-  var t = TAGS[e.id], o = tagOv[e.id] || {};
-  e.gear = o.gear || e.gear || (t ? t[0] : (EQUIP2GEAR[e.equip] || 'none'));
-  e.pat = o.pat || e.pat || (t ? t[1] : (e.load==='cardio' ? '有氧' : (e.body==='下肢' ? '孤立·下肢' : (e.body==='核心' ? '核心' : (e.body==='全身' ? '有氧' : '孤立·上肢')))));
-  e.lvl = o.lvl || e.lvl || (t ? t[2] : '入门');
-  if (o.body) e.body = o.body;
-  if (o.primary && o.primary.length) e.primary = o.primary;
-  if (BODIES.indexOf(e.body) < 0) e.body = '全身';
-  e.region = regionOf(e.body);
-  e.type = typeOf(e);
-  return e;
-}
-
-// ================= 解剖图（Wikimedia 底图 + 逐肌高亮层） =================
-function anatSVG(view, p, s, pickable, sel){
-  var v = view === 'back' ? 'back' : 'front';
-  var g = '';
-  if (pickable) {
-    MUS.forEach(function(k){ var a = ANAT[k]; if (!a || a.v !== v) return;
-      g += '<g class="mz'+(sel && sel.indexOf(k)>=0?' on':'')+'" data-m="'+k+'" onclick="toggleMus(\''+k+'\')"><title>'+MSHORT[k]+'</title>'+a.s+'</g>'; });
-  } else {
-    (s||[]).forEach(function(k){ var a = ANAT[k]; if (a && a.v===v && (p||[]).indexOf(k)<0) g += '<g class="mp2">'+a.s+'</g>'; });
-    (p||[]).forEach(function(k){ var a = ANAT[k]; if (a && a.v===v) g += '<g class="mp1">'+a.s+'</g>'; });
-  }
-  return '<div class="anat"><img src="assets/anatomy/'+v+'.webp" alt="'+(v==='back'?'背面':'正面')+'肌肉解剖图" loading="lazy"><svg viewBox="0 0 200 369" xmlns="http://www.w3.org/2000/svg">'+g+'</svg></div>';
-}
-function atlasSVG(view, p, s){ return anatSVG(view, p, s); }
-function anatPair(p, s){ return '<div class="anat-pair">'+anatSVG('front',p,s)+anatSVG('back',p,s)+'</div>'; }
-
-// ================= 动作示范（Everkinetic 起始/发力两帧） =================
-function demoHTML(ex, cls){
-  var d = DEMO[ex.id];
-  if (!d) return '<div class="nodemo"><span class="ic">🎞️</span><b>暂无授权示范插图</b><span>可参考肌肉图与下方步骤</span></div>';
-  var b = 'assets/demo/'+d[0];
-  return '<div class="demo'+(cls?' '+cls:'')+'"><img class="f1" src="'+b+'-1.webp" alt="起始姿态" loading="lazy"><img class="f2" src="'+b+'-2.webp" alt="发力姿态" loading="lazy"><span class="ph ph1">① 起始</span><span class="ph ph2">② 发力</span></div>';
-}
-
-// ================= 状态 =================
-var tagOv = sRead('kinelog_tag_overrides', {}) || {};
-var F = (function(){
-  var d = {need:'all', region:[], gear:[], mus:[], incSec:false, pat:[], lvl:[], type:[], src:[], group:'region'};
-  var s = sRead('kinelog_filters_v5', null);
-  if (s && typeof s === 'object') Object.keys(d).forEach(function(k){ if (s[k] !== undefined) d[k] = s[k]; });
-  return d;
-})();
-function saveF(){ sWrite('kinelog_filters_v5', F); }
-
-// 每个维度：取值函数（返回数组）
-var DIMS = {
-  need:   function(e){ return [needsGear(e) ? 'equip' : 'none']; },
-  region: function(e){ return [e.region]; },
-  gear:   function(e){ return [e.gear]; },
-  mus:    function(e){ return (e.primary||[]).concat(F.incSec ? (e.secondary||[]) : []); },
-  pat:    function(e){ return [e.pat]; },
-  lvl:    function(e){ return [e.lvl]; },
-  type:   function(e){ return [e.type]; },
-  src:    function(e){ return [e.src]; }
-};
-function passDim(e, k){
-  var v = F[k];
-  if (k === 'need') return v === 'all' || DIMS.need(e)[0] === v;
-  if (!v || !v.length) return true;
-  var have = DIMS[k](e);
-  return v.some(function(x){ return have.indexOf(x) >= 0; });
-}
-function passQ(e, q){
-  if (!q) return true;
-  var ms = (e.primary||[]).concat(e.secondary||[]).map(function(m){ return (MI[m]?MI[m].zh+' '+MI[m].en:m)+' '+(MSHORT[m]||''); }).join(' ');
-  var blob = (e.name+' '+e.en+' '+(e.jp||'')+' '+(e.alias||[]).join(' ')+' '+e.brand+' '+e.setup+' '+e.steps+' '+e.tip+' '+e.body+' '+e.region+' '+GEAR_ZH[e.gear]+' '+e.pat+' '+e.lvl+' '+ms).toLowerCase();
-  return q.split(/\s+/).every(function(t){ return blob.indexOf(t) >= 0; });
-}
-function filtered(skip){
-  var q = (document.getElementById('searchInput').value||'').trim().toLowerCase();
-  return exercises.filter(function(e){
-    if (!passQ(e, q)) return false;
-    for (var k in DIMS) { if (k !== skip && !passDim(e, k)) return false; }
-    return true;
-  });
-}
-function facetCount(k, val){
-  return filtered(k).filter(function(e){ return DIMS[k](e).indexOf(val) >= 0; }).length;
-}
-function tog(k, v){
-  var a = F[k], i = a.indexOf(v);
-  if (i >= 0) a.splice(i, 1); else a.push(v);
-  saveF(); renderFilters(); renderLibrary();
-}
-function setNeed(v){ F.need = v; saveF(); renderFilters(); renderLibrary(); }
-function toggleMus(k){ tog('mus', k); }
-function setIncSec(b){ F.incSec = b; saveF(); renderFilters(); renderLibrary(); }
-function setGroup(g){ F.group = g; saveF(); renderLibrary(); }
-function clearF(){ F.need='all'; ['region','gear','mus','pat','lvl','type','src'].forEach(function(k){ F[k] = []; }); document.getElementById('searchInput').value=''; saveF(); renderFilters(); renderLibrary(); }
-
-function chipRow(k, list){
-  return list.map(function(x){
-    var v = Array.isArray(x) ? x[0] : x, lab = Array.isArray(x) ? x[1] : x;
-    var on = F[k].indexOf(v) >= 0, n = facetCount(k, v);
-    return '<span class="chip'+(on?' active':'')+(!on&&!n?' zero':'')+'" onclick="tog(\''+k+'\',\''+v+'\')">'+lab+'<i>'+n+'</i></span>';
-  }).join('');
-}
-function renderFilters(){
-  var nN = filtered('need');
-  var cnt = {all:nN.length, none:nN.filter(function(e){return !needsGear(e);}).length, equip:nN.filter(needsGear).length};
-  document.getElementById('needSeg').innerHTML = [['all','全部'],['none','🤸 无需器械'],['equip','🏋️ 需要器械']].map(function(x){
-    return '<button class="'+(F.need===x[0]?'active':'')+'" onclick="setNeed(\''+x[0]+'\')">'+x[1]+' '+cnt[x[0]]+'</button>';
-  }).join('');
-  document.getElementById('regionChips').innerHTML = chipRow('region', REGIONS);
-  document.getElementById('fGear').innerHTML = chipRow('gear', GEAR);
-  document.getElementById('fPat').innerHTML = chipRow('pat', PATTERNS);
-  document.getElementById('fLvl').innerHTML = chipRow('lvl', LEVELS);
-  document.getElementById('fType').innerHTML = chipRow('type', TYPES);
-  document.getElementById('fSrc').innerHTML = chipRow('src', SRCS);
-  document.getElementById('fMus').innerHTML = chipRow('mus', MUS.map(function(m){ return [m, MSHORT[m]]; }));
-  document.getElementById('fBody').innerHTML = '<div><small>正面</small>'+anatSVG('front',null,null,true,F.mus)+'</div><div><small>背面</small>'+anatSVG('back',null,null,true,F.mus)+'</div>';
-  document.getElementById('incSec').checked = !!F.incSec;
-  // 已选条件
-  var af = [], lab = {};
-  GEAR.forEach(function(g){ lab['gear:'+g[0]] = g[1]; }); SRCS.forEach(function(g){ lab['src:'+g[0]] = g[1]; });
-  MUS.forEach(function(m){ lab['mus:'+m] = MSHORT[m]; });
-  if (F.need !== 'all') af.push('<span class="afchip" onclick="setNeed(\'all\')">'+(F.need==='none'?'无需器械':'需要器械')+' ×</span>');
-  ['region','gear','mus','pat','lvl','type','src'].forEach(function(k){ F[k].forEach(function(v){
-    af.push('<span class="afchip" onclick="tog(\''+k+'\',\''+v+'\')">'+(lab[k+':'+v]||v)+' ×</span>'); }); });
-  var n = af.length;
-  document.getElementById('fcount').textContent = n ? '已选 '+n+' 项' : '器械 · 肌群 · 动作模式 · 难度';
-  document.getElementById('afbar').innerHTML = n ? af.join('') + '<button class="afclear" onclick="clearF()">清除全部</button>' : '';
-}
-function renderLibrary(){
-  var ls = filtered(null);
-  document.getElementById('libStat').textContent = '共 ' + ls.length + ' / ' + exercises.length + ' 个动作';
-  var gs = document.getElementById('groupSel'); if (gs) gs.value = F.group;
-  var el = document.getElementById('libraryList');
-  if (!ls.length) { el.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px">没有符合条件的动作，可以减少筛选条件，或点右上角「+ 新增」。</div>'; return; }
-  if (F.group === 'none') { el.innerHTML = ls.map(cardHTML).join(''); return; }
-  if (F.group === 'day') {
-    var DT = {1:'全身训练',2:'腹肩燃脂',3:'腹式呼吸',4:'背部手臂',5:'胸部腹部',6:'腿部腹部',7:'箱式呼吸',8:'心肺+上肢',9:'心肺+下肢',10:'助眠呼吸',11:'心肺+背臂腹',12:'心肺+胸臂腹',13:'心肺+腿臀腹',14:'冰人呼吸',15:'心肺+背臂',16:'心肺+胸臂',17:'箱式呼吸',18:'心肺+上肢',19:'心肺+下肢',20:'全身训练',21:'冰人呼吸'};
-    var h2 = '<div class="note"><span>按沐上《生活化减脂课程》21 天的安排分组，同一个动作可能出现在多天。</span></div>';
-    for (var dd=1; dd<=21; dd++) { var g2 = ls.filter(function(e){ return (e.days||[]).indexOf(dd)>=0; });
-      if (g2.length) h2 += '<div class="ghead">Day '+dd+' · '+DT[dd]+'<span>'+g2.length+' 个</span></div>' + g2.map(cardHTML).join(''); }
-    var r2 = ls.filter(function(e){ return !(e.days&&e.days.length); });
-    if (r2.length) h2 += '<div class="ghead">健身房动作（不在课程内）<span>'+r2.length+' 个</span></div>' + r2.map(cardHTML).join('');
-    el.innerHTML = h2; return;
-  }
-  var order, keyf;
-  if (F.group === 'gear') { order = GEAR.map(function(g){return g[0];}); keyf = function(e){return e.gear;}; }
-  else if (F.group === 'pat') { order = PATTERNS; keyf = function(e){return e.pat;}; }
-  else if (F.group === 'mus') { order = MUS; keyf = function(e){return (e.primary||['core'])[0];}; }
-  else { order = BODIES; keyf = function(e){return e.body;}; }
-  var name = function(k){ return F.group==='gear' ? GEAR_ZH[k] : (F.group==='mus' ? (MI[k]?MI[k].zh:k) : k); };
-  var html = '';
-  order.forEach(function(k){
-    var g = ls.filter(function(e){ return keyf(e) === k; });
-    if (g.length) html += '<div class="ghead">'+name(k)+'<span>'+g.length+' 个</span></div>' + g.map(cardHTML).join('');
-  });
-  var rest = ls.filter(function(e){ return order.indexOf(keyf(e)) < 0; });
-  if (rest.length) html += '<div class="ghead">其他<span>'+rest.length+' 个</span></div>' + rest.map(cardHTML).join('');
-  el.innerHTML = html;
-}
-
-// ================= 卡片 =================
-function togglePlay(id){
-  playingId = (playingId === id) ? null : id;
-  document.querySelectorAll('.card').forEach(function(el){
-    var on = el.getAttribute('data-id') === playingId;
-    el.classList.toggle('playing', on);
-    var pb = el.querySelector('.pbtn'); if (pb) pb.textContent = on ? '⏸ 停止' : '▶ 播放示范';
-    el.querySelectorAll('.vlab').forEach(function(l){ l.textContent = on ? (l.getAttribute('data-on')||'') : (l.getAttribute('data-off')||''); });
-  });
-}
-function tagRow(ex){
-  return '<span class="tg tg-gear">'+GEAR_ZH[ex.gear]+'</span><span class="tg tg-pat">'+ex.pat+'</span><span class="tg tg-lv">'+ex.lvl+'</span>';
-}
-function cardHTML(ex){
-  var ck = checkedIds.has(ex.id), isPl = (playingId === ex.id);
-  var p = ex.primary||['core'], s = ex.secondary||[];
-  var mNames = p.map(function(m){return MSHORT[m]||m;}).join(' / ');
-  var d = DEMO[ex.id];
-  var srcCls = ex.src==='photo' ? 'csrc-p' : (ex.src==='addon' ? 'csrc-a' : (ex.src==='home' ? 'csrc-h' : 'csrc-r'));
-  var srcTxt = ex.src==='photo' ? '早大实拍' : (ex.src==='addon' ? '标配补充' : (ex.src==='home' ? ('居家课程'+(ex.days&&ex.days.length?' · Day '+ex.days.join('/'):'')) : (String(ex.id).indexOf('custom_')===0 ? '自定义' : '热身/自由')));
-  var dOff = d ? '轻触播放 起始 ↔ 发力' : '示范图待补充', dOn = '循环演示中 · 再点停止';
-  var mb = '<div class="vbox" onclick="togglePlay(\''+ex.id+'\')"><span class="vbadge">动作示范</span>'+(d&&!d[1]?'<span class="approx">近似</span>':'')+demoHTML(ex)+'<span class="vlab" data-off="'+dOff+'" data-on="'+dOn+'">'+(isPl?dOn:dOff)+'</span></div>';
-  var ab = '<div class="vbox" onclick="openDetail(\''+ex.id+'\')"><span class="vbadge">发力肌群</span>'+anatPair(p,s)+'<span class="vlab" data-off="主练：'+mNames+'" data-on="主练：'+mNames+'">主练：'+mNames+'</span></div>';
-  var vg = vMode==='dual' ? '<div class="vis-grid dual">'+mb+ab+'</div>' : (vMode==='machine' ? '<div class="vis-grid">'+mb+'</div>' : '<div class="vis-grid">'+ab+'</div>');
-  var pls = p.map(function(m){return '<button class="mp mp-p" onclick="openDetail(\''+ex.id+'\',\''+m+'\')">主·'+(MI[m]?MI[m].zh:m)+'</button>';}).concat(s.map(function(m){return '<button class="mp mp-s" onclick="openDetail(\''+ex.id+'\',\''+m+'\')">协·'+(MI[m]?MI[m].zh:m)+'</button>';})).join('');
-  return '<div class="card'+(ck?' checked':'')+(isPl?' playing':'')+'" data-id="'+ex.id+'" id="card-'+ex.id+'">'
-    + '<div class="ctop"><div><div class="ctitle"><span>'+ex.name+'</span></div><span class="cen">'+ex.en+'</span>'
-    + '<div class="badges-row">'+tagRow(ex)+'<span class="'+srcCls+'">'+srcTxt+'</span>'+(ex.jp?'<span class="cjp">'+ex.jp+'</span>':'')+'<span class="cbrand">'+ex.brand+'</span></div>'
-    + '<div class="csub">建议：'+ex.reps+'</div></div><button class="chk" onclick="toggleCk(\''+ex.id+'\')">✓</button></div>'
-    + '<div class="cgrid'+(vMode==='dual'?'':' single')+'">'+vg
-    + '<div class="cinfo">'+logHTML(ex)+'<div class="mpills">'+pls+'</div>'
-    + '<div class="guide"><div><b>准备/调座：</b>'+ex.setup+'</div><div><b>操作：</b>'+ex.steps+'</div></div><div class="tip">'+ex.tip+'</div>'
-    + '<div class="cfoot"><div class="nctrl"><button onclick="adjW(\''+ex.id+'\',-2.5)">-</button><span>'+ex.weight+' kg</span><button onclick="adjW(\''+ex.id+'\',2.5)">+</button></div>'
-    + (d?'<button class="pbtn" onclick="togglePlay(\''+ex.id+'\')">'+(isPl?'⏸ 停止':'▶ 播放示范')+'</button>':'')
-    + '<button class="dbtn" onclick="openDetail(\''+ex.id+'\')">📖 详情 & 解剖</button></div></div></div></div>';
-}
-function renderPlans(){
-  var tip = '<div class="note"><span>轻触<b>动作示范</b>循环播放「起始 ↔ 发力」两个姿态；轻触<b>肌群图</b>查看正反面解剖与起止点。</span></div>';
-  document.getElementById('planA').innerHTML = tip + exercises.filter(function(e){return e.plan==='A';}).map(cardHTML).join('');
-  document.getElementById('planB').innerHTML = tip + exercises.filter(function(e){return e.plan==='B';}).map(cardHTML).join('');
-}
-
-// ================= 详情弹窗 =================
-function setSpeed(sp){
-  var dm = document.querySelector('#dtStage .demo');
-  if (dm) { dm.classList.remove('play','slow','show2'); if (sp==='play') dm.classList.add('play'); else if (sp==='slow') dm.classList.add('play','slow'); else if (sp==='f2') dm.classList.add('show2'); }
-  ['f1','f2','play','slow'].forEach(function(k){ var b = document.getElementById('sp_'+k); if (b) b.classList.toggle('active', sp===k); });
-}
-function pickM(mk){
-  if (!curEx) return;
-  var i = MI[mk] || MI.core;
-  document.getElementById('dtMCard').innerHTML = '<b>'+i.zh+'</b> <span style="color:#9f1239;font-size:.73rem">('+i.en+')</span><br><span class="to">起</span> '+i.o+'<br><span class="ti">止</span> '+i.i+'<br><b>收缩作用：</b>'+i.a+'<br><b>避坑提示：</b>'+i.c;
-  document.querySelectorAll('#dtMBtns .mp').forEach(function(b){ b.style.outline = b.getAttribute('data-m')===mk ? '2px solid #0f172a' : 'none'; });
-}
-function openDetail(id, mk){
-  if (playingId) togglePlay(playingId);
-  var ex = exercises.find(function(x){return x.id===id;}); if (!ex) return; curEx = ex;
-  document.getElementById('dtTitle').textContent = ex.name;
-  document.getElementById('dtEn').textContent = ex.en + (ex.jp ? ' · ' + ex.jp : '');
-  document.getElementById('dtSub').innerHTML = tagRow(ex) + ' <span style="color:#64748b">· ' + ex.brand + ' · 建议 ' + ex.reps + '</span>';
-  var d = DEMO[ex.id];
-  document.getElementById('dtStage').innerHTML = demoHTML(ex, 'play')
-    + (d ? '<div class="sctrl"><button id="sp_f1" onclick="setSpeed(\'f1\')">① 起始</button><button id="sp_f2" onclick="setSpeed(\'f2\')">② 发力</button><button id="sp_play" onclick="setSpeed(\'play\')">▶ 循环</button><button id="sp_slow" onclick="setSpeed(\'slow\')">🐢 慢速</button></div>' : '')
-    + (d && !d[1] ? '<div class="apxnote">⚠️ <b>近似示范</b>：此图为「'+d[2]+'」，发力轨迹与目标肌群一致，但器械形式或握法与本动作不同，请以上方文字的调座与步骤为准。</div>' : '')
-    + (d ? '<div class="credit">示范插图：Everkinetic（Greg Priday），<a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>' : '');
-  if (d) setSpeed('play');
-  var pImg = document.getElementById('dtPhoto'), pHint = document.getElementById('dtPhotoHint');
-  pImg.style.display = 'none'; pHint.textContent = '';
-  if (ex.photo) {
-    pImg.onload = function(){ pImg.style.display = 'block'; pHint.textContent = '📷 健身房实拍：'+ex.photo; };
-    pImg.onerror = function(){ pImg.style.display = 'none'; pHint.textContent = '📷 可上传实拍：把照片转成 JPG 放到仓库的 '+ex.photo+'，这里就会同时显示真机照片。'; };
-    pImg.src = ex.photo;
-  } else pImg.removeAttribute('src');
-  document.getElementById('dtGuide').innerHTML = '<b>① 调座/准备：</b>'+ex.setup+'<br><b>② 操作步骤：</b>'+ex.steps+'<br><b>③ 避坑口诀：</b>'+ex.tip;
-  var p = ex.primary||[], s = ex.secondary||[];
-  document.getElementById('dtF').innerHTML = anatSVG('front', p, s);
-  document.getElementById('dtB').innerHTML = anatSVG('back', p, s);
-  document.getElementById('dtMBtns').innerHTML = p.concat(s).map(function(m){
-    var pr = p.indexOf(m)>=0;
-    return '<button class="mp" data-m="'+m+'" style="background:'+(pr?'#ffe4e6':'#fef3c7')+';color:'+(pr?'#9f1239':'#92400e')+';border:1px solid '+(pr?'#fda4af':'#fcd34d')+'" onclick="pickM(\''+m+'\')">'+(pr?'主·':'协·')+(MI[m]?MI[m].zh:m)+'</button>';
-  }).join('');
-  pickM(mk || p[0] || 'core');
-  fillEdit(ex);
-  document.getElementById('detailModal').classList.add('open');
-}
-
-// ================= 调整分类（任意动作） =================
-function opts(list, cur){ return list.map(function(x){ var v=Array.isArray(x)?x[0]:x, l=Array.isArray(x)?x[1]:x; return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>'; }).join(''); }
-function fillEdit(ex){
-  document.getElementById('edGear').innerHTML = opts(GEAR, ex.gear);
-  document.getElementById('edPat').innerHTML = opts(PATTERNS, ex.pat);
-  document.getElementById('edLvl').innerHTML = opts(LEVELS, ex.lvl);
-  document.getElementById('edBody').innerHTML = opts(BODIES, ex.body);
-  document.getElementById('editBox').classList.remove('open');
-}
-function saveEdit(){
-  if (!curEx) return;
-  var o = {gear:document.getElementById('edGear').value, pat:document.getElementById('edPat').value, lvl:document.getElementById('edLvl').value, body:document.getElementById('edBody').value};
-  if (String(curEx.id).indexOf('custom_')===0) { Object.assign(curEx, o); curEx.equip = GEAR2EQUIP[o.gear]; sWrite('kinelog_exercises', exercises); }
-  else { tagOv[curEx.id] = o; sWrite('kinelog_tag_overrides', tagOv); }
-  Object.assign(curEx, o); applyTags(curEx);
-  var id = curEx.id; renderAll(); openDetail(id);
-}
-function resetEdit(){
-  if (!curEx || !tagOv[curEx.id]) { document.getElementById('editBox').classList.remove('open'); return; }
-  delete tagOv[curEx.id]; sWrite('kinelog_tag_overrides', tagOv);
-  var id = curEx.id; exercises = mergeEx(); renderAll(); openDetail(id);
-}
-
-// ================= 新增自定义动作 =================
-function openAdd(){
-  document.getElementById('newExGear').innerHTML = opts(GEAR, 'machine');
-  document.getElementById('newExPat').innerHTML = opts(PATTERNS, '孤立·下肢');
-  document.getElementById('newExBody').innerHTML = opts(BODIES, '下肢');
-  document.getElementById('newExLvl').innerHTML = opts(LEVELS, '入门');
-  document.getElementById('newExMus').innerHTML = MUS.map(function(m){ return '<label><input type="checkbox" value="'+m+'">'+MSHORT[m]+'</label>'; }).join('');
-  openModal('addModal');
-}
-function saveNewEx(){
-  var n = document.getElementById('newExName').value.trim(); if (!n) { alert('请填写动作名称'); return; }
-  var gear = document.getElementById('newExGear').value, pat = document.getElementById('newExPat').value;
-  var ld = gear==='cardio'||pat==='有氧' ? 'cardio' : ((gear==='none'||gear==='small'||gear==='rack') ? 'bodyweight' : 'weighted');
-  var mus = Array.prototype.map.call(document.querySelectorAll('#newExMus input:checked'), function(i){ return i.value; });
-  var ex = {id:'custom_'+Date.now(),plan:'LIB',src:'rehab',load:ld,name:n,en:document.getElementById('newExEn').value.trim()||'Custom Exercise',jp:'',brand:'自定义',
-    equip:GEAR2EQUIP[gear],gear:gear,pat:pat,lvl:document.getElementById('newExLvl').value,body:document.getElementById('newExBody').value,
-    view:'front',primary:mus.length?mus:['core'],secondary:[],weight:(ld==='weighted'?20:0),reps:'12次×3组',
-    setup:document.getElementById('newExSetup').value.trim()||'调节合适位置。',steps:document.getElementById('newExTip').value.trim()||'控速完成动作。',tip:'自定义动作。',photo:''};
-  exercises.unshift(applyTags(ex));
-  sWrite('kinelog_exercises', exercises); closeModal('addModal');
-  ['newExName','newExEn','newExSetup','newExTip'].forEach(function(i){ document.getElementById(i).value=''; });
-  renderAll();
-}
-
-// ================= 日期（按本机时区，修复东京早上显示成昨天） =================
-function pad2(n){ return (n<10?'0':'')+n; }
-function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
-function curDate(){ return document.getElementById('workoutDate').value || todayStr(); }
-function dateLabel(s){ var p=s.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]); return (+p[1])+'月'+(+p[2])+'日 周'+'日一二三四五六'[d.getDay()]; }
-function renderDateChip(){
-  var d = curDate(), t = todayStr(), el = document.getElementById('todayLbl');
-  el.textContent = (d===t ? '今天 · ' : '补记 · ') + dateLabel(d);
-  el.parentNode.classList.toggle('backfill', d!==t);
-  var r = bodyOn(d), wi = document.getElementById('currentWeight');
-  wi.value = r && r.weight ? r.weight : '';
-  var last = latestBody();
-  wi.placeholder = last ? ('上次 '+last.weight) : '今日体重';
-  document.getElementById('kcalToday').textContent = '🔥 '+Math.round(dayKcal(d))+' kcal';
-}
-function pickDate(){
-  var i = document.getElementById('workoutDate');
-  try { if (i.showPicker) { i.showPicker(); return; } } catch(e){}
-  i.style.display = 'inline-block'; i.focus();
-}
-function onDateChange(){
-  var i = document.getElementById('workoutDate');
-  if (!i.value || i.value > todayStr()) i.value = todayStr();
-  i.style.display = 'none'; renderDateChip(); renderAll();
-}
-
-// ================= 个人档案 =================
-function ageOf(p){ return p && p.birth ? (new Date().getFullYear() - p.birth) : null; }
-function openProfile(first){
-  var p = profile || {};
-  document.getElementById('pfTitle').textContent = first ? '👋 欢迎使用 Kine-Log，先建个人档案' : '👤 编辑个人档案';
-  document.getElementById('pfFirst').style.display = first ? 'block' : 'none';
-  document.getElementById('pfName').value = p.name || '';
-  document.getElementById('pfSex').value = p.sex || 'm';
-  document.getElementById('pfBirth').value = p.birth || '';
-  document.getElementById('pfHeight').value = p.height || '';
-  var last = latestBody();
-  document.getElementById('pfWeight').value = first && last ? last.weight : '';
-  document.getElementById('pfWeightRow').style.display = first ? 'flex' : 'none';
-  document.getElementById('pfGoal').value = goals && goals.target ? goals.target : '';
-  document.getElementById('pfCancel').style.display = first ? 'none' : 'inline-block';
-  openModal('profModal');
-}
-function saveProfile(){
-  var name = document.getElementById('pfName').value.trim();
-  if (!name) { alert('请输入你的名字'); return; }
-  profile = {name:name, sex:document.getElementById('pfSex').value,
-    birth:parseInt(document.getElementById('pfBirth').value,10)||null,
-    height:parseFloat(document.getElementById('pfHeight').value)||null};
-  sWrite('kinelog_profile', profile);
-  var w = parseFloat(document.getElementById('pfWeight').value);
-  if (w > 20 && w < 300) upsertBody({date:todayStr(), weight:w, note:'建档'});
-  var g = parseFloat(document.getElementById('pfGoal').value);
-  if (g > 20 && g < 300) { goals = {start:(goals&&goals.start)||(latestBody()?latestBody().weight:g), target:g}; sWrite('kinelog_goals', goals); }
-  closeModal('profModal'); renderDateChip(); renderMe();
-}
-
-// ================= 体成分记录（沿用 kinelog_weights，新增可选字段） =================
-function bodySorted(){ return weights.slice().sort(function(a,b){ return a.date.localeCompare(b.date); }); }
-function bodyOn(d){ return weights.find(function(w){ return w.date===d; }) || null; }
-function latestBody(){ var s=bodySorted(); return s.length ? s[s.length-1] : null; }
-function latestWith(k){ var s=bodySorted(); for (var i=s.length-1;i>=0;i--) if (s[i][k]) return s[i]; return null; }
-function upsertBody(r){
-  var o = bodyOn(r.date);
-  if (o) Object.keys(r).forEach(function(k){ if (r[k]!==null && r[k]!=='' && r[k]!==undefined) o[k]=r[k]; });
-  else weights.push(r);
-  weights.sort(function(a,b){ return a.date.localeCompare(b.date); });
-  sWrite('kinelog_weights', weights);
-}
-function quickSaveWeight(){
-  var w = parseFloat(document.getElementById('currentWeight').value);
-  if (!(w > 20 && w < 300)) { alert('请输入体重（kg）'); return; }
-  upsertBody({date:curDate(), weight:w});
-  if (goals && !goals.start) { goals.start = w; sWrite('kinelog_goals', goals); }
-  var b = document.getElementById('qsBtn'); b.textContent = '✓ 已存'; setTimeout(function(){ b.textContent='保存'; }, 1500);
-  renderMe();
-}
-var BODY_F = [['weight','体重','kg',0.1],['fat','体脂率','%',0.1],['smm','骨骼肌量','kg',0.1],['fatkg','体脂肪量','kg',0.1],['visc','内脏脂肪等级','',1],['bmr','基础代谢(仪器测)','kcal',1],['waist','腰围','cm',0.1]];
-function openBody(date){
-  var d = date || curDate(), r = bodyOn(d) || {};
-  document.getElementById('bdDate').value = d;
-  BODY_F.forEach(function(f){ document.getElementById('bd_'+f[0]).value = r[f[0]] || ''; });
-  document.getElementById('bdNote').value = r.note || '';
-  openModal('bodyModal');
-}
-function saveBody(){
-  var d = document.getElementById('bdDate').value || todayStr();
-  var r = {date:d}, any = false;
-  BODY_F.forEach(function(f){ var v = parseFloat(document.getElementById('bd_'+f[0]).value); if (!isNaN(v) && v>0) { r[f[0]] = v; any = true; } });
-  if (!r.weight) { var o = bodyOn(d); if (!o || !o.weight) { alert('体重为必填'); return; } }
-  var n = document.getElementById('bdNote').value.trim(); if (n) r.note = n;
-  if (!any && !n) return;
-  upsertBody(r); closeModal('bodyModal'); renderDateChip(); renderMe();
-}
-function delBody(d){
-  if (!confirm('删除 '+d+' 的体成分记录？')) return;
-  weights = weights.filter(function(w){ return w.date!==d; }); sWrite('kinelog_weights', weights); renderMe();
-}
-function loadV4Preset(){
-  if (!confirm('载入旧版 v4 预置的 2019–2024 年 InBody 记录？会合并到当前档案，不会覆盖同日期记录。')) return;
-  INIT_W.forEach(function(r){ if (!bodyOn(r.date)) weights.push(parseNote(Object.assign({}, r))); });
-  weights.sort(function(a,b){ return a.date.localeCompare(b.date); }); sWrite('kinelog_weights', weights); renderMe();
-}
-function parseNote(r){
-  var m = /骨骼肌\s*([\d.]+)/.exec(r.note||''); if (m && !r.smm) r.smm = +m[1];
-  m = /体脂\s*([\d.]+)\s*%/.exec(r.note||''); if (m && !r.fat) r.fat = +m[1];
-  return r;
-}
-
-// ================= 静息代谢 & 热量（MET × 个人静息代谢） =================
-function rmrInfo(){
-  var b = latestWith('bmr');
-  if (b) return {v:b.bmr, how:'体成分仪实测（'+b.date+'）'};
-  var f = latestWith('fat'), w = latestBody();
-  if (f) { var lbm = f.weight*(1-f.fat/100); return {v:370+21.6*lbm, how:'Katch-McArdle 公式（去脂体重 '+lbm.toFixed(1)+' kg）', lbm:lbm}; }
-  var a = ageOf(profile);
-  if (w && profile && profile.height && a) {
-    return {v:10*w.weight+6.25*profile.height-5*a+(profile.sex==='f'?-161:5), how:'Mifflin-St Jeor 公式（体重/身高/年龄）'};
-  }
-  if (w) return {v:w.weight*24, how:'按体重粗估（补充身高、出生年或体脂率会更准）'};
-  return {v:1600, how:'默认值（请先记录体重）'};
-}
-// MET 取值：2024 Adult Compendium of Physical Activities
-var MET_CARDIO = {
-  a10:{m:6.0,h:8.0,n:'固定自行车'}, m26:{m:5.0,h:9.0,n:'椭圆机'}, m27:{m:5.0,h:7.3,n:'划船机'},
-  m28:{m:9.3,h:9.3,n:'登楼机'}, m25:{m:7.5,h:7.5,n:'战绳'}
-};
-function metOf(ex, s){
-  if (ex.id==='a9') { var S=(s&&s.sp||5)*1000/60, G=(s&&s.gr!=null?s.gr:10)/100; return (3.5+0.1*S+1.8*S*G)/3.5; } // ACSM 步行公式
-  if (MET_CARDIO[ex.id]) return MET_CARDIO[ex.id][s&&s.x==='h'?'h':'m'];
-  if (ex.id==='m19') return 9.8;
-  if (ex.pat==='有氧') return s&&s.x==='h' ? 8.0 : (ex.lvl==='进阶' ? 7.0 : 5.0);
-  if (ex.pat==='呼吸') return 1.3;
-  if (ex.pat==='热身·拉伸') return 2.3;
-  if (ex.pat==='核心') return ex.gear==='machine'||ex.gear==='cable' ? 3.5 : 2.8;
-  if ((ex.gear==='none'||ex.gear==='rack') && ex.pat!=='髋铰链') return 3.0;
-  if ((ex.pat==='蹲'||ex.pat==='髋铰链') && (ex.gear==='barbell'||ex.gear==='dumbbell')) return 5.0;
-  return 3.5;
-}
-var REST_SEC = 60, REP_SEC = 4;
-function isTimed(ex){ return ex.pat==='有氧' || /秒|s\b|\ds|分钟|米|min/i.test(ex.reps||''); }
-function setMinutes(ex, s){
-  if (isTimed(ex)) return s.m || 1;
-  return ((s.r||10)*REP_SEC + REST_SEC)/60;
-}
-function setKcal(ex, s){ return metOf(ex, s) * rmrInfo().v/1440 * setMinutes(ex, s); }
-function dayKcal(d){ return (sets[d]||[]).reduce(function(a,s){ return a + (s.c||0); }, 0); }
-
-// ================= 逐组打卡 =================
-var sets = sRead('kinelog_sets', {}) || {};
-function setsOf(id, d){ return (sets[d||curDate()]||[]).filter(function(s){ return s.i===id; }); }
-function defReps(ex){ var m = /(\d+)\s*次/.exec(ex.reps||'') || /(\d+)/.exec(ex.reps||''); return m ? +m[1] : 12; }
-function defMin(ex){ var m = /(\d+)\s*分钟/.exec(ex.reps||''); if (m) return +m[1]; m = /(\d+)\s*s/.exec(ex.reps||''); return m ? Math.max(1, Math.round(+m[1]/60*10)/10) : 1; }
-function logHTML(ex){
-  var list = setsOf(ex.id), tot = list.reduce(function(a,s){return a+s.c;},0);
-  var rows = list.map(function(s,i){
-    var t = isTimed(ex) ? (s.m+' 分钟'+(s.sp?(' · '+s.sp+'km/h · 坡'+s.gr+'%'):'')+(s.x==='h'?' · 高强度':'')) : ((s.k?s.k+' kg × ':'')+s.r+' 次');
-    return '<span class="setrow">第'+(i+1)+'组 '+t+' <b>'+Math.round(s.c)+'</b> kcal<button onclick="delSet(\''+ex.id+'\','+s.t+')">×</button></span>';
-  }).join('');
-  var inp;
-  if (ex.id==='a9') inp = '<input type="number" inputmode="decimal" id="lm_'+ex.id+'" value="'+defMin(ex)+'" title="分钟">分 <input type="number" inputmode="decimal" id="lsp_'+ex.id+'" value="5" step="0.1" title="速度">km/h <input type="number" inputmode="decimal" id="lgr_'+ex.id+'" value="10" title="坡度">%';
-  else if (isTimed(ex)) inp = '<input type="number" inputmode="decimal" id="lm_'+ex.id+'" value="'+defMin(ex)+'" step="0.5">分钟'+(ex.pat==='有氧'?' <select id="lx_'+ex.id+'"><option value="m">中等</option><option value="h">高强度</option></select>':'');
-  else inp = (ex.load==='weighted' ? '<input type="number" inputmode="decimal" id="lk_'+ex.id+'" value="'+ex.weight+'" step="0.5">kg × ' : '') + '<input type="number" inputmode="numeric" id="lr_'+ex.id+'" value="'+defReps(ex)+'">次';
-  return '<div class="setlog"><div class="sethead"><span>📝 '+(curDate()===todayStr()?'今日':dateLabel(curDate()))+'记录</span>'+(list.length?'<span>'+list.length+' 组 · 🔥 '+Math.round(tot)+' kcal</span>':'')+'</div>'
-    + (rows?'<div class="setrows">'+rows+'</div>':'')
-    + '<div class="setin">'+inp+'<button onclick="addSet(\''+ex.id+'\')">+ 记一组</button></div></div>';
-}
-function addSet(id){
-  var ex = exercises.find(function(x){ return x.id===id; }); if (!ex) return;
-  var g = function(p){ var el=document.getElementById(p+id); return el ? el.value : null; };
-  var s = {i:id, t:Date.now()};
-  if (isTimed(ex)) { s.m = parseFloat(g('lm_'))||defMin(ex); if (ex.id==='a9') { s.sp = parseFloat(g('lsp_'))||5; s.gr = parseFloat(g('lgr_')); if (isNaN(s.gr)) s.gr = 0; } var x = g('lx_'); if (x) s.x = x; }
-  else { s.r = parseInt(g('lr_'),10)||defReps(ex); if (ex.load==='weighted') { s.k = parseFloat(g('lk_'))||0; if (s.k) { ex.weight = s.k; sWrite('kinelog_exercises', exercises); } } }
-  s.c = setKcal(ex, s);
-  var d = curDate(); (sets[d] = sets[d] || []).push(s); sWrite('kinelog_sets', sets);
-  if (!checkedIds.has(id)) { checkedIds.add(id); sWrite('kinelog_checked', Array.from(checkedIds)); }
-  if (!isTimed(ex)) startT(REST_SEC);
-  refreshCard(id); renderDateChip();
-}
-function delSet(id, t){
-  var d = curDate(); sets[d] = (sets[d]||[]).filter(function(s){ return s.t!==t; }); sWrite('kinelog_sets', sets);
-  refreshCard(id); renderDateChip();
-}
-function refreshCard(id){
-  var ex = exercises.find(function(x){ return x.id===id; }); if (!ex) return;
-  document.querySelectorAll('.card[data-id="'+id+'"]').forEach(function(el){ el.outerHTML = cardHTML(ex); });
-}
-
-// ================= 结束训练总结 =================
-function finishWorkout(){
-  var d = curDate(), ds = sets[d] || [];
-  var ids = []; ds.forEach(function(s){ if (ids.indexOf(s.i)<0) ids.push(s.i); });
-  checkedIds.forEach(function(id){ if (ids.indexOf(id)<0) ids.push(id); });
-  var done = ids.map(function(id){ return exercises.find(function(e){return e.id===id;}); }).filter(Boolean);
-  if (!done.length) { alert('先在动作卡片里「+ 记一组」，或点右上角 ✓ 勾选完成的动作吧！'); return; }
-  var ps=new Set(), ss=new Set(), vol=0, kc=0, nset=0;
-  done.forEach(function(e){(e.primary||[]).forEach(function(m){ps.add(m);});(e.secondary||[]).forEach(function(m){if(!ps.has(m))ss.add(m);});});
-  var pa=Array.from(ps), sa=Array.from(ss).filter(function(m){return !ps.has(m);});
-  document.getElementById('sumF').innerHTML = anatSVG('front',pa,sa);
-  document.getElementById('sumB').innerHTML = anatSVG('back',pa,sa);
-  var b = bodyOn(d), wt = b ? b.weight : null, hr = document.getElementById('avgHeartRate').value;
-  var ls = ['【Kine-Log 训练总结 · '+d+(profile&&profile.name?' · '+profile.name:'')+'】'];
-  if (wt) ls.push('• 体重：'+wt+' kg'+(goals&&goals.target?'（距目标 '+goals.target+' kg 差 '+(wt-goals.target).toFixed(1)+' kg）':''));
-  if (hr) ls.push('• 平均心率：'+hr+' bpm');
-  var det = [];
-  done.forEach(function(e,i){
-    var l = setsOf(e.id, d), c = l.reduce(function(a,s){return a+s.c;},0); kc += c; nset += l.length;
-    l.forEach(function(s){ if (s.k && s.r) vol += s.k*s.r; });
-    var txt = l.length ? l.map(function(s){ return isTimed(e) ? s.m+'分' : ((s.k?s.k+'×':'')+s.r); }).join(' / ') + '（' + Math.round(c) + ' kcal）' : '已完成（未记组）';
-    det.push('  '+(i+1)+'. '+e.name+'：'+txt);
-  });
-  ls.push('• 完成：'+done.length+' 个动作 · '+nset+' 组 ｜ 训练容量：'+Math.round(vol)+' kg ｜ 估算消耗：'+Math.round(kc)+' kcal','• 明细：');
-  ls = ls.concat(det);
-  ls.push('• 主练肌群：'+pa.map(function(m){return MI[m]?MI[m].zh:m;}).join('、'));
-  ls.push('（热量为 MET × 个人静息代谢估算，误差约 ±20–30%）');
-  document.getElementById('summaryText').value = ls.join('\n');
-  openModal('summaryModal');
-}
-function copySave(){
-  var t = document.getElementById('summaryText').value, d = curDate(), b = bodyOn(d);
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function(){});
-  logs = logs.filter(function(l){ return l.date!==d; });
-  logs.unshift({date:d, weight:b?b.weight:null, kcal:Math.round(dayKcal(d)), text:t}); sWrite('kinelog_logs', logs);
-  checkedIds = new Set(); sWrite('kinelog_checked', []);
-  alert('已复制总结并存档！'); closeModal('summaryModal'); renderAll();
-}
-
-// ================= 我的档案页 =================
-var chartMetric = 'weight';
-function setMetric(m){ chartMetric = m; document.querySelectorAll('#metricSeg button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-m')===m); }); drawChart(); }
-function stat(lab, val, sub){ return '<div class="stat"><small>'+lab+'</small><b>'+val+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'; }
-function renderMe(){
-  var el = document.getElementById('meCard'); if (!el) return;
-  var p = profile || {}, a = ageOf(p), last = latestBody(), f = latestWith('fat'), sm = latestWith('smm'), rm = rmrInfo();
-  var bmi = last && p.height ? (last.weight/Math.pow(p.height/100,2)).toFixed(1) : '—';
-  el.innerHTML = '<div class="mehead"><div><b style="font-size:1.05rem">'+(p.name||'未建档')+'</b><div style="font-size:.74rem;color:var(--muted)">'
-    + (p.sex==='f'?'女':'男')+(a?' · '+a+' 岁':'')+(p.height?' · '+p.height+' cm':'')+'</div></div>'
-    + '<div style="display:flex;gap:6px"><button class="bsec" onclick="openProfile()">编辑</button><button class="bsec" style="background:var(--acc);color:#061224;font-weight:700" onclick="openBody()">+ 记录体成分</button></div></div>'
-    + '<div class="statgrid">'
-    + stat('最新体重', last ? last.weight+' kg' : '—', last ? last.date : '')
-    + stat('BMI', bmi, p.height ? '' : '需身高')
-    + stat('体脂率', f ? f.fat+' %' : '—', f ? f.date : '')
-    + stat('骨骼肌量', sm ? sm.smm+' kg' : '—', sm ? sm.date : '')
-    + stat('去脂体重', rm.lbm ? rm.lbm.toFixed(1)+' kg' : '—', rm.lbm ? '由体脂率推算' : '需体脂率')
-    + stat('静息代谢', Math.round(rm.v)+' kcal/天', '')
-    + stat('目标体重', goals && goals.target ? goals.target+' kg' : '—', goals && goals.target && last ? '还差 '+(last.weight-goals.target).toFixed(1)+' kg' : '')
-    + stat('今日消耗', Math.round(dayKcal(todayStr()))+' kcal', '训练估算')
-    + '</div><div class="rmrnote">静息代谢算法：'+rm.how+'。训练热量 = 动作 MET × 你的静息代谢 × 时长。</div>';
-  var rows = bodySorted().slice().reverse().map(function(r){
-    var c = BODY_F.slice(1).filter(function(f){ return r[f[0]]; }).map(function(f){ return f[1]+' '+r[f[0]]+f[2]; }).join(' · ');
-    return '<div class="hi"><div style="display:flex;justify-content:space-between;gap:6px"><b style="color:var(--pri)">'+r.date+' · '+r.weight+' kg</b><span><button class="linkbtn" onclick="openBody(\''+r.date+'\')">编辑</button><button class="linkbtn" style="color:#fca5a5" onclick="delBody(\''+r.date+'\')">删除</button></span></div>'
-      + (c||r.note ? '<div style="font-size:.72rem;color:#cbd5e1;margin-top:2px">'+c+(r.note?(c?' · ':'')+r.note:'')+'</div>' : '') + '</div>';
-  }).join('');
-  document.getElementById('bodyList').innerHTML = rows || '<div style="color:var(--muted);font-size:.78rem">还没有记录。顶部输入今日体重点「保存」，或点「+ 记录体成分」。</div>';
-  if (document.getElementById('analytics').classList.contains('active')) { drawChart(); renderHist(); }
-}
-function drawChart(){
-  var cv = document.getElementById('weightChart'), cx = cv.getContext('2d');
-  var dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 190;
-  cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
-  var unit = {weight:'kg', fat:'%', smm:'kg'}[chartMetric];
-  var pts = bodySorted().filter(function(r){ return r[chartMetric]; });
-  var gt = chartMetric==='weight' && goals && goals.target ? goals.target : null;
-  document.getElementById('goalSummary').textContent = gt ? '目标 '+gt+' kg' : '';
-  if (!pts.length) { cx.fillStyle='#64748b'; cx.font='13px sans-serif'; cx.fillText('暂无数据', W/2-26, H/2); return; }
-  var vs = pts.map(function(r){ return r[chartMetric]; }).concat(gt?[gt]:[]);
-  var mn = Math.min.apply(null,vs), mx = Math.max.apply(null,vs), pad = Math.max(1,(mx-mn)*0.12); mn -= pad; mx += pad;
-  var pL=38,pR=14,pT=16,pB=24, t0 = new Date(pts[0].date).getTime(), t1 = new Date(pts[pts.length-1].date).getTime(), span = Math.max(1,t1-t0);
-  var X = function(r){ return pts.length===1 ? (pL+W-pR)/2 : pL+(new Date(r.date).getTime()-t0)/span*(W-pL-pR); };
-  var Y = function(v){ return pT+(mx-v)/(mx-mn)*(H-pT-pB); };
-  cx.strokeStyle='rgba(148,163,184,.15)'; cx.lineWidth=1; cx.fillStyle='#64748b'; cx.font='10px sans-serif';
-  for (var i=0;i<=3;i++){ var v=mn+(mx-mn)*i/3, y=Y(v); cx.beginPath(); cx.moveTo(pL,y); cx.lineTo(W-pR,y); cx.stroke(); cx.fillText(v.toFixed(chartMetric==='weight'?0:1),4,y+3); }
-  if (gt) { var ty=Y(gt); cx.strokeStyle='rgba(16,185,129,.55)'; cx.setLineDash([5,5]); cx.beginPath(); cx.moveTo(pL,ty); cx.lineTo(W-pR,ty); cx.stroke(); cx.setLineDash([]); cx.fillStyle='#10b981'; cx.fillText('目标 '+gt,pL+4,ty-4); }
-  var col = {weight:'#38bdf8', fat:'#f59e0b', smm:'#a78bfa'}[chartMetric];
-  cx.strokeStyle=col; cx.lineWidth=2.2; cx.beginPath();
-  pts.forEach(function(r,i){ var x=X(r), y=Y(r[chartMetric]); if(i) cx.lineTo(x,y); else cx.moveTo(x,y); }); cx.stroke();
-  var step = Math.ceil(pts.length/8);
-  pts.forEach(function(r,i){ var x=X(r), y=Y(r[chartMetric]); cx.fillStyle='#f8fafc'; cx.beginPath(); cx.arc(x,y,3,0,Math.PI*2); cx.fill();
-    if (i%step===0 || i===pts.length-1) { cx.fillStyle='#cbd5e1'; cx.fillText(String(r[chartMetric]), x-10, y-7); cx.fillStyle='#64748b'; cx.fillText(r.date.slice(2,7), x-12, H-6); } });
-  cx.fillStyle='#94a3b8'; cx.fillText(unit, W-pR-14, pT-4);
-}
-function renderHist(){
-  var el = document.getElementById('historyList');
-  el.innerHTML = logs.length ? logs.map(function(l){ return '<div class="hi"><b style="color:var(--pri)">'+l.date+(l.weight?' · '+l.weight+' kg':'')+(l.kcal?' · 🔥 '+l.kcal+' kcal':'')+'</b><pre style="white-space:pre-wrap;font-family:inherit;margin:3px 0 0;color:#cbd5e1">'+l.text+'</pre></div>'; }).join('') : '<div style="color:var(--muted);font-size:.78rem">还没有训练存档。练完点底部「结束训练」即可存档。</div>';
-}
-function saveGoal(){
-  var s = parseFloat(document.getElementById('startWeightInput').value), t = parseFloat(document.getElementById('targetWeightInput').value);
-  goals = {start:s||null, target:t||null}; sWrite('kinelog_goals', goals); closeModal('goalModal'); renderMe();
-}
-function exportBackup(){
-  var b = new Blob([JSON.stringify({profile:profile, exercises:exercises, bodyHistory:weights, sets:sets, workoutLogs:logs, goals:goals, tagOverrides:tagOv}, null, 2)], {type:'application/json'}), a = document.createElement('a');
-  a.href = URL.createObjectURL(b); a.download = 'kinelog_backup_'+(profile&&profile.name?profile.name+'_':'')+todayStr()+'.json'; a.click();
-}
-
-var DEFS = [
-  // === A日 下肢与核心 ===
-  {id:'w1',plan:'A',src:'rehab',load:'bodyweight',name:'足底筋膜松解与台阶跟腱拉伸',en:'Plantar Fascia Release & Step Calf Stretch',jp:'ストレッチ',brand:'台阶/筋膜球',equip:'自重/功能性',body:'下肢',anim:'calf_stretch',view:'back',primary:['calves'],secondary:[],weight:0,reps:'每侧60s',setup:'前脚掌踩台阶边缘，扶稳墙面。',steps:'1.踩球松解足底30s；2.脚跟慢沉低于踏面停住；3.换弓步推前脚踝。',tip:'解锁足背屈受限热身，勿憋气。',photo:''},
-  {id:'w2',plan:'A',src:'rehab',load:'bodyweight',name:'弹力带仰卧屈髋 (髂腰肌激活)',en:'Banded Supine Hip Flexor March',jp:'ヒップフレクサー',brand:'弹力带/垫上',equip:'自重/功能性',body:'下肢',anim:'hip_flexor_band',view:'front',primary:['hip'],secondary:['core'],weight:0,reps:'15次×2组',setup:'仰卧，弹力带套双脚前掌，下腰贴地。',steps:'1.一腿伸直贴稳；2.另一腿屈髋拉向胸口停1s；3.慢放。',tip:'解决深蹲底部髋前侧卡顿。',photo:''},
-  {id:'w3',plan:'A',src:'rehab',load:'bodyweight',name:'臀桥夹环/蹬轴 & 侧卧抬腿',en:'Glute Bridge with Ring & Side Leg Lift',jp:'ヒップリフト',brand:'瑜伽环/垫上',equip:'自重/功能性',body:'下肢',anim:'glute_bridge',view:'back',primary:['glutes','hams'],secondary:['hip'],weight:0,reps:'15次×2组',setup:'仰卧屈膝夹环，脚跟踩稳垫面或泡沫轴。',steps:'1.夹臀蹬起成直线停2s；2.慢放不塌腰；3.补做侧卧30°/60°抬腿。',tip:'激活臀中小肌防深蹲膝内扣。',photo:''},
-  {id:'a1',plan:'A',src:'photo',load:'weighted',name:'坐姿插片倒蹬机',en:'Seated Leg Press Machine',jp:'レッグプレス',brand:'Life Fitness (白架酒红垫)',equip:'固定插片器械',body:'下肢',anim:'leg_press',view:'front',primary:['quads','glutes'],secondary:['hams'],weight:60,reps:'12次×4组',setup:'拉座侧黄杆调座椅使屈膝约90°，腰骶贴靠带头枕酒红靠背，双脚踩左侧固定黑踏板中上部。',steps:'1.吸气稳核心，全脚掌蹬伸使座椅连同身体向后滑出呼气；2.膝微屈不锁死；3.慢放回90°。',tip:'大体重踝背屈受限期王牌下肢主项，底部屁股勿离垫卷尾骨。',photo:'img/leg_press.jpg'},
-  {id:'a2',plan:'A',src:'rehab',load:'weighted',name:'脚跟垫高高脚杯深蹲',en:'Heel-Elevated Goblet Squat',jp:'ゴブレットスクワット',brand:'哑铃+2cm杠铃片',equip:'哑铃/壶铃',body:'下肢',anim:'goblet_squat',view:'front',primary:['quads','glutes'],secondary:['core'],weight:16,reps:'10次×4组',setup:'脚跟踩2cm杠铃片，双手竖抱哑铃贴胸。',steps:'1.膝顺脚尖外展下蹲；2.躯干直立蹲至大腿平行地面；3.蹬地站起。',tip:'垫脚跟绕开脚踝限制，主动屈髋下蹲。',photo:''},
-  {id:'a3',plan:'A',src:'rehab',load:'weighted',name:'交替后撤弓箭步',en:'Alternating Dumbbell Reverse Lunge',jp:'リバースランジ',brand:'哑铃',equip:'哑铃/壶铃',body:'下肢',anim:'reverse_lunge',view:'front',primary:['quads','glutes'],secondary:['hams'],weight:10,reps:'每侧10次×3',setup:'双手垂握哑铃，双脚与髋同宽。',steps:'1.单脚后撤屈膝下沉；2.前小腿垂直地面，后膝轻触垫；3.蹬回。',tip:'后撤步对膝剪切力更小，前膝勿内扣。',photo:''},
-  {id:'a4',plan:'A',src:'photo',load:'weighted',name:'坐姿腿屈伸机',en:'Seated Leg Extension Machine',jp:'レッグ・エクステンション',brand:'Life Fitness (白架酒红垫)',equip:'固定插片器械',body:'下肢',anim:'leg_ext',view:'front',primary:['quads'],secondary:[],weight:30,reps:'12次×3组',setup:'膝关节转轴对齐黄色枢轴，酒红圆垫压在脚背上方。',steps:'1.握紧扶手固定臀部；2.伸膝踢直呼气停1s；3.慢放回90°。',tip:'强化股内侧肌护髌骨，勿甩腿借力。',photo:'img/leg_ext.jpg'},
-  {id:'a5',plan:'A',src:'photo',load:'weighted',name:'坐姿腿弯举机',en:'Seated Leg Curl Machine',jp:'シーテッド・レッグカール',brand:'Life Fitness (深灰压腿垫)',equip:'固定插片器械',body:'下肢',anim:'leg_curl',view:'back',primary:['hams'],secondary:['calves'],weight:30,reps:'12次×3组',setup:'膝对齐枢轴，放下深灰压腿垫锁紧大腿前侧，酒红滚轴卡跟腱上方。',steps:'1.双腿伸直；2.脚跟向下向后勾拉呼气停1s；3.慢放2s。',tip:'全程髋部贴死座垫勿抬臀。',photo:'img/leg_curl_seated.jpg'},
-  {id:'a5b',plan:'A',src:'photo',load:'weighted',name:'俯卧腿弯举机',en:'Prone / Lying Leg Curl Machine',jp:'ライイング・レッグカール',brand:'Life Fitness (V形俯卧垫)',equip:'固定插片器械',body:'下肢',anim:'lying_leg_curl',view:'back',primary:['hams'],secondary:['calves'],weight:25,reps:'12次×3组',setup:'俯卧趴在V字折面酒红长垫，膝盖略超折角边缘，双手抓前把，滚轴卡跟腱上方。',steps:'1.脚尖微勾，呼气将小腿向臀部上方勾起；2.顶峰停1s慢放2s。',tip:'实拍确认早大有这台！下腹贴紧垫面防翘臀拱腰。',photo:'img/leg_curl_lying.jpg'},
-  {id:'a6',plan:'A',src:'photo',load:'weighted',name:'髋外展 / 内收机',en:'Hip Abduction & Adduction Machine',jp:'ヒップアブダクション',brand:'Life Fitness (银底盘)',equip:'固定插片器械',body:'下肢',anim:'hip_abduct',view:'back',primary:['glutes','hip'],secondary:[],weight:35,reps:'15次×3组',setup:'拉底部黄销旋转银色圆盘，切外展（垫在外侧）或内收（垫在内侧）。',steps:'1.外展向两侧撑开停1s慢回；2.换内收双膝夹拢。',tip:'外展稳骨盆防膝内扣，内收稳大腿内侧。',photo:'img/hip_abduction.jpg'},
-  {id:'a7',plan:'A',src:'rehab',load:'bodyweight',name:'死虫式核心抗伸展',en:'Dead Bug Core Anti-Extension',jp:'デッドバグ',brand:'瑜伽垫',equip:'自重/功能性',body:'核心',anim:'dead_bug',view:'front',primary:['core'],secondary:['hip'],weight:0,reps:'每侧10次×3',setup:'仰卧屈髋屈膝90°，双臂竖直举起。',steps:'1.呼气下腰压平贴地；2.对侧手脚慢伸不碰地；3.吸气换边。',tip:'腰一拱起就缩小幅度，零颈部压力。',photo:''},
-  {id:'a8',plan:'A',src:'photo',load:'weighted',name:'坐姿背部伸展机',en:'Seated Back Extension Machine',jp:'バックエクステンション',brand:'Hammer Strength (磨砂护罩)',equip:'固定插片器械',body:'核心',anim:'back_ext_hs',view:'back',primary:['lowerback','glutes'],secondary:['hams'],weight:25,reps:'12次×3组',setup:'双脚踩稳前方黑横杆，下背贴紧靠垫并对齐枢轴。',steps:'1.呼气下背与臀发力将靠背慢向后压仰；2.停1s控速还原。',tip:'实拍确认早大有这台，比自由罗马椅更易控重。',photo:'img/back_ext_hs.jpg'},
-  {id:'a8b',plan:'A',src:'photo',load:'bodyweight',name:'45°罗马椅背部伸展',en:'45-Degree Hyperextension Roman Chair',jp:'ハイパーエクステンション',brand:'黑架酒红双垫凳 (2台)',equip:'自重/功能性',body:'核心',anim:'back_ext',view:'back',primary:['lowerback','glutes'],secondary:['hams'],weight:0,reps:'12次×3组',setup:'前垫调在髋折痕下方，脚踝卡紧后侧滚轴。',steps:'1.抱胸直背沿髋折下；2.臀背协同抬至成直线；3.慢放。',tip:'顶部停在直线即可，勿反弓顶腰。',photo:'img/roman_chair.jpg'},
-  {id:'a9',plan:'A',src:'photo',load:'cardio',name:'跑步机坡度快走',en:'Treadmill Incline Walk',jp:'トレッドミル',brand:'Life Fitness 有氧区',equip:'有氧器械',body:'全身',anim:'treadmill',view:'back',primary:['calves','glutes'],secondary:['quads','hams'],weight:0,reps:'18分钟',setup:'坡度8-10%，速度4.8-5.5km/h，不抓扶手。',steps:'1.大步稳踏推进；2.心率130-145bpm；3.结尾降坡冷身2分。',tip:'替代跳动有氧保护膝踝。',photo:'img/cardio_zone.jpg'},
-  {id:'a10',plan:'A',src:'photo',load:'cardio',name:'立式健身车',en:'Upright Stationary Bike',jp:'アップライトバイク',brand:'Life Fitness (黄旋钮调座)',equip:'有氧器械',body:'全身',anim:'bike',view:'front',primary:['quads','calves'],secondary:['glutes','hams'],weight:0,reps:'15-20分钟',setup:'拧黄旋钮调黑座垫与胯齐平，最低点膝微屈约15°。',steps:'1.阻力3-6档，踏频70-85RPM；2.脚掌踩实膝不内晃。',tip:'下肢疲惫日替代跑步机。',photo:'img/cardio_zone.jpg'},
-  // === B日 上肢推拉肩背 ===
-  {id:'wb1',plan:'B',src:'rehab',load:'bodyweight',name:'胸小肌按压 & 推墙侧链拉伸',en:'Pec Minor Release & Wall Chest Stretch',jp:'大胸筋ストレッチ',brand:'墙面/筋膜球',equip:'自重/功能性',body:'胸',anim:'pec_stretch',view:'front',primary:['chest'],secondary:['front-delt'],weight:0,reps:'每侧60s',setup:'侧站墙边，单臂抬高抵墙固定。',steps:'1.胸腔向对侧慢转打开；2.感受锁骨外下缘牵拉；3.深呼气。',tip:'配合腋下按压胸小肌改善圆肩。',photo:''},
-  {id:'wb2',plan:'B',src:'rehab',load:'bodyweight',name:'奥特曼举手式 (弹力带W字外旋)',en:'Banded W External Rotation',jp:'エクスターナルローテーション',brand:'弹力带',equip:'自重/功能性',body:'背',anim:'band_w_ext',view:'back',primary:['traps','rear-delt'],secondary:[],weight:0,reps:'12次×2组',setup:'站直沉肩，大臂夹紧躯干屈肘90°。',steps:'1.小臂外展拉成W字形；2.顶峰静力停3s夹中下斜方；3.慢回。',tip:'激活深层肩袖招牌动作，勿耸肩。',photo:''},
-  {id:'b1',plan:'B',src:'photo',load:'weighted',name:'坐姿推胸机',en:'Seated Chest Press Machine',jp:'チェスト・プレス',brand:'Hammer Strength (白架酒红垫)',equip:'固定插片器械',body:'胸',anim:'chest_press',view:'front',primary:['chest'],secondary:['front-delt','triceps'],weight:30,reps:'10次×4组',setup:'调座高使把手平胸中线；头背臀贴斜酒红靠背，沉肩后缩。',steps:'1.呼气推出微屈不锁肘；2.离心3s慢放还原。',tip:'“不带斜方肌控制 + 慢推快起”。',photo:'img/chest_press.jpg'},
-  {id:'b2',plan:'B',src:'photo',load:'weighted',name:'高位下拉机',en:'Lat Pulldown Machine',jp:'プルダウン',brand:'Hammer Strength (白架磨砂罩)',equip:'固定插片器械',body:'背',anim:'lat_pulldown',view:'back',primary:['lats'],secondary:['biceps','traps'],weight:35,reps:'12次×4组',setup:'压酒红大腿滚轴卡稳双腿，宽握上方弯曲黑拉杆。',steps:'1.沉肩启动肩胛下沉；2.肘向腰侧夹紧拉至锁骨；3.慢放伸展。',tip:'也可换四层架D型把做单臂反拉变式。',photo:'img/pulldown.jpg'},
-  {id:'b3',plan:'B',src:'photo',load:'weighted',name:'蝴蝶机夹胸',en:'Pectoral Fly Machine (Pec Deck)',jp:'ペクトラル・フライ',brand:'Hammer Strength (双滑轮顶盘)',equip:'固定插片器械',body:'胸',anim:'pec_fly',view:'front',primary:['chest'],secondary:['front-delt'],weight:25,reps:'12次×3组',setup:'调顶销到舒适展开位，把手齐平胸中线，背贴靠背。',steps:'1.微屈肘沉肩挺胸；2.呼气环抱合拢挤压1s；3.慢开。',tip:'勿含胸圆肩用前束硬夹。',photo:'img/pec_fly.jpg'},
-  {id:'b4',plan:'B',src:'photo',load:'weighted',name:'蝴蝶机反向飞鸟',en:'Rear Delt Reverse Fly Machine',jp:'リア・デルト',brand:'Hammer Strength (双滑轮顶盘)',equip:'固定插片器械',body:'肩臂',anim:'rear_delt_fly',view:'back',primary:['rear-delt','traps'],secondary:[],weight:20,reps:'15次×3组',setup:'旋钮转最前档位，反坐面朝酒红竖靠垫胸贴紧。',steps:'1.微屈肘握水平把手；2.呼气向后外展至齐平躯干；3.慢回。',tip:'专注后肩发酸，不借腰耸肩。',photo:'img/pec_fly.jpg'},
-  {id:'b5',plan:'B',src:'photo',load:'weighted',name:'坐姿划船机 (顶置双摆臂)',en:'Seated Converging Row Machine',jp:'シーテッド・ロー',brand:'Hammer Strength (顶置双摆臂)',equip:'固定插片器械',body:'背',anim:'seated_row',view:'back',primary:['traps','lats'],secondary:['rear-delt','biceps'],weight:30,reps:'12次×4组',setup:'调齿轨胸垫贴紧胸口，双脚踩两侧黑斜踏板，选水平或L型把。',steps:'1.呼气先向脊柱夹肩胛再拉两侧白摆臂；2.停1s；3.慢放。',tip:'独立双摆臂可双侧或单臂，胸垫消除腰借力。',photo:'img/row.jpg'},
-  {id:'b6',plan:'B',src:'photo',load:'weighted',name:'单手叉腰龙门架绳索横拉',en:'Single-Arm Cable Row',jp:'ワンアームケーブルロー',brand:'Life Fitness 龙门架',equip:'龙门架绳索',body:'背',anim:'cable_row',view:'back',primary:['lats','traps'],secondary:['core','biceps'],weight:15,reps:'每侧12次×3',setup:'滑轮调胸腹高挂D型把，空闲手叉腰。',steps:'1.抗旋转稳躯干；2.水平拉向髋侧停1s；3.控回。',tip:'孤立刺激单侧背阔肌。',photo:'img/cable_rack.jpg'},
-  {id:'b7',plan:'B',src:'photo',load:'weighted',name:'辅助引体向上机',en:'Assisted Pull-Up Machine',jp:'アシスト・チン',brand:'Hammer Strength (双踩踏板)',equip:'固定插片器械',body:'背',anim:'assisted_pullup',view:'back',primary:['lats','biceps'],secondary:['traps'],weight:50,reps:'10次×3组',setup:'配重越高辅助越大；踩左黑踏板双膝跪软垫，可选宽把或中立把。',steps:'1.垂直沉肩启动；2.拉至下巴近杆；3.控速慢下。',tip:'逐周减小辅助配重逐步进阶。',photo:'img/assisted_dip_chin.jpg'},
-  {id:'b8',plan:'B',src:'photo',load:'weighted',name:'辅助双杠臂屈伸机',en:'Assisted Dip Machine',jp:'アシスト・ディップ',brand:'Hammer Strength (双踩踏板)',equip:'固定插片器械',body:'胸',anim:'assisted_dip',view:'front',primary:['triceps','chest'],secondary:['front-delt'],weight:50,reps:'10次×3组',setup:'同机切下方双杠黑扶手，双膝跪软垫，躯干微前倾。',steps:'1.屈肘慢下至大臂近水平；2.呼气撑起肘微屈。',tip:'肩前侧紧时缩短下放深度。',photo:'img/assisted_dip_chin.jpg'},
-  {id:'b9',plan:'B',src:'rehab',load:'weighted',name:'单跪姿哑铃交替推举',en:'Half-Kneeling Alternating DB Press',jp:'ショルダープレス',brand:'哑铃+瑜伽垫',equip:'哑铃/壶铃',body:'肩臂',anim:'db_shoulder_press',view:'front',primary:['front-delt','serratus'],secondary:['triceps','core'],weight:10,reps:'每侧10次×3',setup:'一膝跪垫前脚90°，收臀腹不塌腰。',steps:'1.耳侧上推过头顶；2.最高点向上“耸送”2cm；3.慢放。',tip:'顶送2cm精准激活前锯肌。',photo:''},
-  {id:'b10',plan:'B',src:'photo',load:'weighted',name:'龙门架高位绳索面拉',en:'Cable Face Pull',jp:'フェイスプル',brand:'Life Fitness 龙门架+麻花绳',equip:'龙门架绳索',body:'肩臂',anim:'cable_facepull',view:'back',primary:['rear-delt','traps'],secondary:[],weight:15,reps:'15次×3组',setup:'滑轮调额头高挂双头麻花绳，后退拉紧。',steps:'1.肘平肩拉向额头两侧并外旋；2.大拇指朝后停1s；3.慢放。',tip:'核心是外旋展开防肩峰撞击。',photo:'img/cable_rack.jpg'},
-  {id:'b11',plan:'B',src:'rehab',load:'weighted',name:'哑铃小重量侧平举',en:'Dumbbell Lateral Raise',jp:'サイドレイズ',brand:'哑铃',equip:'哑铃/壶铃',body:'肩臂',anim:'db_lateral_raise',view:'front',primary:['front-delt'],secondary:['traps'],weight:5,reps:'15次×3组',setup:'微前倾5°持小哑铃，肘微屈固定。',steps:'1.沿斜前30°平举至肩高停1s；2.慢放回体侧。',tip:'勿耸肩借力甩腰。',photo:''},
-  {id:'b12',plan:'B',src:'rehab',load:'weighted',name:'哑铃交替弯举',en:'Alternating Dumbbell Biceps Curl',jp:'ダンベルカール',brand:'哑铃',equip:'哑铃/壶铃',body:'肩臂',anim:'db_curl',view:'front',primary:['biceps'],secondary:[],weight:10,reps:'12次×3组',setup:'站直沉肩，大臂贴死体侧。',steps:'1.呼气屈肘同时旋后手腕；2.顶峰挤1s慢放2-3s。',tip:'避免大臂前摆甩肩。',photo:''},
-  {id:'b13',plan:'B',src:'photo',load:'weighted',name:'龙门架绳索三头下压',en:'Cable Triceps Rope Pushdown',jp:'プレスダウン',brand:'Life Fitness 龙门架+绳/直杆',equip:'龙门架绳索',body:'肩臂',anim:'cable_pushdown',view:'back',primary:['triceps'],secondary:[],weight:15,reps:'12次×3组',setup:'滑轮调最高挂绳/直杆，大臂夹紧肋骨。',steps:'1.前臂下压伸直并外撇；2.顶峰停1s控速回90°。',tip:'替代仰卧杠铃臂屈伸护肘。',photo:'img/cable_rack.jpg'},
-  // === 已有 LIB 自由重量 ===
-  {id:'ex1',plan:'LIB',src:'rehab',load:'weighted',name:'单臂哑铃划船 (凳上支撑)',en:'Single-Arm Dumbbell Row',jp:'ワンハンドロー',brand:'哑铃+平板凳',equip:'哑铃/壶铃',body:'背',anim:'db_row',view:'back',primary:['lats','traps'],secondary:['biceps'],weight:16,reps:'每侧10次×3',setup:'一手一膝撑凳，背平直平行地面。',steps:'1.肘沿弧线拉向髋侧口袋；2.顶峰挤1s慢放前展。',tip:'勿垂直拉向胸口或转腰。',photo:''},
-  {id:'ex2',plan:'LIB',src:'rehab',load:'weighted',name:'杠铃传统硬拉 / 六角杠硬拉',en:'Conventional / Trap Bar Deadlift',jp:'デッドリフト',brand:'杠铃/六角杠',equip:'杠铃/史密斯',body:'背',anim:'deadlift',view:'back',primary:['lowerback','glutes','hams'],secondary:['traps','core'],weight:50,reps:'8次×4组',setup:'杠铃贴小腿中段，屈髋锁背沉肩。',steps:'1.吸气撑腹压，蹬地伸髋拉起；2.站直收臀原路下放。',tip:'全程脊柱中立绝不圆背。',photo:''},
-  {id:'ex3',plan:'LIB',src:'photo',load:'weighted',name:'龙门架抗旋转前推',en:'Cable Pallof Press',jp:'パロフプレス',brand:'Life Fitness 龙门架',equip:'龙门架绳索',body:'核心',anim:'cable_pallof',view:'front',primary:['core'],secondary:['glutes'],weight:14,reps:'每侧10次×3',setup:'胸口高侧身站立，D型把贴胸前。',steps:'1.呼气直向前推停2s抗侧拉；2.慢收回胸口。',tip:'练抗旋转刚性，护腰神器。',photo:'img/cable_rack.jpg'},
-  {id:'ex4',plan:'LIB',src:'rehab',load:'weighted',name:'哑铃农夫行走 / 提箱走',en:'Dumbbell Farmer\'s Walk & Suitcase Carry',jp:'ファーマーズウォーク',brand:'哑铃',equip:'哑铃/壶铃',body:'核心',anim:'farmers_walk',view:'front',primary:['core','traps'],secondary:['glutes','calves'],weight:20,reps:'30米×3组',setup:'提重哑铃挺胸沉肩，收紧核心。',steps:'1.小步匀速直线走；2.双肩保持水平不歪。',tip:'单手提箱走强力练抗侧屈。',photo:''},
-  {id:'ex5',plan:'LIB',src:'rehab',load:'weighted',name:'俯身抱头 / 前平托举杠铃片',en:'Weight Plate Hold & Scapular Control',jp:'プレートホールド',brand:'小杠铃片',equip:'杠铃/史密斯',body:'背',anim:'plate_hold',view:'back',primary:['traps','rear-delt'],secondary:['lowerback'],weight:5,reps:'12次×3组',setup:'手持轻片，俯身或直立沉肩收腹。',steps:'1.缓慢抬举控制轨迹；2.慢速返回维持张力。',tip:'轻重量练深层肩背本体感受。',photo:''},
-  // === 28 NEW 中高端健身房常见必备器械补充 ===
-  {id:'m1',plan:'LIB',src:'addon',load:'weighted',name:'45°斜蹬机 (挂片倒蹬)',en:'45-Degree Plate-Loaded Leg Press',jp:'45度レッグプレス',brand:'高端馆标配 · 挂片',equip:'挂片器械',body:'下肢',anim:'leg_press_45',view:'front',primary:['quads','glutes'],secondary:['hams'],weight:80,reps:'10次×4组',setup:'双肩腰骶贴死斜靠垫，脚放踏板中上部与肩同宽，挂片后先解锁两侧保险杆。',steps:'1.吸气慢放至屈膝约90°；2.全脚掌发力斜上蹬出微屈不锁膝。',tip:'比坐姿插片上限更高，注意底部勿卷尾骨。',photo:''},
-  {id:'m2',plan:'LIB',src:'addon',load:'weighted',name:'哈克深蹲机',en:'Hack Squat Machine (Plate-Loaded)',jp:'ハックスクワット',brand:'高端馆标配 · 挂片',equip:'挂片器械',body:'下肢',anim:'hack_squat',view:'front',primary:['quads','glutes'],secondary:['calves'],weight:40,reps:'10次×4组',setup:'后背紧贴斜滑靠垫，双肩顶住肩垫，双脚踩偏前位置稳定膝盖。',steps:'1.解锁安全把手后沿导轨慢蹲；2.股四头肌发力蹬起，膝不锁死。',tip:'轨道稳定且解放腰部压力，大重量练大腿前侧利器。',photo:''},
-  {id:'m3',plan:'LIB',src:'addon',load:'weighted',name:'推臀机 / 臀冲机',en:'Hip Thrust Machine (Booty Builder)',jp:'ヒップスラストマシン',brand:'高端馆标配 · 挂片',equip:'挂片器械',body:'下肢',anim:'hip_thrust',view:'back',primary:['glutes'],secondary:['hams','core'],weight:40,reps:'12次×4组',setup:'上背肩胛下沿抵住靠背滚轴，安全腰带扣稳髋折痕，双脚踩稳斜踏板。',steps:'1.下巴微收，脚跟蹬地同时夹臀将髋顶至水平；2.停顿2s慢放。',tip:'免去自由杠铃滚腰痛苦，增臀力护腰椎。',photo:''},
-  {id:'m4',plan:'LIB',src:'addon',load:'weighted',name:'史密斯机深蹲',en:'Smith Machine Squat',jp:'スミスマシンスクワット',brand:'高端馆标配 · 导轨',equip:'杠铃/史密斯',body:'下肢',anim:'smith_squat',view:'front',primary:['quads','glutes'],secondary:['hams','core'],weight:40,reps:'10次×4组',setup:'杠铃杆压上斜方肌，双脚比肩略宽并向前半步站立。',steps:'1.旋腕解锁安全钩；2.沉髋慢蹲至大腿近水平；3.蹬起结束旋回挂钩。',tip:'固定垂直/微斜轨方便孤立练腿并可随时挂锁保护。',photo:''},
-  {id:'m5',plan:'LIB',src:'addon',load:'weighted',name:'挂片式上斜推胸机',en:'Plate-Loaded Incline Chest Press',jp:'インクラインチェストプレス',brand:'高端馆标配 · 挂片',equip:'挂片器械',body:'胸',anim:'incline_press',view:'front',primary:['chest'],secondary:['front-delt','triceps'],weight:30,reps:'10次×4组',setup:'调座椅使握把齐平锁骨下沿，双脚踩地稳住核心，沉肩夹背。',steps:'1.呼气斜上方推至近伸直但不锁肘；2.3s离心慢放感受上胸拉伸。',tip:'重点补强上胸轮廓，双侧独立摆臂可纠偏。',photo:''},
-  {id:'m6',plan:'LIB',src:'addon',load:'weighted',name:'坐姿器械肩推机',en:'Selectorized Shoulder Press Machine',jp:'ショルダープレスマシン',brand:'高端馆标配 · 插片',equip:'固定插片器械',body:'肩臂',anim:'shoulder_press_mach',view:'front',primary:['front-delt'],secondary:['triceps','traps'],weight:25,reps:'10次×4组',setup:'调座椅使把手与耳垂/下颌齐平，背部贴靠垫避免塌腰。',steps:'1.呼气沿轨道向上推起微屈不锁肘；2.慢放回耳侧保持张力。',tip:'对新手和大体重比自由杠铃肩推更安全可控。',photo:''},
-  {id:'m7',plan:'LIB',src:'addon',load:'weighted',name:'胸托 T 杆划船机',en:'Chest-Supported T-Bar Row Machine',jp:'Tバーロー',brand:'高端馆标配 · 挂片',equip:'挂片器械',body:'背',anim:'tbar_row',view:'back',primary:['traps','lats'],secondary:['rear-delt','biceps'],weight:25,reps:'10次×4组',setup:'胸口贴紧斜胸垫，双脚蹬实斜踏板，按目标选宽正握（上背）或窄中立握（背阔）。',steps:'1.先沉肩收肩胛再将T杆拉向胸腹；2.顶峰停1s慢放拉伸。',tip:'增厚中背部王牌，腰椎零剪切力。',photo:''},
-  {id:'m8',plan:'LIB',src:'addon',load:'weighted',name:'坐姿提踵机',en:'Seated Calf Raise Machine',jp:'シーテッドカーフレイズ',brand:'高端馆标配 · 挂片',equip:'挂片器械',body:'下肢',anim:'calf_raise_mach',view:'back',primary:['calves'],secondary:[],weight:30,reps:'15次×4组',setup:'前脚掌踩踏板边缘，膝垫压在大腿远端并解锁支撑杆。',steps:'1.脚跟缓慢沉到最低点拉伸跟腱1s；2.前脚掌蹬起踮到最高停1s。',tip:'屈膝位重点刺激深层比目鱼肌，改善踝稳定。',photo:''},
-  {id:'m9',plan:'LIB',src:'addon',load:'weighted',name:'器械卷腹机',en:'Abdominal Crunch Machine',jp:'アブドミナルクランチ',brand:'高端馆标配 · 插片',equip:'固定插片器械',body:'核心',anim:'ab_crunch_mach',view:'front',primary:['core'],secondary:[],weight:25,reps:'15次×3组',setup:'调座椅使肘/胸垫对齐上腹，双脚踩稳或勾住下固定垫。',steps:'1.呼气主动卷动胸骨靠近耻骨（而非拽脖子）；2.慢放还原不撞配重片。',tip:'可精确量化核心负重渐进，避免伤颈。',photo:''},
-  {id:'m10',plan:'LIB',src:'addon',load:'weighted',name:'牧师凳弯举机 (司各特)',en:'Preacher Curl Machine (Scott Bench)',jp:'プリーチャーカール',brand:'高端馆标配 · 插片',equip:'固定插片器械',body:'肩臂',anim:'preacher_curl',view:'front',primary:['biceps'],secondary:[],weight:20,reps:'12次×3组',setup:'调座高使腋窝刚好贴合斜垫顶缘，肘部对齐器械黄色枢轴。',steps:'1.大臂锁死垫面呼气弯举；2.离心慢放到微屈不完全锁死肘。',tip:'彻底杜绝借力晃动，底部勿猛弹防伤二头肌腱。',photo:''},
-  {id:'m11',plan:'LIB',src:'addon',load:'weighted',name:'站姿臀部后踢机',en:'Standing Glute Kickback Machine',jp:'グルートキックバック',brand:'高端馆标配 · 插片',equip:'固定插片器械',body:'下肢',anim:'glute_kickback',view:'back',primary:['glutes'],secondary:['hams','core'],weight:25,reps:'每侧12次×3',setup:'胸垫贴稳前支撑，支撑腿微屈，工作腿脚掌抵住后蹬板。',steps:'1.保持骨盆水平不扭腰；2.臀部发力向后上方蹬出停1s；3.慢回。',tip:'幅度不必过大，避免腰椎反弓代偿。',photo:''},
-  {id:'m12',plan:'LIB',src:'addon',load:'weighted',name:'深蹲架杠铃颈后深蹲',en:'Power Rack Barbell Back Squat',jp:'バーベルバックスクワット',brand:'高端馆标配 · 深蹲架',equip:'杠铃/史密斯',body:'下肢',anim:'barbell_squat',view:'front',primary:['quads','glutes'],secondary:['lowerback','core'],weight:40,reps:'8次×4组',setup:'先设好安全护杠高度；杠压斜方肌中束，双脚略宽于肩微外展。',steps:'1.吸气憋住腹压屈髋屈膝下蹲；2.重心稳在足中蹬起呼气。',tip:'若脚踝受限可先用垫高高脚杯深蹲或史密斯过渡。',photo:''},
-  {id:'m13',plan:'LIB',src:'addon',load:'weighted',name:'卧推架平板杠铃卧推',en:'Flat Barbell Bench Press',jp:'バーベルベンチプレス',brand:'高端馆标配 · 卧推架',equip:'杠铃/史密斯',body:'胸',anim:'barbell_bench',view:'front',primary:['chest'],secondary:['front-delt','triceps'],weight:40,reps:'8次×4组',setup:'眼睛位于杠铃正下方，双脚踩实地面，肩胛后缩下沉贴凳，腰微拱。',steps:'1.出杠至肩正上方；2.慢放至下胸轻触呼气推回略向头侧弧线。',tip:'大重量建议带保护杆或使用史密斯/坐姿推胸机。',photo:''},
-  {id:'m14',plan:'LIB',src:'addon',load:'weighted',name:'上斜哑铃卧推',en:'Incline Dumbbell Bench Press',jp:'インクラインダンベルプレス',brand:'高端馆标配 · 可调凳',equip:'哑铃/壶铃',body:'胸',anim:'incline_db_bench',view:'front',primary:['chest'],secondary:['front-delt','triceps'],weight:16,reps:'10次×4组',setup:'可调哑铃凳调至30°上斜角（别太陡免变肩推），双脚踩实。',steps:'1.哑铃落至上胸外侧呈微内收角；2.呼气向上聚拢推起。',tip:'对肩关节更友好且能左右独立平衡力量。',photo:''},
-  {id:'m15',plan:'LIB',src:'addon',load:'weighted',name:'杠铃罗马尼亚硬拉 (RDL)',en:'Barbell Romanian Deadlift (RDL)',jp:'ルーマニアンデッドリフト',brand:'高端馆标配 · 奥杆',equip:'杠铃/史密斯',body:'下肢',anim:'rdl',view:'back',primary:['hams','glutes'],secondary:['lowerback','traps'],weight:40,reps:'10次×4组',setup:'直立握杠贴大腿前侧，双脚与髋同宽，膝微屈并锁死角度。',steps:'1.臀部主动向后顶，杠铃贴腿下滑至小腿中上段感拉伸；2.夹臀顶髋站直。',tip:'核心是“向后推臀”而非弯腰够地。',photo:''},
-  {id:'m16',plan:'LIB',src:'addon',load:'weighted',name:'EZ 曲杆二头弯举',en:'EZ-Bar Biceps Curl',jp:'EZバーカール',brand:'高端馆标配 · 曲杆',equip:'杠铃/史密斯',body:'肩臂',anim:'ez_curl',view:'front',primary:['biceps'],secondary:[],weight:15,reps:'12次×3组',setup:'双手握在曲杆斜弧内折或外折位，手腕呈自然半旋角度。',steps:'1.大臂夹紧躯干两侧不动；2.呼气弯举挤压二头1s，慢放2s。',tip:'比直杆弯举大幅减轻手腕内旋酸痛。',photo:''},
-  {id:'m17',plan:'LIB',src:'addon',load:'weighted',name:'龙门架双侧绳索交叉夹胸',en:'Dual Cable Crossover Chest Fly',jp:'ケーブルクロスオーバー',brand:'高端馆标配 · 双滑轮架',equip:'龙门架绳索',body:'胸',anim:'cable_crossover',view:'front',primary:['chest'],secondary:['front-delt','core'],weight:10,reps:'15次×3组',setup:'两侧滑轮调至高位或胸高挂D把，跨出一小步弓箭步稳住重心。',steps:'1.微屈肘沿大弧线向胸腹前下方合拢交叉；2.停1s慢开拉满胸肌。',tip:'全行程保持恒定张力，收尾胸肌泵感极佳。',photo:''},
-  {id:'m18',plan:'LIB',src:'addon',load:'weighted',name:'龙门架直臂下压',en:'Straight-Arm Cable Pulldown',jp:'ストレートアームプルダウン',brand:'高端馆标配 · 龙门架',equip:'龙门架绳索',body:'背',anim:'straight_arm_pd',view:'back',primary:['lats'],secondary:['core','triceps'],weight:15,reps:'12次×3组',setup:'滑轮调最高挂宽杆/绳，后退一步微屈髋俯身约20°，手臂伸直微屈肘。',steps:'1.不借二头屈肘，背阔肌发力将杆压向大腿前侧；2.停1s慢回过头前。',tip:'完全孤立背阔肌，特别适合练不出背部发力感时激活。',photo:''},
-  {id:'m19',plan:'LIB',src:'addon',load:'weighted',name:'壶铃摇摆',en:'Kettlebell Swing',jp:'ケトルベルスイング',brand:'高端馆标配 · 铸铁壶铃',equip:'哑铃/壶铃',body:'全身',anim:'kb_swing',view:'back',primary:['glutes','hams'],secondary:['lowerback','core'],weight:12,reps:'15次×3组',setup:'双脚略宽于肩，壶铃置于身前30cm，屈髋抓握背挺直。',steps:'1.向胯下荡回；2.爆发性伸髋夹臀把壶铃“荡”至胸高（手臂放松不硬抬）。',tip:'髋铰链爆发力+燃脂神器，腰部保持刚性中立。',photo:''},
-  {id:'m20',plan:'LIB',src:'addon',load:'bodyweight',name:'悬垂举腿架 / 肘撑抬腿',en:'Captain\'s Chair Vertical Knee Raise',jp:'レッグレイズ',brand:'高端馆标配 · 自重架',equip:'自重/功能性',body:'核心',anim:'captains_chair',view:'front',primary:['core'],secondary:['hip'],weight:0,reps:'12次×3组',setup:'背贴垂直靠垫，前臂撑稳水平垫，双手抓紧前握把沉肩。',steps:'1.呼气收腹卷骨盆将双膝抬过髋部；2.慢放至下垂不前后摆荡。',tip:'关键是结尾“卷起骨盆”而非单纯大腿上下晃。',photo:''},
-  {id:'m21',plan:'LIB',src:'addon',load:'bodyweight',name:'标准俯卧撑 / 俯卧撑架',en:'Standard Push-Up / Push-Up Bars',jp:'プッシュアップ',brand:'自重 / 护腕撑架',equip:'自重/功能性',body:'胸',anim:'pushup',view:'front',primary:['chest'],secondary:['triceps','front-delt','core'],weight:0,reps:'10-15次×3',setup:'双手握俯卧撑架（护腕且增大下放幅度）略宽于肩，头肩髋踝成直线。',steps:'1.肘部后斜45°慢下至胸近地；2.呼气撑起并在顶部略推圆上背激活前锯肌。',tip:'大体重期可双手撑高箱/史密斯杠做上斜俯卧撑减负荷。',photo:''},
-  {id:'m22',plan:'LIB',src:'addon',load:'bodyweight',name:'TRX 悬挂带反向划船',en:'TRX Suspension Inverted Row',jp:'TRXインバーテッドロー',brand:'高端馆标配 · 悬挂带',equip:'自重/功能性',body:'背',anim:'trx_row',view:'back',primary:['traps','lats'],secondary:['rear-delt','biceps','core'],weight:0,reps:'12次×3组',setup:'面对锚点抓紧手柄后倾，身体如平板绷直（站得越直越省力）。',steps:'1.沉肩夹背将胸口拉向双手；2.顶峰停1s控速慢放。',tip:'通过脚往前迈/后退随时无级调整难度，自重练背首选。',photo:''},
-  {id:'m23',plan:'LIB',src:'addon',load:'bodyweight',name:'健腹轮滚轮 (跪姿)',en:'Ab Wheel Rollout (Kneeling)',jp:'アブローラー',brand:'高端馆标配 · 腹肌轮',equip:'自重/功能性',body:'核心',anim:'ab_wheel',view:'front',primary:['core'],secondary:['lats','triceps'],weight:0,reps:'8-10次×3',setup:'双膝跪厚瑜伽垫，双手握轮于肩正下方，略微含胸拱背锁腹压。',steps:'1.髋与肩同步慢前滚至可控范围（腰绝不塌）；2.核心发力拉回。',tip:'新手可用墙面挡轮控制滚出距离，防腰椎超伸。',photo:''},
-  {id:'m24',plan:'LIB',src:'addon',load:'bodyweight',name:'跳箱 / 登箱上下步',en:'Plyometric Box Step-Up',jp:'ボックスステップアップ',brand:'高端馆标配 · 软跳箱',equip:'自重/功能性',body:'下肢',anim:'box_stepup',view:'front',primary:['quads','glutes'],secondary:['hams','calves'],weight:0,reps:'每侧10次×3',setup:'选膝盖高度以下软跳箱，全脚掌稳踩箱面，躯干微前倾。',steps:'1.完全靠箱上腿发力蹬站起（后脚少借力）；2.控制慢落3秒。',tip:'零跳跃冲击的黄金单腿平衡+臀腿训练。',photo:''},
-  {id:'m25',plan:'LIB',src:'addon',load:'bodyweight',name:'战绳波浪训练',en:'Battle Ropes Alternating Waves',jp:'バトルロープ',brand:'高端馆标配 · 体能区',equip:'自重/功能性',body:'全身',anim:'battle_ropes',view:'front',primary:['front-delt','core'],secondary:['quads','lats','traps'],weight:0,reps:'20s×4组',setup:'半蹲沉重心收核心，双手握绳末端留适当松弛弧度。',steps:'1.双臂快速交替上下甩出连续波浪至锚点；2.保持匀速呼吸。',tip:'高心率燃脂+肩耐力，护膝零冲击。',photo:''},
-  {id:'m26',plan:'LIB',src:'addon',load:'cardio',name:'椭圆机 (交叉训练机)',en:'Elliptical Cross-Trainer',jp:'エリプティカル',brand:'Life Fitness / 标配（实拍右缘可见一角）',equip:'有氧器械',body:'全身',anim:'elliptical',view:'front',primary:['quads','glutes'],secondary:['calves','lats'],weight:0,reps:'20分钟',setup:'踩稳双踏板手握活动摆臂，挺胸收腹不耸肩。',steps:'1.全脚掌贴踏板匀速划圆，手脚协同推拉；2.心率保持130-145bpm。',tip:'双脚全程不离板，比跑步机更适合膝踝减压日。',photo:''},
-  {id:'m27',plan:'LIB',src:'addon',load:'cardio',name:'风阻划船测功仪',en:'Rowing Ergometer (Concept2)',jp:'ローイングエルゴ',brand:'高端馆标配 · 心肺区',equip:'有氧器械',body:'全身',anim:'rowing_erg',view:'back',primary:['lats','quads'],secondary:['hams','core','traps'],weight:0,reps:'10-15分钟',setup:'阻尼器调3-5档（非越大越好），双脚扣紧踏板带。',steps:'1.顺序为“腿蹬→髋后倾→手拉柄至下胸”；2.回程反向“手伸→前倾→屈膝”。',tip:'全身80%+肌群参与的低冲击有氧王。',photo:''},
-  {id:'m28',plan:'LIB',src:'addon',load:'cardio',name:'登楼机 / 楼梯机',en:'StairMaster / Stair Climber',jp:'ステアクライマー',brand:'高端馆标配 · 心肺区',equip:'有氧器械',body:'全身',anim:'stairmaster',view:'back',primary:['glutes','quads'],secondary:['calves','hams'],weight:0,reps:'12-15分钟',setup:'调低速3-5档开始，双手轻搭扶手保持平衡不撑体重。',steps:'1.全脚掌稳踩台阶，臀腿推进登阶；2.身体略前倾不驼背。',tip:'燃脂效率极高，大体重注意控速护膝。',photo:''}
-];
-
-var HOME_DEFS=[{"id":"h01","plan":"LIB","src":"home","load":"bodyweight","name":"肩部绕环","en":"Shoulder Circles","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"front","primary":["front-delt"],"secondary":["traps","rear-delt"],"weight":0,"reps":"前后各30s","setup":"站立，双脚与肩同宽，指尖轻搭肩或手臂自然伸直。","steps":"肩关节由小到大向前画圈，再向后画圈，配合均匀呼吸。","tip":"只转肩不耸肩，幅度逐渐加大。","photo":"","days":[1,2,4,5,6,8,15,16,18],"alias":["肩部环绕"]},{"id":"h02","plan":"LIB","src":"home","load":"bodyweight","name":"手铐伸展","en":"Behind-Back Clasp Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"胸","view":"front","primary":["chest","front-delt"],"secondary":["biceps"],"weight":0,"reps":"30s","setup":"站直，双手在身后十指相扣。","steps":"挺胸，肩胛后收下沉，双手向后下方伸直，保持 2–3 次深呼吸。","tip":"不要顶肋塌腰，脖子保持中立。","photo":"","days":[1,5,11,12],"alias":[]},{"id":"h03","plan":"LIB","src":"home","load":"bodyweight","name":"赶小羊","en":"Sweeping Hip Hinge","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["hams"],"secondary":["glutes","lowerback"],"weight":0,"reps":"30–40s","setup":"一脚稍前，脚跟着地、脚尖勾起，另一腿微屈。","steps":"屈髋俯身，双手从前脚脚尖向前“扫”过，像把小羊往前赶；起身后换脚交替。","tip":"背保持平直，感受前腿大腿后侧被拉长。","photo":"","days":[1,5,6,11,12,13,18,19],"alias":[]},{"id":"h04","plan":"LIB","src":"home","load":"bodyweight","name":"站姿胸推活动","en":"Standing Chest Opener","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"胸","view":"front","primary":["chest"],"secondary":["serratus","traps"],"weight":0,"reps":"30s","setup":"站立，双手在胸前。","steps":"向前推手时含胸、肩胛前伸；收回时打开胸廓、肩胛后收，一推一收有节奏。","tip":"动作在肩胛和胸廓，不是只动手臂。","photo":"","days":[12,16],"alias":[]},{"id":"h05","plan":"LIB","src":"home","load":"bodyweight","name":"动态大腿后侧拉伸","en":"Dynamic Hamstring Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["hams"],"secondary":["calves","lowerback"],"weight":0,"reps":"30–40s","setup":"双脚与髋同宽站立，俯身双手垂向地面。","steps":"左右腿交替伸直、另一腿微屈，像踩单车一样动态拉伸大腿后侧。","tip":"不追求手碰地，以后侧有拉伸感为准。","photo":"","days":[12,16],"alias":["动态大腿后侧拉仰"]},{"id":"h06","plan":"LIB","src":"home","load":"bodyweight","name":"站姿髋绕环","en":"Standing Hip Circles","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["hip"],"secondary":["glutes","core"],"weight":0,"reps":"顺逆各20s","setup":"双手叉腰，双脚略宽于肩。","steps":"髋部在水平面上画大圈，顺时针、逆时针交替。","tip":"上身尽量少晃，让髋关节主动画圈。","photo":"","days":[2,5,9,13,18],"alias":["站姿髋环绕","站姿胯绕环"]},{"id":"h07","plan":"LIB","src":"home","load":"bodyweight","name":"肩袖活动","en":"Rotator Cuff Activation","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"back","primary":["rear-delt"],"secondary":["front-delt","traps"],"weight":0,"reps":"30s","setup":"站立，手臂抬至肩高。","steps":"手臂向前伸直、再向两侧打开，配合屈肘做肩关节内旋/外旋的小幅转动。","tip":"速度慢、幅度可控，肩膀不耸。","photo":"","days":[6,15],"alias":[]},{"id":"h08","plan":"LIB","src":"home","load":"bodyweight","name":"站姿转体","en":"Standing Trunk Rotation","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["traps"],"weight":0,"reps":"30s","setup":"双脚与肩同宽，双臂前平举。","steps":"骨盆朝前保持不动，上身带动手臂向左右转动。","tip":"转动来自胸椎，不要扭膝盖。","photo":"","days":[6],"alias":[]},{"id":"h09","plan":"LIB","src":"home","load":"bodyweight","name":"站姿L字伸展","en":"Standing L External Rotation","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"back","primary":["rear-delt"],"secondary":["traps"],"weight":0,"reps":"12–15次","setup":"大臂贴近体侧，屈肘 90°，前臂朝前成 L 形。","steps":"前臂向外打开，同时肩胛后收夹紧，慢慢还原。","tip":"肘部始终贴住身体侧面。","photo":"","days":[2],"alias":["徒手L式伸展","站姿L伸展"]},{"id":"h10","plan":"LIB","src":"home","load":"bodyweight","name":"徒手古巴推举","en":"Bodyweight Cuban Press","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"back","primary":["rear-delt","front-delt"],"secondary":["traps"],"weight":0,"reps":"10–12次","setup":"站立，双臂抬起、肘与肩同高。","steps":"前臂向上外旋到竖直 → 向上推举到头顶 → 按原路慢慢还原。","tip":"这是肩袖热身，轻负重或徒手即可。","photo":"","days":[2,11,18],"alias":[]},{"id":"h11","plan":"LIB","src":"home","load":"bodyweight","name":"举臂早安式","en":"Good Morning (hands behind head)","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["hams","lowerback"],"secondary":["glutes"],"weight":0,"reps":"12–15次","setup":"双手抱头或抬臂，双脚与髋同宽，膝微屈。","steps":"臀部向后推、上身前倾至接近水平，再收臀伸髋站直。","tip":"全程背部挺直，不要弓腰。","photo":"","days":[4,8,11,15],"alias":["举手早安式","早安式"]},{"id":"h12","plan":"LIB","src":"home","load":"bodyweight","name":"俯身T字伸展","en":"Bent-Over T Spine Rotation","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"背","view":"back","primary":["traps"],"secondary":["core","rear-delt"],"weight":0,"reps":"每侧8次","setup":"屈髋俯身，背平直，双手自然下垂。","steps":"一手指向地面，另一手向上打开成 T 字，带动胸椎旋转，左右交替。","tip":"眼睛跟随上方的手。","photo":"","days":[4],"alias":[]},{"id":"h13","plan":"LIB","src":"home","load":"bodyweight","name":"跪姿胸椎旋转","en":"Quadruped Thoracic Rotation","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"背","view":"back","primary":["traps"],"secondary":["core"],"weight":0,"reps":"每侧8次","setup":"四点跪姿，一手扶在后脑勺。","steps":"肘部向下穿向撑地手，再向上打开指向天花板。","tip":"骨盆保持不动，只转上背。","photo":"","days":[20],"alias":[]},{"id":"h14","plan":"LIB","src":"home","load":"bodyweight","name":"伟大拉伸","en":"World's Greatest Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["hip","hams"],"secondary":["core","traps"],"weight":0,"reps":"每侧3–5次","setup":"弓步姿势，双手撑在前脚内侧。","steps":"前脚同侧手臂向天花板打开旋转，再回撑地，前腿伸直拉后侧；换边。","tip":"后腿伸直，髋部下沉。","photo":"","days":[20],"alias":["右腿伟大拉伸","左腿伟大拉伸"]},{"id":"h15","plan":"LIB","src":"home","load":"bodyweight","name":"虫爬","en":"Inchworm","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["hams","core"],"secondary":["front-delt","chest"],"weight":0,"reps":"6–8次","setup":"站立，俯身双手撑地（可微屈膝）。","steps":"双手交替向前爬到高位平板，再把手爬回脚前起身。","tip":"到平板时收紧腹部，不塌腰。","photo":"","days":[20],"alias":[]},{"id":"h16","plan":"LIB","src":"home","load":"cardio","name":"节奏提膝","en":"Rhythmic Knee March","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["hip","core"],"secondary":["quads","calves"],"weight":0,"reps":"40s","setup":"站立，双手自然摆动。","steps":"左右膝交替抬起到髋高，像原地踏步，保持节奏。","tip":"低冲击版有氧，膝盖不适者可替代跳跃动作。","photo":"","days":[8],"alias":[]},{"id":"h17","plan":"LIB","src":"home","load":"cardio","name":"悟空跳","en":"Monkey King Hops","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["calves","quads"],"secondary":["core"],"weight":0,"reps":"30–40s","setup":"站立，一手放额前作“远眺”状。","steps":"双脚交替轻快小跳，手臂配合摆动，左右换手。","tip":"前脚掌轻落地，保持呼吸。","photo":"","days":[1],"alias":[]},{"id":"h18","plan":"LIB","src":"home","load":"cardio","name":"慢速踢毽","en":"Slow Shuttlecock Kick","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["hip","quads"],"secondary":["core","calves"],"weight":0,"reps":"30–40s","setup":"站立，双臂向两侧打开保持平衡。","steps":"单腿屈膝向内侧抬起（像踢毽子），对侧手去碰脚内侧，左右交替。","tip":"慢速控制，支撑腿稳定。","photo":"","days":[1],"alias":["慢速踢鍵"]},{"id":"h19","plan":"LIB","src":"home","load":"cardio","name":"小滑雪跳","en":"Mini Ski Hops","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["quads","calves"],"secondary":["glutes"],"weight":0,"reps":"30–40s","setup":"双脚并拢，膝微屈。","steps":"双脚一起向左右小幅跳动，手臂前后摆动，像滑雪。","tip":"落地轻、膝盖朝脚尖方向。","photo":"","days":[1],"alias":[]},{"id":"h20","plan":"LIB","src":"home","load":"cardio","name":"T字半蹲","en":"T-Arm Half Squat","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["front-delt"],"weight":0,"reps":"30–40s","setup":"双脚与肩同宽，双臂侧平举成 T 字。","steps":"下蹲到半蹲（大腿约 45°）后站起，手臂保持平举。","tip":"重心在脚跟到脚掌中间。","photo":"","days":[1],"alias":[]},{"id":"h21","plan":"LIB","src":"home","load":"cardio","name":"前后交叉小跳","en":"Front-Back Scissor Hops","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["calves","quads"],"secondary":["core"],"weight":0,"reps":"30–40s","setup":"双手叉腰，双脚一前一后站立。","steps":"轻跳中交换前后脚，节奏连续。","tip":"前脚掌落地，减少冲击。","photo":"","days":[1,2,4,6],"alias":["前后交叉小跑"]},{"id":"h22","plan":"LIB","src":"home","load":"cardio","name":"三连半蹲","en":"Triple-Pulse Half Squat","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["core"],"weight":0,"reps":"30–40s","setup":"双手胸前合十，双脚与肩同宽。","steps":"下蹲到半蹲位，在底部连续小幅上下震动三次，再站起。","tip":"膝盖与脚尖同向，不内扣。","photo":"","days":[1],"alias":[]},{"id":"h23","plan":"LIB","src":"home","load":"cardio","name":"原地快跑","en":"Fast Running in Place","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["calves","quads"],"secondary":["hip","core"],"weight":0,"reps":"30–60s","setup":"站立，手臂屈肘。","steps":"原地快速小步跑，手臂前后摆动。","tip":"前脚掌着地，身体微前倾。","photo":"","days":[1,2,4,6],"alias":["原地健跑"]},{"id":"h24","plan":"LIB","src":"home","load":"cardio","name":"原地慢跑","en":"Jogging in Place","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["calves","quads"],"secondary":["hip"],"weight":0,"reps":"40–60s","setup":"站立放松。","steps":"原地慢跑，作为组间的主动恢复。","tip":"呼吸平稳，心率略降即可。","photo":"","days":[9,11,13],"alias":[]},{"id":"h25","plan":"LIB","src":"home","load":"cardio","name":"开合跳","en":"Jumping Jacks","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["calves"],"secondary":["front-delt","glutes"],"weight":0,"reps":"30–40s","setup":"双脚并拢，手臂在体侧。","steps":"跳起时双脚分开、双臂上举过头；再跳回并拢。","tip":"膝盖不适可改为左右交替踏步开合。","photo":"","days":[1,2,4,6,8,9,13,15,18,19],"alias":[]},{"id":"h26","plan":"LIB","src":"home","load":"cardio","name":"前平举开合跳","en":"Front-Raise Jacks","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["calves","front-delt"],"secondary":["glutes"],"weight":0,"reps":"30–40s","setup":"同开合跳起始。","steps":"双脚开合跳的同时，双臂向前平举到肩高再放下。","tip":"手臂控制在肩高，不甩动。","photo":"","days":[5],"alias":[]},{"id":"h27","plan":"LIB","src":"home","load":"cardio","name":"推举开合跳","en":"Overhead Press Jacks","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"back","primary":["calves","front-delt"],"secondary":["triceps"],"weight":0,"reps":"30–40s","setup":"双手握拳放在肩前。","steps":"双脚开合跳的同时，双手向上推举再收回肩前。","tip":"核心收紧，不挺腰。","photo":"","days":[5],"alias":[]},{"id":"h28","plan":"LIB","src":"home","load":"cardio","name":"高抬腿","en":"High Knees","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["hip","quads"],"secondary":["calves","core"],"weight":0,"reps":"30s","setup":"站立，双手前伸到髋高。","steps":"原地快速交替抬膝到髋部高度，膝盖碰手。","tip":"上身直立，不后仰。","photo":"","days":[6,9],"alias":[]},{"id":"h29","plan":"LIB","src":"home","load":"cardio","name":"提膝跳击掌","en":"Knee-Up Jump Clap","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["hip","quads"],"secondary":["core"],"weight":0,"reps":"30s","setup":"站立，双臂侧平举。","steps":"跳起时单膝提起，双手在膝下击掌，左右交替。","tip":"落地轻柔，节奏稳定。","photo":"","days":[1],"alias":["提膝跳击党"]},{"id":"h30","plan":"LIB","src":"home","load":"cardio","name":"交替提膝击掌","en":"Alternating Knee-Up Clap","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["hip","core"],"secondary":["quads"],"weight":0,"reps":"30–40s","setup":"站立，双臂侧平举。","steps":"不跳，单膝交替提起，双手在膝下击掌。","tip":"提膝跳击掌的低冲击版。","photo":"","days":[6,13,19],"alias":["交替提膝击党"]},{"id":"h31","plan":"LIB","src":"home","load":"cardio","name":"左右侧跳","en":"Lateral Hops","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["glutes","quads"],"secondary":["calves"],"weight":0,"reps":"30–40s","setup":"半蹲准备。","steps":"向左侧跳一步落地缓冲，再跳回右侧，连续交替。","tip":"落地屈膝缓冲，膝不内扣。","photo":"","days":[5],"alias":[]},{"id":"h32","plan":"LIB","src":"home","load":"cardio","name":"转髋跳","en":"Hip Twist Jumps","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["calves"],"weight":0,"reps":"30–40s","setup":"双手胸前，双脚并拢。","steps":"小跳时下半身向左右转动，上身保持朝前。","tip":"用腹斜肌带动转髋。","photo":"","days":[2,4,5,9,13,19],"alias":["转胯跳"]},{"id":"h33","plan":"LIB","src":"home","load":"cardio","name":"勾腿跳","en":"Butt Kicks","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["hams"],"secondary":["calves"],"weight":0,"reps":"30–40s","setup":"站立，双手放在臀后。","steps":"原地小跑，脚跟交替向后勾向臀部。","tip":"大腿保持竖直，只动小腿。","photo":"","days":[13],"alias":[]},{"id":"h34","plan":"LIB","src":"home","load":"cardio","name":"侧步走","en":"Lateral Shuffle Step","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["glutes","quads"],"secondary":["calves"],"weight":0,"reps":"40s","setup":"半蹲姿势，双手胸前。","steps":"保持半蹲，向左侧连续跨步，再向右侧跨步。","tip":"臀部高度保持不变。","photo":"","days":[18,19,20],"alias":[]},{"id":"h35","plan":"LIB","src":"home","load":"cardio","name":"摸地深蹲跳","en":"Floor-Touch Squat Jump","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["calves"],"weight":0,"reps":"20–30s","setup":"双脚与肩同宽。","steps":"深蹲手指触地后向上跳起，落地缓冲直接进入下一次。","tip":"落地脚掌先着地，膝盖不内扣。","photo":"","days":[19],"alias":[]},{"id":"h36","plan":"LIB","src":"home","load":"cardio","name":"半蹲平移跳","en":"Half-Squat Lateral Hop","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["calves"],"weight":0,"reps":"30s","setup":"半蹲姿势。","steps":"保持半蹲高度向侧面跳移，再跳回。","tip":"臀部不要起伏太大。","photo":"","days":[19],"alias":["半蹲平移"]},{"id":"h37","plan":"LIB","src":"home","load":"bodyweight","name":"简易哥萨克蹲","en":"Assisted Cossack Squat","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["hip","quads"],"secondary":["glutes"],"weight":0,"reps":"每侧8次","setup":"宽站距，双手胸前。","steps":"重心移向一侧屈膝下蹲，另一侧腿伸直、脚尖朝上；左右交替。","tip":"能蹲多深就多深，脚跟不离地。","photo":"","days":[9],"alias":[]},{"id":"h38","plan":"LIB","src":"home","load":"cardio","name":"支撑收腹小跳","en":"Plank Tuck Hops","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["front-delt","quads"],"weight":0,"reps":"30s","setup":"高位平板，手在肩正下方。","steps":"双脚同时小跳向前收到胸下，再跳回平板。","tip":"肩膀稳在手腕正上方。","photo":"","days":[1,5,11],"alias":[]},{"id":"h39","plan":"LIB","src":"home","load":"cardio","name":"慢速跨步登山","en":"Slow Step-Through Climber","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip","front-delt"],"weight":0,"reps":"40s","setup":"高位平板。","steps":"单脚向前跨步落在同侧手外侧，再收回，左右交替，速度慢。","tip":"臀部不要翘太高。","photo":"","days":[1,5,12],"alias":[]},{"id":"h40","plan":"LIB","src":"home","load":"cardio","name":"快速跨步登山","en":"Mountain Climber","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip","front-delt"],"weight":0,"reps":"30s","setup":"高位平板。","steps":"双膝交替快速向胸部提拉，像在原地爬山。","tip":"身体保持一条直线。","photo":"","days":[5,12,15],"alias":["快速跨步登山"]},{"id":"h41","plan":"LIB","src":"home","load":"cardio","name":"简易波比","en":"Step-Back Burpee","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["quads","chest"],"secondary":["core","glutes"],"weight":0,"reps":"30–40s","setup":"站立。","steps":"下蹲手撑地 → 双脚依次后撤到平板 → 依次收回 → 站起。","tip":"不跳的波比，膝盖友好。","photo":"","days":[2,4,6,8,11,16],"alias":[]},{"id":"h42","plan":"LIB","src":"home","load":"cardio","name":"简易慢速波比","en":"Slow Step-Back Burpee","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["quads","chest"],"secondary":["core"],"weight":0,"reps":"40s","setup":"站立。","steps":"同简易波比，每一步放慢、控制，适合热身或体能较弱时。","tip":"动作完整比速度重要。","photo":"","days":[1,6],"alias":[]},{"id":"h43","plan":"LIB","src":"home","load":"cardio","name":"完整波比","en":"Burpee","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"全身","view":"front","primary":["quads","chest"],"secondary":["core","glutes","triceps"],"weight":0,"reps":"20–30s","setup":"站立。","steps":"下蹲手撑地 → 跳到平板（可加俯卧撑）→ 跳回 → 向上跳起。","tip":"高强度，注意落地缓冲。","photo":"","days":[6,9,15,16,18,20],"alias":[]},{"id":"h44","plan":"LIB","src":"home","load":"bodyweight","name":"跪姿后坐俯卧撑","en":"Kneeling Push-up to Child's Pose","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"胸","view":"front","primary":["chest","triceps"],"secondary":["front-delt","core"],"weight":0,"reps":"10–12次","setup":"跪姿俯卧撑起始，手略宽于肩。","steps":"完成一次跪姿俯卧撑后，臀部向后坐到脚跟、手臂前伸放松，再回到撑。","tip":"俯卧撑时身体从膝到头成一直线。","photo":"","days":[1,5],"alias":[]},{"id":"h45","plan":"LIB","src":"home","load":"bodyweight","name":"跪姿俯卧撑","en":"Kneeling Push-up","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"胸","view":"front","primary":["chest","triceps"],"secondary":["front-delt","core"],"weight":0,"reps":"10–15次","setup":"双膝着地，手略宽于肩。","steps":"屈肘下放胸部接近地面，再推起。","tip":"肘与身体约 45°，不要外展成 90°。","photo":"","days":[12],"alias":[]},{"id":"h46","plan":"LIB","src":"home","load":"bodyweight","name":"支撑收腹","en":"Plank Knee Tuck","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["front-delt","hip"],"weight":0,"reps":"30–40s","setup":"高位平板。","steps":"单膝向胸部收，停一下再伸回，左右交替。","tip":"收膝时呼气，腹部发力。","photo":"","days":[2,5,11,12,15,16],"alias":[]},{"id":"h47","plan":"LIB","src":"home","load":"bodyweight","name":"支撑提膝收腹","en":"Plank Knee Drive","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["front-delt","hip"],"weight":0,"reps":"30–40s","setup":"高位平板（可稍微抬臀）。","steps":"单膝向前上方提到胸下，同时含胸收腹，左右交替。","tip":"比支撑收腹幅度更大。","photo":"","days":[12,20],"alias":[]},{"id":"h48","plan":"LIB","src":"home","load":"bodyweight","name":"支撑转体","en":"Plank Leg Thread-Through","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["front-delt","hip"],"weight":0,"reps":"30–40s","setup":"高位平板。","steps":"单腿从身体下方穿向对侧，带动髋部转体，左右交替。","tip":"手臂稳定支撑，用腹斜肌带动。","photo":"","days":[20],"alias":[]},{"id":"h49","plan":"LIB","src":"home","load":"bodyweight","name":"支撑收腹左右抬腿","en":"Seated Side Knee Tucks","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"30–40s","setup":"坐姿，双手在身后撑地，双腿并拢离地。","steps":"双膝向左侧胸前收，伸出，再向右侧收，交替。","tip":"背部挺直不塌。","photo":"","days":[11],"alias":[]},{"id":"h50","plan":"LIB","src":"home","load":"bodyweight","name":"动态平板支撑","en":"Plank to Pike","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core","front-delt"],"secondary":["hams"],"weight":0,"reps":"30s","setup":"高位平板。","steps":"臀部向上推成倒 V 字，再回到平板。","tip":"用腹部带动，而不是只抬屁股。","photo":"","days":[12],"alias":[]},{"id":"h51","plan":"LIB","src":"home","load":"weighted","name":"平板支撑交替划船","en":"Renegade Row","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"背","view":"back","primary":["lats","core"],"secondary":["rear-delt","biceps"],"weight":5,"reps":"每侧8次","setup":"双手握哑铃做高位平板，双脚略宽。","steps":"一手把哑铃划到腰侧，放回后换另一侧。","tip":"髋部不要随划船左右翻转。","photo":"","days":[15],"alias":[]},{"id":"h52","plan":"LIB","src":"home","load":"bodyweight","name":"简易两头起","en":"Modified V-up","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"12–15次","setup":"仰卧，屈膝，双臂举过头。","steps":"上身与双腿同时向中间收起，双手触膝，再慢慢放回。","tip":"下放时下背贴地。","photo":"","days":[5,12,15,20],"alias":[]},{"id":"h53","plan":"LIB","src":"home","load":"bodyweight","name":"卷腹提膝","en":"Crunch with Knee Tuck","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"12–15次","setup":"仰卧，双手轻扶头侧。","steps":"卷起上背的同时提膝向胸部，腹部挤紧，再慢放。","tip":"不要用手拉头。","photo":"","days":[11,20],"alias":[]},{"id":"h54","plan":"LIB","src":"home","load":"bodyweight","name":"俄罗斯转体","en":"Russian Twist","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"30s","setup":"坐姿，上身后倾约 45°，双脚可着地或离地。","steps":"双手合握（可持哑铃），向左右两侧转体触地。","tip":"背部挺直，转动来自躯干。","photo":"","days":[5],"alias":[]},{"id":"h55","plan":"LIB","src":"home","load":"bodyweight","name":"X字收腹","en":"X Crunch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"12–15次","setup":"仰卧，四肢伸展成 X 字。","steps":"对侧手与脚同时抬起相触，再放回，左右交替。","tip":"下背尽量贴地。","photo":"","days":[2,12,16,20],"alias":["X收腹","X字收腿"]},{"id":"h56","plan":"LIB","src":"home","load":"bodyweight","name":"侧卧抬腿","en":"Side-Lying Leg Raise","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["glutes"],"secondary":["core"],"weight":0,"reps":"每侧12–15次","setup":"侧卧，下方手枕头，身体成一直线。","steps":"上方腿伸直向上抬起，再慢慢放下。","tip":"脚尖朝前，不要向上翻。","photo":"","days":[6],"alias":["侧卧左侧抬腿","侧卧右侧抬腿"]},{"id":"h57","plan":"LIB","src":"home","load":"bodyweight","name":"跪姿侧后抬腿点地","en":"Quadruped Diagonal Leg Lift","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["glutes"],"secondary":["core","hams"],"weight":0,"reps":"每侧12–15次","setup":"四点跪姿。","steps":"一腿伸直向斜后方抬起，再落下用脚尖点地，连续进行后换边。","tip":"骨盆保持水平，不要翻髋。","photo":"","days":[13],"alias":["跪姿侧斜后抬腿点地"]},{"id":"h58","plan":"LIB","src":"home","load":"bodyweight","name":"站姿交替提膝收腹","en":"Standing Knee-to-Elbow Crunch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"30–40s","setup":"站立，双手抱头。","steps":"提膝的同时对侧肘向下靠近膝盖，左右交替。","tip":"收腹时呼气。","photo":"","days":[2],"alias":["站姿提膝收腹"]},{"id":"h59","plan":"LIB","src":"home","load":"bodyweight","name":"站姿交替对角收腹","en":"Standing Cross Crunch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"30–40s","setup":"站立，双手抱头。","steps":"膝盖向对侧肘斜向提起，腹斜肌发力，左右交替。","tip":"上身扭转，下身稳定。","photo":"","days":[2],"alias":[]},{"id":"h60","plan":"LIB","src":"home","load":"bodyweight","name":"站姿交替侧提膝收腹","en":"Standing Side Crunch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["hip"],"weight":0,"reps":"30–40s","setup":"站立，双手抱头。","steps":"膝盖从体侧向上提，同侧肘向下侧屈靠近膝盖，左右交替。","tip":"侧腰发力。","photo":"","days":[2],"alias":[]},{"id":"h61","plan":"LIB","src":"home","load":"bodyweight","name":"俯身背阔肌下拉","en":"Bent-Over Lat Pull (bodyweight)","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"背","view":"back","primary":["lats"],"secondary":["rear-delt","traps"],"weight":0,"reps":"12–15次","setup":"屈髋俯身，双臂向前伸直。","steps":"双臂向身体两侧下拉，肘部贴近腰侧，夹紧背部再伸回。","tip":"想象在拉一根看不见的下拉杆。","photo":"","days":[15],"alias":[]},{"id":"h62","plan":"LIB","src":"home","load":"bodyweight","name":"完全侧平举","en":"Full-Range Lateral Raise","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"front","primary":["front-delt"],"secondary":["traps"],"weight":0,"reps":"15–20次","setup":"站立，双臂在体侧（可徒手或轻哑铃）。","steps":"双臂从体侧向上举过头，再慢慢放下。","tip":"不耸肩，手肘微屈。","photo":"","days":[4,8],"alias":["完全侧下举"]},{"id":"h63","plan":"LIB","src":"home","load":"weighted","name":"哑铃地面卧推","en":"Dumbbell Floor Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"胸","view":"front","primary":["chest","triceps"],"secondary":["front-delt"],"weight":5,"reps":"12次×3","setup":"仰卧屈膝，双手握哑铃，上臂贴地。","steps":"向上推起哑铃至手臂伸直，再慢放到上臂触地。","tip":"地面限制了幅度，对肩更友好。","photo":"","days":[5,8],"alias":[]},{"id":"h64","plan":"LIB","src":"home","load":"weighted","name":"哑铃地面飞鸟","en":"Dumbbell Floor Fly","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"胸","view":"front","primary":["chest"],"secondary":["front-delt"],"weight":5,"reps":"12次×3","setup":"仰卧屈膝，哑铃在胸上方掌心相对。","steps":"微屈肘，双臂向两侧打开到上臂贴地，再合拢。","tip":"全程保持肘角不变。","photo":"","days":[5,8,12,16],"alias":[]},{"id":"h65","plan":"LIB","src":"home","load":"weighted","name":"地面钻石卧推","en":"Floor Squeeze Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"胸","view":"front","primary":["chest","triceps"],"secondary":["front-delt"],"weight":5,"reps":"12次×3","setup":"仰卧，两只哑铃并在一起压紧。","steps":"双手挤压哑铃向上推起，再慢放。","tip":"持续向内挤压，胸部内侧发力。","photo":"","days":[12],"alias":["地面钻石卧准"]},{"id":"h66","plan":"LIB","src":"home","load":"weighted","name":"反握卧推","en":"Reverse-Grip Floor Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"胸","view":"front","primary":["chest","triceps"],"secondary":["front-delt"],"weight":5,"reps":"12次×3","setup":"仰卧，掌心朝向自己握哑铃。","steps":"向上推起再慢放，肘部贴近身体。","tip":"上胸和三头参与更多。","photo":"","days":[8],"alias":[]},{"id":"h67","plan":"LIB","src":"home","load":"weighted","name":"哑铃碎颅者","en":"Dumbbell Skull Crusher","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"back","primary":["triceps"],"secondary":[],"weight":5,"reps":"12次×3","setup":"仰卧，双手握哑铃举到胸上方。","steps":"大臂不动，屈肘把哑铃放到头两侧，再伸直。","tip":"只动小臂，肘部不外张。","photo":"","days":[5,8],"alias":["哑铃碎颅"]},{"id":"h68","plan":"LIB","src":"home","load":"weighted","name":"哑铃飞鸟钻石推","en":"Fly to Squeeze Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"胸","view":"front","primary":["chest"],"secondary":["triceps","front-delt"],"weight":5,"reps":"10次×3","setup":"仰卧，双手持哑铃。","steps":"先做一次飞鸟，合拢后两铃相贴做一次钻石推，为一个循环。","tip":"两个动作衔接要稳。","photo":"","days":[8],"alias":[]},{"id":"h69","plan":"LIB","src":"home","load":"weighted","name":"哑铃西西里卷腹","en":"Dumbbell Sicilian Crunch","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"核心","view":"front","primary":["core"],"secondary":["front-delt"],"weight":5,"reps":"12次×3","setup":"仰卧屈膝，双手托哑铃举在胸上方。","steps":"卷腹起身同时把哑铃向上推，再慢慢回落。","tip":"手臂保持竖直，用腹部带动。","photo":"","days":[11,12],"alias":[]},{"id":"h70","plan":"LIB","src":"home","load":"bodyweight","name":"侧卧二头拉伸","en":"Side-Lying Biceps & Chest Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"front","primary":["biceps","chest"],"secondary":["front-delt"],"weight":0,"reps":"每侧30s","setup":"侧卧，下方手臂向后伸直、掌心贴地。","steps":"身体慢慢向手臂反方向翻转，拉伸大臂前侧和胸部。","tip":"以温和拉伸感为准。","photo":"","days":[4],"alias":["侧卧左侧二头","侧卧右侧二头"]},{"id":"h71","plan":"LIB","src":"home","load":"weighted","name":"双哑铃借力推","en":"Dumbbell Push Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"全身","view":"front","primary":["front-delt","triceps"],"secondary":["quads","glutes"],"weight":5,"reps":"10次×3","setup":"双手持哑铃在肩上。","steps":"微屈膝下沉后快速蹬伸，借腿部力量把哑铃推过头顶，慢放回肩。","tip":"落回时屈膝缓冲。","photo":"","days":[2,5,13],"alias":["双哑铃借力推"]},{"id":"h72","plan":"LIB","src":"home","load":"weighted","name":"哑铃火箭推","en":"Dumbbell Thruster","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"全身","view":"front","primary":["quads","front-delt"],"secondary":["glutes","triceps","core"],"weight":5,"reps":"10次×3","setup":"双手持哑铃在肩上，双脚与肩同宽。","steps":"下蹲后起身，起身的同时把哑铃推过头顶，一气呵成。","tip":"高心率动作，注意呼吸节奏。","photo":"","days":[13,20],"alias":[]},{"id":"h73","plan":"LIB","src":"home","load":"weighted","name":"双哑铃GTO","en":"Double DB Ground-to-Overhead","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"全身","view":"back","primary":["glutes","front-delt"],"secondary":["quads","hams","core","traps"],"weight":5,"reps":"10次×3","setup":"哑铃放在脚前地面。","steps":"屈髋屈膝握起哑铃，伸髋站起翻到肩上，再推过头顶，按原路放回。","tip":"起重时背部挺直，用腿和臀发力。","photo":"","days":[2,4,11,12,15,18,20],"alias":[]},{"id":"h74","plan":"LIB","src":"home","load":"weighted","name":"单哑铃交替GTO","en":"Single DB Alternating GTO","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"全身","view":"back","primary":["glutes","front-delt"],"secondary":["quads","core","traps"],"weight":5,"reps":"每侧8次","setup":"一只哑铃放在两脚之间。","steps":"单手把哑铃从地面拉起举过头顶，放回后换手。","tip":"核心抗旋转，身体不歪。","photo":"","days":[9,16],"alias":["单哑铃交替GT"]},{"id":"h75","plan":"LIB","src":"home","load":"weighted","name":"哑铃对握划船","en":"Neutral-Grip Bent-Over Row","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"背","view":"back","primary":["lats"],"secondary":["rear-delt","biceps","traps"],"weight":5,"reps":"12次×3","setup":"双手对握哑铃，屈髋俯身约 45°。","steps":"把哑铃向腰部划起，夹背停顿，再慢放。","tip":"背平直，脖子中立。","photo":"","days":[4,8,11,15],"alias":[]},{"id":"h76","plan":"LIB","src":"home","load":"weighted","name":"哑铃反握划船","en":"Reverse-Grip Bent-Over Row","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"背","view":"back","primary":["lats","biceps"],"secondary":["rear-delt"],"weight":5,"reps":"12次×3","setup":"掌心朝前反握哑铃，屈髋俯身。","steps":"向腹部划起，肘贴身体。","tip":"下背部有压力时减轻重量。","photo":"","days":[4,8,11,15],"alias":[]},{"id":"h77","plan":"LIB","src":"home","load":"weighted","name":"哑铃硬拉划船","en":"DB Deadlift to Row","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"全身","view":"back","primary":["lats","hams"],"secondary":["glutes","lowerback"],"weight":5,"reps":"10次×3","setup":"双手持哑铃站立。","steps":"先做一次硬拉俯身，在俯身位置做一次划船，再起身。","tip":"俯身时背平直。","photo":"","days":[8,15,18,20],"alias":["哑铃划船"]},{"id":"h78","plan":"LIB","src":"home","load":"weighted","name":"哑铃划船臂屈伸","en":"Row to Triceps Kickback","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"back","primary":["lats","triceps"],"secondary":["rear-delt"],"weight":5,"reps":"10次×3","setup":"屈髋俯身，双手持哑铃。","steps":"先划船把肘拉到体侧，大臂不动再把小臂向后伸直，还原。","tip":"伸直时三头挤紧。","photo":"","days":[4],"alias":["哑铃划船去屈伸"]},{"id":"h79","plan":"LIB","src":"home","load":"weighted","name":"锤式复合推举","en":"Hammer Curl to Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["biceps","front-delt"],"secondary":["triceps"],"weight":5,"reps":"10次×3","setup":"站立，对握哑铃在体侧。","steps":"锤式弯举到肩前，再向上推举，原路放回。","tip":"推举时腰不后仰。","photo":"","days":[8,20],"alias":["哑铃锤式复合推举"]},{"id":"h80","plan":"LIB","src":"home","load":"weighted","name":"复合阿诺德推举","en":"Arnold Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["front-delt"],"secondary":["triceps","traps"],"weight":5,"reps":"10次×3","setup":"哑铃在肩前，掌心朝向自己。","steps":"向上推的同时手腕外旋，到顶时掌心朝前，再原路回到起始。","tip":"旋转与推举同步。","photo":"","days":[8],"alias":[]},{"id":"h81","plan":"LIB","src":"home","load":"weighted","name":"站姿复合侧平举","en":"Lateral Raise Combo","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["front-delt"],"secondary":["traps"],"weight":5,"reps":"12次×3","setup":"站立，哑铃在体侧。","steps":"侧平举到肩高，再变换角度（前平举/半程）组合完成。","tip":"重量要轻，控制下放。","photo":"","days":[8],"alias":[]},{"id":"h82","plan":"LIB","src":"home","load":"weighted","name":"哑铃侧前平举","en":"Lateral-to-Front Raise","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["front-delt"],"secondary":["traps"],"weight":5,"reps":"12次×3","setup":"站立，哑铃在体侧。","steps":"先侧平举，放下后再前平举，交替进行。","tip":"举到肩高即可。","photo":"","days":[18],"alias":[]},{"id":"h83","plan":"LIB","src":"home","load":"weighted","name":"哑铃俯身飞鸟","en":"Bent-Over Reverse Fly","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"back","primary":["rear-delt"],"secondary":["traps"],"weight":5,"reps":"12次×3","setup":"屈髋俯身，哑铃垂在胸下。","steps":"微屈肘，双臂向两侧打开到与身体平行，再慢放。","tip":"用三角肌后束发力，不甩。","photo":"","days":[18],"alias":[]},{"id":"h84","plan":"LIB","src":"home","load":"weighted","name":"哑铃推举","en":"Standing Dumbbell Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["front-delt","triceps"],"secondary":["traps","core"],"weight":5,"reps":"12次×3","setup":"站立，哑铃在肩两侧。","steps":"向上推到手臂接近伸直，再慢放回肩。","tip":"核心收紧，不挺腰。","photo":"","days":[15,18],"alias":[]},{"id":"h85","plan":"LIB","src":"home","load":"weighted","name":"坐姿对握推举","en":"Seated Neutral-Grip Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["front-delt","triceps"],"secondary":["core"],"weight":5,"reps":"12次×3","setup":"盘腿坐地，对握哑铃在肩前。","steps":"向上推起再慢放。","tip":"坐姿可以减少借腿发力。","photo":"","days":[2],"alias":["坐姿对握推举哑铃"]},{"id":"h86","plan":"LIB","src":"home","load":"weighted","name":"哑铃复合推举","en":"Curl to Press","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["biceps","front-delt"],"secondary":["triceps"],"weight":5,"reps":"10次×3","setup":"站立，哑铃在体侧。","steps":"弯举到肩前，再推过头顶，原路放回。","tip":"两个动作衔接流畅。","photo":"","days":[18,20],"alias":[]},{"id":"h87","plan":"LIB","src":"home","load":"weighted","name":"哑铃弯举","en":"Dumbbell Biceps Curl","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["biceps"],"secondary":[],"weight":5,"reps":"12次×3","setup":"站立，掌心朝前。","steps":"大臂贴体侧，屈肘把哑铃弯举到肩前，再慢放。","tip":"不借助身体摆动。","photo":"","days":[11,15],"alias":["二头弯举"]},{"id":"h88","plan":"LIB","src":"home","load":"weighted","name":"锤式弯举","en":"Hammer Curl","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["biceps"],"secondary":[],"weight":5,"reps":"12次×3","setup":"站立，掌心相对。","steps":"保持对握弯举到肩前，再慢放。","tip":"肱桡肌也参与。","photo":"","days":[4,15,18],"alias":["哑铃锤式弯举"]},{"id":"h89","plan":"LIB","src":"home","load":"weighted","name":"简易礼炮弯举","en":"Salute Curl","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"肩臂","view":"front","primary":["biceps"],"secondary":["front-delt"],"weight":5,"reps":"12次×3","setup":"站立，大臂抬到与肩同高向两侧打开。","steps":"大臂不动，屈肘向头部方向弯举（像敬礼），再伸直。","tip":"肩部不要耸起。","photo":"","days":[4],"alias":[]},{"id":"h90","plan":"LIB","src":"home","load":"weighted","name":"高脚杯半蹲","en":"Goblet Half Squat","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["core"],"weight":5,"reps":"12次×3","setup":"双手竖握一只哑铃抱在胸前。","steps":"下蹲到大腿约 45° 再站起。","tip":"胸口挺起，膝盖跟脚尖同向。","photo":"","days":[6,9],"alias":["单哑铃高脚杯半蹲","高脚杯半路"]},{"id":"h91","plan":"LIB","src":"home","load":"weighted","name":"高脚杯三连蹲","en":"Goblet Triple-Pulse Squat","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["core"],"weight":5,"reps":"10次×3","setup":"高脚杯姿势抱住哑铃。","steps":"下蹲到底后连续小幅上下震动三次，再站起。","tip":"底部保持张力。","photo":"","days":[6],"alias":[]},{"id":"h92","plan":"LIB","src":"home","load":"weighted","name":"高脚杯后撤弓步","en":"Goblet Reverse Lunge","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["hams","core"],"weight":5,"reps":"每侧10次","setup":"高脚杯姿势抱住哑铃。","steps":"一脚向后撤步，下蹲到后膝接近地面，再收回，左右交替。","tip":"前膝不要内扣。","photo":"","days":[6],"alias":["高脚杯后撤弓步"]},{"id":"h93","plan":"LIB","src":"home","load":"weighted","name":"单哑铃硬拉","en":"Single-Dumbbell Deadlift","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"back","primary":["hams","glutes"],"secondary":["lowerback"],"weight":5,"reps":"12次×3","setup":"双手握一只哑铃在身前。","steps":"臀部后推俯身，哑铃沿腿下滑到小腿，再伸髋站起。","tip":"背平直，哑铃贴腿。","photo":"","days":[9],"alias":[]},{"id":"h94","plan":"LIB","src":"home","load":"weighted","name":"双哑铃半蹲","en":"Dumbbell Rack Half Squat","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["core"],"weight":5,"reps":"12次×3","setup":"双手持哑铃架在肩上。","steps":"下蹲到半蹲再站起。","tip":"肘略向前，躯干直立。","photo":"","days":[9,13],"alias":[]},{"id":"h95","plan":"LIB","src":"home","load":"weighted","name":"双哑铃深蹲","en":"Dumbbell Rack Squat","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["core","hams"],"weight":5,"reps":"12次×3","setup":"双手持哑铃架在肩上。","steps":"下蹲到大腿与地面平行或更低，再站起。","tip":"脚跟不离地。","photo":"","days":[13,19],"alias":["双哑铃深足","双哑铃深碾"]},{"id":"h96","plan":"LIB","src":"home","load":"weighted","name":"双哑铃硬拉","en":"Dumbbell Deadlift","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"back","primary":["hams","glutes"],"secondary":["lowerback","traps"],"weight":5,"reps":"12次×3","setup":"双手持哑铃在体侧或身前。","steps":"屈髋俯身让哑铃下到小腿中段，伸髋站起。","tip":"用臀部发力，不要用腰拉。","photo":"","days":[9,19,20],"alias":["哑铃硬拉"]},{"id":"h97","plan":"LIB","src":"home","load":"weighted","name":"双哑铃后撤弓步","en":"Dumbbell Reverse Lunge","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","glutes"],"secondary":["hams"],"weight":5,"reps":"每侧10次","setup":"双手持哑铃（体侧或肩上）。","steps":"一脚后撤下蹲，再收回，左右交替。","tip":"上身保持直立。","photo":"","days":[9,19,20],"alias":[]},{"id":"h98","plan":"LIB","src":"home","load":"weighted","name":"哑铃侧向弓步","en":"Dumbbell Lateral Lunge","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"front","primary":["quads","hip"],"secondary":["glutes"],"weight":5,"reps":"每侧10次","setup":"双手持哑铃架在肩上，双脚并拢。","steps":"向侧面跨一大步屈膝下蹲，另一腿伸直，再推回。","tip":"脚尖朝前，臀部向后坐。","photo":"","days":[9,19,20],"alias":["单哑铃侧向弓步","双哑铃侧向弓步"]},{"id":"h99","plan":"LIB","src":"home","load":"weighted","name":"双哑铃深蹲侧抬腿","en":"Squat to Side Leg Raise","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"back","primary":["glutes","quads"],"secondary":["hip","core"],"weight":5,"reps":"每侧8次","setup":"双手持哑铃架在肩上。","steps":"深蹲站起后单腿向侧面抬起，再落回下蹲，左右交替。","tip":"抬腿时上身不歪。","photo":"","days":[19],"alias":[]},{"id":"h100","plan":"LIB","src":"home","load":"weighted","name":"双哑铃深蹲后抬腿","en":"Squat to Back Kick","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"back","primary":["glutes","quads"],"secondary":["hams"],"weight":5,"reps":"每侧8次","setup":"双手持哑铃架在肩上。","steps":"深蹲站起后单腿向后抬起、臀部收紧，再落回，左右交替。","tip":"后抬时不塌腰。","photo":"","days":[13,19],"alias":[]},{"id":"h101","plan":"LIB","src":"home","load":"weighted","name":"哑铃负重臀桥","en":"Dumbbell Glute Bridge","jp":"","brand":"居家 · 一对哑铃","equip":"哑铃/壶铃","body":"下肢","view":"back","primary":["glutes"],"secondary":["hams","core"],"weight":5,"reps":"15次×3","setup":"仰卧屈膝，哑铃放在髋骨上。","steps":"脚跟蹬地把臀部推起到身体成一直线，顶峰夹臀停 1 秒。","tip":"肋骨下沉，不要用腰顶。","photo":"","days":[6,13],"alias":[]},{"id":"h102","plan":"LIB","src":"home","load":"bodyweight","name":"大腿后侧拉伸","en":"Seated Hamstring Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["hams"],"secondary":["calves","lowerback"],"weight":0,"reps":"每侧30s","setup":"坐姿，一腿伸直，另一腿屈膝。","steps":"上身从髋部前倾，双手伸向伸直腿的脚尖。","tip":"背部保持延长，不要弓腰硬够。","photo":"","days":[1,6,8,9,12,13,19],"alias":["左侧大腿后侧","右侧大腿后侧"]},{"id":"h103","plan":"LIB","src":"home","load":"bodyweight","name":"跪坐股四头肌拉伸","en":"Kneeling Quad Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"front","primary":["quads"],"secondary":["hip"],"weight":0,"reps":"30s","setup":"跪坐在脚跟上，双手在身后撑地。","steps":"慢慢后仰、髋部向前推，拉伸大腿前侧。","tip":"膝盖不适时减小后仰幅度。","photo":"","days":[2,5,6,13,15,19,20],"alias":["跪坐股四头肌","跪坐大腿前侧"]},{"id":"h104","plan":"LIB","src":"home","load":"bodyweight","name":"鸽式拉伸","en":"Pigeon Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"下肢","view":"back","primary":["glutes","hip"],"secondary":["lowerback"],"weight":0,"reps":"每侧30s","setup":"前腿屈膝横放在身前，后腿向后伸直。","steps":"髋部下沉，上身可前趴，拉伸前腿臀部外侧。","tip":"髋部摆正，不要歪向一侧。","photo":"","days":[6,11,13,15,18],"alias":["左侧鸽式","右侧鸽式"]},{"id":"h105","plan":"LIB","src":"home","load":"bodyweight","name":"婴儿式背部拉伸","en":"Child's Pose","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"背","view":"back","primary":["lats","lowerback"],"secondary":["rear-delt"],"weight":0,"reps":"30–60s","setup":"跪坐，膝盖分开。","steps":"臀部坐向脚跟，上身前趴，双臂前伸；可将双手移向一侧拉伸对侧背阔肌。","tip":"配合深呼吸放松。","photo":"","days":[4,11,15,18,20],"alias":["婴儿式背部","跪姿婴儿式","左侧婴儿式","右侧婴儿式"]},{"id":"h106","plan":"LIB","src":"home","load":"bodyweight","name":"坐姿肩前束拉伸","en":"Seated Shoulder Extension Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"front","primary":["front-delt","chest"],"secondary":["biceps"],"weight":0,"reps":"30s","setup":"坐姿，双手在身后撑地，指尖朝后。","steps":"臀部慢慢向前移，胸口打开，拉伸肩前侧。","tip":"肩膀放松下沉。","photo":"","days":[2,5,8],"alias":["坐姿肩前束"]},{"id":"h107","plan":"LIB","src":"home","load":"bodyweight","name":"坐姿肩中束拉伸","en":"Cross-Body Shoulder Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"肩臂","view":"back","primary":["rear-delt"],"secondary":["traps"],"weight":0,"reps":"每侧30s","setup":"盘腿坐或站立。","steps":"一臂横过胸前，另一手扶住肘部向身体方向轻拉。","tip":"肩膀不要耸起。","photo":"","days":[1,5,18],"alias":["坐姿肩中束"]},{"id":"h108","plan":"LIB","src":"home","load":"bodyweight","name":"腰部拉伸","en":"Cat-Cow & Low-Back Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"back","primary":["lowerback"],"secondary":["core"],"weight":0,"reps":"30–60s","setup":"四点跪姿。","steps":"吸气塌腰抬头，呼气拱背低头，交替缓慢进行，放松腰背。","tip":"动作跟随呼吸。","photo":"","days":[2,20],"alias":[]},{"id":"h109","plan":"LIB","src":"home","load":"bodyweight","name":"腹部拉伸","en":"Cobra Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":["chest"],"weight":0,"reps":"30s","setup":"俯卧，双手撑在胸两侧。","steps":"手臂慢慢推起上身，髋部贴地，拉伸腹部。","tip":"下背有压迫感就降低高度。","photo":"","days":[11],"alias":["腹部"]},{"id":"h110","plan":"LIB","src":"home","load":"bodyweight","name":"地面胸部拉伸","en":"Prone Chest Stretch","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"胸","view":"front","primary":["chest","front-delt"],"secondary":[],"weight":0,"reps":"每侧30s","setup":"俯卧，一臂向侧面伸直贴地。","steps":"另一手推地，身体向伸直手臂的反方向翻转，拉伸胸部。","tip":"以温和拉伸感为准。","photo":"","days":[16],"alias":[]},{"id":"h111","plan":"LIB","src":"home","load":"bodyweight","name":"腹式呼吸","en":"Diaphragmatic Breathing","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":[],"weight":0,"reps":"5分钟","setup":"仰卧屈膝或舒适坐姿，一手放胸口、一手放腹部。","steps":"用鼻子慢慢吸气让腹部鼓起（胸口的手尽量不动），再用嘴缓慢呼气让腹部回落。","tip":"呼气比吸气稍长更放松。","photo":"","days":[3],"alias":[]},{"id":"h112","plan":"LIB","src":"home","load":"bodyweight","name":"箱式呼吸","en":"Box Breathing","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":[],"weight":0,"reps":"3–5分钟","setup":"舒适坐姿，肩膀放松。","steps":"吸气 4 秒 → 屏息 4 秒 → 呼气 4 秒 → 屏息 4 秒，循环进行。","tip":"头晕时缩短屏息时间。","photo":"","days":[7,17],"alias":[]},{"id":"h113","plan":"LIB","src":"home","load":"bodyweight","name":"助眠呼吸","en":"Wind-Down Breathing","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":[],"weight":0,"reps":"5–10分钟","setup":"睡前仰卧，全身放松。","steps":"放慢呼吸，让呼气明显长于吸气（例如吸 4 秒、呼 6–8 秒），注意力放在呼吸上。","tip":"以舒适为准，不要憋气。","photo":"","days":[10],"alias":[]},{"id":"h114","plan":"LIB","src":"home","load":"bodyweight","name":"冰人呼吸","en":"Wim Hof-Style Breathing","jp":"","brand":"居家 · 徒手","equip":"自重/功能性","body":"核心","view":"front","primary":["core"],"secondary":[],"weight":0,"reps":"3轮","setup":"必须坐着或躺着，远离水边，不要在开车、泡澡或站立时练。","steps":"连续 30 次左右较深的吸气和放松呼气，最后一次呼气后屏息到想吸气为止，再深吸一口气屏息约 15 秒；为一轮。","tip":"可能出现头晕、手麻甚至短暂昏厥。孕期、心血管疾病、癫痫或高血压者不要练，有疑问先咨询医生。","photo":"","days":[14,21],"alias":[]}];
-HOME_DEFS.forEach(function(d){DEFS.push(d);});
-Object.assign(TAGS,{"h01":["none","热身·拉伸","入门"],"h02":["none","热身·拉伸","入门"],"h03":["none","热身·拉伸","入门"],"h04":["none","热身·拉伸","入门"],"h05":["none","热身·拉伸","入门"],"h06":["none","热身·拉伸","入门"],"h07":["none","热身·拉伸","入门"],"h08":["none","热身·拉伸","入门"],"h09":["none","热身·拉伸","入门"],"h10":["none","热身·拉伸","入门"],"h11":["none","热身·拉伸","入门"],"h12":["none","热身·拉伸","入门"],"h13":["none","热身·拉伸","入门"],"h14":["none","热身·拉伸","入门"],"h15":["none","热身·拉伸","入门"],"h16":["none","有氧","入门"],"h17":["none","有氧","入门"],"h18":["none","有氧","入门"],"h19":["none","有氧","入门"],"h20":["none","有氧","入门"],"h21":["none","有氧","入门"],"h22":["none","有氧","入门"],"h23":["none","有氧","入门"],"h24":["none","有氧","入门"],"h25":["none","有氧","入门"],"h26":["none","有氧","入门"],"h27":["none","有氧","入门"],"h28":["none","有氧","进阶"],"h29":["none","有氧","进阶"],"h30":["none","有氧","入门"],"h31":["none","有氧","入门"],"h32":["none","有氧","入门"],"h33":["none","有氧","入门"],"h34":["none","有氧","入门"],"h35":["none","有氧","进阶"],"h36":["none","有氧","进阶"],"h37":["none","单腿·弓步","入门"],"h38":["none","有氧","进阶"],"h39":["none","有氧","入门"],"h40":["none","有氧","进阶"],"h41":["none","有氧","入门"],"h42":["none","有氧","入门"],"h43":["none","有氧","进阶"],"h44":["none","推·水平","入门"],"h45":["none","推·水平","入门"],"h46":["none","核心","入门"],"h47":["none","核心","入门"],"h48":["none","核心","进阶"],"h49":["none","核心","入门"],"h50":["none","核心","入门"],"h51":["dumbbell","拉·水平","进阶"],"h52":["none","核心","入门"],"h53":["none","核心","入门"],"h54":["none","核心","入门"],"h55":["none","核心","进阶"],"h56":["none","孤立·下肢","入门"],"h57":["none","孤立·下肢","入门"],"h58":["none","核心","入门"],"h59":["none","核心","入门"],"h60":["none","核心","入门"],"h61":["none","拉·垂直","入门"],"h62":["none","孤立·上肢","入门"],"h63":["dumbbell","推·水平","入门"],"h64":["dumbbell","孤立·上肢","入门"],"h65":["dumbbell","推·水平","入门"],"h66":["dumbbell","推·水平","入门"],"h67":["dumbbell","孤立·上肢","入门"],"h68":["dumbbell","推·水平","进阶"],"h69":["dumbbell","核心","进阶"],"h70":["none","热身·拉伸","入门"],"h71":["dumbbell","推·垂直","进阶"],"h72":["dumbbell","蹲","进阶"],"h73":["dumbbell","髋铰链","进阶"],"h74":["dumbbell","髋铰链","进阶"],"h75":["dumbbell","拉·水平","入门"],"h76":["dumbbell","拉·水平","入门"],"h77":["dumbbell","髋铰链","进阶"],"h78":["dumbbell","拉·水平","入门"],"h79":["dumbbell","推·垂直","入门"],"h80":["dumbbell","推·垂直","进阶"],"h81":["dumbbell","孤立·上肢","入门"],"h82":["dumbbell","孤立·上肢","入门"],"h83":["dumbbell","孤立·上肢","入门"],"h84":["dumbbell","推·垂直","入门"],"h85":["dumbbell","推·垂直","入门"],"h86":["dumbbell","推·垂直","入门"],"h87":["dumbbell","孤立·上肢","入门"],"h88":["dumbbell","孤立·上肢","入门"],"h89":["dumbbell","孤立·上肢","入门"],"h90":["dumbbell","蹲","入门"],"h91":["dumbbell","蹲","进阶"],"h92":["dumbbell","单腿·弓步","入门"],"h93":["dumbbell","髋铰链","入门"],"h94":["dumbbell","蹲","入门"],"h95":["dumbbell","蹲","入门"],"h96":["dumbbell","髋铰链","入门"],"h97":["dumbbell","单腿·弓步","入门"],"h98":["dumbbell","单腿·弓步","入门"],"h99":["dumbbell","蹲","进阶"],"h100":["dumbbell","蹲","进阶"],"h101":["dumbbell","髋铰链","入门"],"h102":["none","热身·拉伸","入门"],"h103":["none","热身·拉伸","入门"],"h104":["none","热身·拉伸","入门"],"h105":["none","热身·拉伸","入门"],"h106":["none","热身·拉伸","入门"],"h107":["none","热身·拉伸","入门"],"h108":["none","热身·拉伸","入门"],"h109":["none","热身·拉伸","入门"],"h110":["none","热身·拉伸","入门"],"h111":["none","呼吸","入门"],"h112":["none","呼吸","入门"],"h113":["none","呼吸","入门"],"h114":["none","呼吸","进阶"]});
-Object.assign(DEMO,{"h10":["cuban-dumbbell-press",0,"Cuban Dumbbell Press"],"h44":["push-ups",0,"Push Ups"],"h45":["push-ups",0,"Push Ups"],"h52":["crunches",0,"Crunches"],"h53":["crunches",0,"Crunches"],"h63":["bench-press-dumbbell",0,"Bench Press Dumbbell"],"h64":["dumbbell-flys",0,"Dumbbell Flys"],"h67":["lying-triceps-extension-with-dumbbells",0,"Lying Triceps Extension with Dumbbells"],"h80":["arnold-press",0,"Arnold Press"],"h81":["lateral-dumbbell-raises",0,"Lateral Dumbbell Raises"],"h82":["front-dumbbell-raise",0,"Front Dumbbell Raise"],"h83":["bent-over-rear-deltoid-raise-with-head-on-bench",0,"Bent Over Rear Deltoid Raise With Head On Bench"],"h84":["dumbbell-shoulder-press",0,"Dumbbell Shoulder Press"],"h87":["biceps-curl-with-dumbbell",1,"Biceps Curl with Dumbbell"],"h88":["bicep-hammer-curl-with-dumbbell",1,"Bicep Hammer Curl With Dumbbell"],"h90":["pile-squat-with-dumbbell",0,"Pile Squat with Dumbbell"],"h92":["rear-lunges-with-dumbbell",0,"Rear Lunges with Dumbbell"],"h93":["dumbbell-dead-lifts",0,"Dumbbell Dead Lifts"],"h94":["squats-using-dumbbells",0,"Squats using Dumbbells"],"h95":["squats-using-dumbbells",0,"Squats using Dumbbells"],"h96":["dumbbell-dead-lifts",1,"Dumbbell Dead Lifts"],"h97":["rear-lunges-with-dumbbell",1,"Rear Lunges with Dumbbell"],"h101":["bridging",0,"Bridging"]});
-
-var INIT_W = [
-  {date:'2019-08-23',weight:87.7,note:'InBody 骨骼肌38.8kg'},
-  {date:'2020-03-30',weight:83.2,note:'InBody 骨骼肌36.5kg'},
-  {date:'2020-05-11',weight:84.9,note:'InBody 体脂21.5%'},
-  {date:'2020-06-06',weight:85.6,note:'InBody 体脂19.9%'},
-  {date:'2020-07-15',weight:84.8,note:'InBody 骨骼肌39.0kg'},
-  {date:'2020-12-29',weight:87.0,note:'InBody 骨骼肌38.8kg'},
-  {date:'2024-10-08',weight:107.0,note:'InBody 峰值'}
-];
-
-function sRead(k, fb){try{var r=localStorage.getItem(k);return r?JSON.parse(r):fb;}catch(e){return fb;}}
-function sWrite(k, v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-function mergeEx(){
-  var sv = sRead('kinelog_exercises', null), wm = {}, cu = [];
-  if (Array.isArray(sv)) sv.forEach(function(it){
-    if (!it || !it.id) return;
-    if (String(it.id).indexOf('custom_') === 0) {
-      it.brand = it.brand || '自定义'; it.en = it.en || ''; it.jp = it.jp || ''; it.photo = it.photo || '';
-      it.src = it.src || 'rehab'; it.load = it.load || 'weighted'; it.tip = it.tip || '自定义动作。';
-      it.setup = it.setup || '调节好合适高度保持中立。'; it.steps = it.steps || '控速发力。'; it.reps = it.reps || '12次×3组';
-      it.primary = Array.isArray(it.primary) && it.primary.length ? it.primary : ['core'];
-      it.secondary = Array.isArray(it.secondary) ? it.secondary : []; cu.push(it);
-    } else wm[it.id] = it.weight;
-  });
-  return cu.concat(DEFS.map(function(d){var o=Object.assign({},d);if(typeof wm[d.id]==='number')o.weight=wm[d.id];return o;})).map(applyTags);
-}
-
-var exercises = mergeEx();
-var checkedIds = new Set(Array.isArray(sRead('kinelog_checked',[])) ? sRead('kinelog_checked',[]) : []);
-var LEGACY = ['kinelog_weights','kinelog_logs','kinelog_exercises','kinelog_checked','kinelog_goals','kinelog_view_mode_v4'].some(function(k){ try { return localStorage.getItem(k)!==null; } catch(e){ return false; } });
-var profile = sRead('kinelog_profile', null);
-var weights = sRead('kinelog_weights', null);
-if (!Array.isArray(weights)) { weights = LEGACY ? INIT_W.map(function(r){ return parseNote(Object.assign({}, r)); }) : []; if (LEGACY) sWrite('kinelog_weights', weights); }
-var logs = Array.isArray(sRead('kinelog_logs',[])) ? sRead('kinelog_logs',[]) : [];
-var goals = sRead('kinelog_goals', null); if (!goals && LEGACY) goals = {start:107,target:82};
-var vMode = 'dual'; try { var vm = localStorage.getItem('kinelog_view_mode_v4'); if (vm==='dual'||vm==='machine'||vm==='anatomy') vMode = vm; } catch(e){}
-var tInt = null, secL = 60, curEx = null, playingId = null;
-document.getElementById('workoutDate').value = todayStr();
-
-function setMode(m){vMode=m;try{localStorage.setItem('kinelog_view_mode_v4',m);}catch(e){}renderAll();}
-
-function adjW(id,d){var e=exercises.find(function(x){return x.id===id;});if(!e)return;e.weight=Math.max(0,+(Number(e.weight)+d).toFixed(1));sWrite('kinelog_exercises',exercises);renderAll();}
-function toggleCk(id){if(checkedIds.has(id))checkedIds.delete(id);else{checkedIds.add(id);startT(60);}sWrite('kinelog_checked',Array.from(checkedIds));renderAll();}
-function startT(s){clearInterval(tInt);secL=s;updT();tInt=setInterval(function(){secL--;updT();if(secL<=0){clearInterval(tInt);tInt=null;document.getElementById('restTimer').textContent='✅ 休息结束';}},1000);}
-function toggleTimer(){if(tInt){clearInterval(tInt);tInt=null;document.getElementById('restTimer').textContent='⏱ 休息 60s';}else startT(60);}
-function updT(){document.getElementById('restTimer').textContent='⏱ 倒计时 '+secL+'s';}
-function switchTab(id,b){document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active');});document.getElementById(id).classList.add('active');b.classList.add('active');if(id==='analytics'){renderMe();drawChart();renderHist();}}
-function parseW(txt,nt){var r=new RegExp('(20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2})[^\\d\\r\\n]{1,20}(\\d{2,3}(?:\\.\\d{1,2})?)','g'),m,n=0;while((m=r.exec(txt))!==null){var w=parseFloat(m[2]);if(w>40&&w<200){weights.push({date:m[1].replace(/\//g,'-'),weight:w,note:nt});n++;}}return n;}
-function handleImport(ev){var f=ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(e){var c=String(e.target.result||''),n=parseW(c,'导入'),hr=c.match(/<gpxtpx:hr>(\d+)<\/gpxtpx:hr>|<HeartRateBpm><Value>(\d+)<\/Value>/i);if(hr)document.getElementById('avgHeartRate').value=hr[1]||hr[2];weights.sort(function(a,b){return a.date.localeCompare(b.date);});sWrite('kinelog_weights',weights);drawChart();document.getElementById('importStatus').textContent='✅ 解析「'+f.name+'」，新增 '+n+' 条记录';};rd.readAsText(f);}
-function pasteImport(){var t=prompt('粘贴体重记录（例：2026-12-19 103.5）：');if(!t)return;var n=parseW(t,'粘贴');weights.sort(function(a,b){return a.date.localeCompare(b.date);});sWrite('kinelog_weights',weights);drawChart();document.getElementById('importStatus').textContent='✅ 导入 '+n+' 条体重记录';}
-function openModal(id,g){if(g){document.getElementById('startWeightInput').value=goals&&goals.start||'';document.getElementById('targetWeightInput').value=goals&&goals.target||'';}document.getElementById(id).classList.add('open');}
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-function renderAll(){document.getElementById('btnDual').classList.toggle('active',vMode==='dual');document.getElementById('btnMach').classList.toggle('active',vMode==='machine');document.getElementById('btnAnat').classList.toggle('active',vMode==='anatomy');renderDateChip();renderPlans();renderFilters();renderLibrary();renderMe();}
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
-try{renderAll();if(!profile)openProfile(true);}catch(err){document.getElementById('planA').innerHTML='<div class="err">渲染出错：'+String(err)+'</div>';}
-</script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
